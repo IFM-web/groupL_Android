@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:background="@drawable/site_selection_back"
+        android:orientation="vertical">
+
+        <Spinner
+            android:id="@+id/dialog_spinner"
+            android:layout_width="match_parent"
+            android:gravity="center"
+            android:layout_height="55dp"
+            android:layout_marginBottom="16dp"/>
+
+
+    </LinearLayout>
+
+
+
+
+
+
+</LinearLayout>

@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk
+        android:minSdkVersion="24"
+        android:targetSdkVersion="34"
+        tools:ignore="GradleOverrides" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="true" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission
+        android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
+        tools:ignore="ProtectedPermissions" />
+
+    <uses-feature android:name="android.hardware.camera.front" />
+
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_logo"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.IFMApp"
+        tools:targetApi="31">
+        <activity
+            android:name=".activities.scheduleWork.SubmitSwDetails"
+            android:exported="false" />
+        <activity
+            android:name=".activities.scheduleWork.SwCkPhotView"
+            android:exported="false" />
+        <activity
+            android:name=".activities.scheduleWork.CheckListSwTask"
+            android:exported="false" />
+        <activity
+            android:name=".activities.checklists.checkListFm.SubmitClientDetails"
+            android:exported="false" />
+        <activity
+            android:name=".activities.checklists.checkListFm.ViewPhotoCkFm"
+            android:exported="false" />
+        <activity
+            android:name=".activities.checklists.checkListFm.QuestionListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.tasks.CommonTask"
+            android:exported="false" />
+        <activity
+            android:name=".activities.PermissionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.AttendRegularisation"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LeaveStatusActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LeaveRecordAcitivity"
+            android:exported="false" />
+        <activity
+            android:name=".SearchCheckList"
+            android:exported="false" />
+        <activity
+            android:name=".activities.checklists.ViewHouseKeepingPhoto"
+            android:exported="false" />
+        <activity
+            android:name=".activities.checklists.CheckListForSecurity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.checklists.CheckListForHousekeeping"
+            android:exported="false" />
+        <activity
+            android:name=".activities.scheduleWork.ScheduleTaskScreen"
+            android:exported="false" />
+        <activity
+            android:name=".activities.documents.DocumentImages"
+            android:exported="false" />
+        <activity
+            android:name=".activities.MyDocumentsScreen"
+            android:exported="false" />
+        <activity
+            android:name=".activities.SignUpWaysScreen"
+            android:exported="false" />
+        <activity
+            android:name=".activities.SignUpWithoutMobile"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.LoginCheckedScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.RegistrationScreen"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.LoginByPinMobileScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.HouseKeepingChecklistScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.TaskScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.LeaveDateScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.LeaveScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.LeaveReasonScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.ProfileScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.SalaryScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.CheckOutScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.MobileRegisterScreen"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.ScannerScreen"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CheckInScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.DashBoardScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.GnereratePinCodeScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.SignInScreen"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.LauncherScreen"
+            android:exported="true"
+            android:theme="@style/Theme.IFMApp">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".services.BroadCasting"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="restartservice" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".services.BackGroundService"
+            android:enabled="true"
+            android:foregroundServiceType="dataSync|location"
+            android:stopWithTask="false" />
+
+        <meta-data
+            android:name="preloaded_fonts"
+            android:resource="@array/preloaded_fonts" />
+    </application>
+
+</manifest>

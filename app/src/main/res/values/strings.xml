@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">GroupL - Better Productivity</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="title_activity_faker">Faker</string>
+    <string name="title_home">Home</string>
+    <string name="title_dashboard">Dashboard</string>
+    <string name="title_notifications">Notifications</string>
+
+
+    <string name="office_floor_are_free_of_stairs_amp_orderless"><![CDATA[Office floor are free of stairs & orderless]]></string>
+    <string name="pending">Pending</string>
+    <string name="add_photo">Add Photo</string>
+    <string name="view_photo">View Photo</string>
+
+
+    <string name="hindiLang">Hindi</string>
+
+    <string-array name="okNotOkList">
+        <item>OK</item>
+        <item>Not Ok</item>
+    </string-array>
+
+    <string-array name="yesNoList">
+        <item>Yes</item>
+        <item>No</item>
+    </string-array>
+</resources>

@@ -1,0 +1,3 @@
+package com.ifm360.groupL.modelclasses.header_list_response_model
+
+class HeaderResponseModel : ArrayList<HeaderResponseModelItem>()
