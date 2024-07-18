@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/appScreensBack"
-    tools:context=".activities.LauncherScreen">
+    tools:context=".login.LauncherScreen">
 
     <ImageView
         android:id="@+id/launcherIcon"

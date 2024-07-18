@@ -7,7 +7,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/appScreensBack"
-        tools:context=".fragments.LongLeaveFragment">
+        tools:context=".menu.leaves.LongLeaveFragment">
 
         <LinearLayout
             android:layout_width="match_parent"

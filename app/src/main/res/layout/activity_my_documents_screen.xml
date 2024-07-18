@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/appScreensBack"
-    tools:context=".activities.MyDocumentsScreen">
+    tools:context=".menu.documents.MyDocumentsScreen">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/doctxt_CL"
         android:layout_width="match_parent"

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/appScreensBack"
-    tools:context=".activities.scheduleWork.CheckListSwTask">
+    tools:context=".ifm.scheduleWork.CheckListSwTask">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/top_icons_CL"

@@ -21,7 +21,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
 
-                tools:context=".fragments.MyTaskFragment">
+                tools:context=".ifm.MyTaskFragment">
 
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -44,7 +44,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="30dp"
-                            tools:context=".MainActivity">
+                            tools:context="com.ifm360.grouplapp.home.MainActivity">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:id="@+id/moveMonths_CL"

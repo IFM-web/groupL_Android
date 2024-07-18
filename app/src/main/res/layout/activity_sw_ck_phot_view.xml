@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/appScreensBack"
-    tools:context=".activities.scheduleWork.SwCkPhotView">
+    tools:context=".ifm.scheduleWork.SwCkPhotView">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/leavetxt_CL"

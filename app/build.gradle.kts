@@ -7,14 +7,14 @@ plugins {
 }
 
 android {
-    namespace = "com.ifm360.groupL"
+    namespace = "com.ifm360.grouplapp"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.ifm360.groupL"
+        applicationId = "com.ifm360.grouplapp"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
+        versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

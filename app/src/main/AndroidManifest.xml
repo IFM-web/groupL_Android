@@ -48,139 +48,141 @@
         android:theme="@style/Theme.IFMApp"
         tools:targetApi="31">
         <activity
-            android:name=".activities.scheduleWork.SubmitSwDetails"
+            android:name=".ifm.tickets.TicketImageActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.scheduleWork.SwCkPhotView"
+            android:name=".ifm.tickets.TicketGenrationActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.scheduleWork.CheckListSwTask"
+            android:name=".ifm.tickets.TicketActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.checklists.checkListFm.SubmitClientDetails"
+            android:name=".ifm.scheduleWork.SubmitSwDetails"
             android:exported="false" />
         <activity
-            android:name=".activities.checklists.checkListFm.ViewPhotoCkFm"
+            android:name=".ifm.scheduleWork.SwCkPhotView"
             android:exported="false" />
         <activity
-            android:name=".activities.checklists.checkListFm.QuestionListActivity"
+            android:name=".ifm.scheduleWork.CheckListSwTask"
             android:exported="false" />
         <activity
-            android:name=".activities.tasks.CommonTask"
+            android:name=".ifm.visits.SubmitClientDetails"
             android:exported="false" />
         <activity
-            android:name=".activities.PermissionActivity"
+            android:name=".ifm.visits.ViewPhotoCkFm"
             android:exported="false" />
         <activity
-            android:name=".activities.AttendRegularisation"
+            android:name=".ifm.visits.QuestionListActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.LeaveStatusActivity"
+            android:name=".ifm.CommonTask"
             android:exported="false" />
         <activity
-            android:name=".activities.LeaveRecordAcitivity"
+            android:name=".login.PermissionActivity"
             android:exported="false" />
         <activity
-            android:name=".SearchCheckList"
+            android:name=".menu.attendregular.AttendRegularisation"
             android:exported="false" />
         <activity
-            android:name=".activities.checklists.ViewHouseKeepingPhoto"
+            android:name=".menu.leaves.LeaveStatusActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.checklists.CheckListForSecurity"
+            android:name=".menu.leaves.LeaveRecordAcitivity"
             android:exported="false" />
         <activity
-            android:name=".activities.checklists.CheckListForHousekeeping"
+            android:name=".others.checklists.ViewHouseKeepingPhoto"
             android:exported="false" />
         <activity
-            android:name=".activities.scheduleWork.ScheduleTaskScreen"
+            android:name=".others.checklists.CheckListForSecurity"
             android:exported="false" />
         <activity
-            android:name=".activities.documents.DocumentImages"
+            android:name=".others.checklists.CheckListForHousekeeping"
             android:exported="false" />
         <activity
-            android:name=".activities.MyDocumentsScreen"
+            android:name=".ifm.scheduleWork.ScheduleTaskScreen"
             android:exported="false" />
         <activity
-            android:name=".activities.SignUpWaysScreen"
+            android:name=".menu.documents.DocumentImages"
             android:exported="false" />
         <activity
-            android:name=".activities.SignUpWithoutMobile"
+            android:name=".menu.documents.MyDocumentsScreen"
+            android:exported="false" />
+        <activity
+            android:name=".login.SignUpWaysScreen"
+            android:exported="false" />
+        <activity
+            android:name=".login.SignUpWithoutMobile"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.LoginCheckedScreen"
+            android:name=".login.LoginCheckedScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.RegistrationScreen"
+            android:name=".login.RegistrationScreen"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.LoginByPinMobileScreen"
+            android:name=".login.LoginByPinMobileScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.HouseKeepingChecklistScreen"
+            android:name=".others.tasks.TaskScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.TaskScreen"
+            android:name=".menu.leaves.LeaveDateScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.LeaveDateScreen"
+            android:name=".menu.leaves.LeaveScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.LeaveScreen"
+            android:name=".menu.leaves.LeaveReasonScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.LeaveReasonScreen"
+            android:name=".menu.profile.ProfileScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.ProfileScreen"
+            android:name=".menu.salary.SalaryScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.SalaryScreen"
+            android:name=".home.CheckOutScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.CheckOutScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".activities.MobileRegisterScreen"
+            android:name=".login.MobileRegisterScreen"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.ScannerScreen"
+            android:name=".home.ScannerScreen"
             android:exported="false" />
         <activity
-            android:name=".activities.CheckInScreen"
+            android:name=".home.CheckInScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.DashBoardScreen"
+            android:name=".home.DashBoardScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.GnereratePinCodeScreen"
+            android:name=".login.GnereratePinCodeScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.SignInScreen"
+            android:name=".login.SignInScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".MainActivity"
+            android:name="com.ifm360.grouplapp.home.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".activities.LauncherScreen"
+            android:name=".login.LauncherScreen"
             android:exported="true"
             android:theme="@style/Theme.IFMApp">
             <intent-filter>
