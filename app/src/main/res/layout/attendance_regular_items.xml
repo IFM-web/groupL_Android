@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/attRegStatusLl"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="2dp"
+    android:background="@color/grey"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/dateTextView"
+        android:layout_width="0dp"
+        android:padding="5dp"
+        android:textColor="@color/black"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Date" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/black" />
+
+    <TextView
+        android:id="@+id/siteNameTv"
+        android:layout_width="0dp"
+        android:gravity="center"
+        android:padding="5dp"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp"
+        android:textColor="@color/black"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Site Name" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/black" />
+
+    <TextView
+        android:id="@+id/shiftTv"
+        android:layout_width="0dp"
+        android:gravity="center"
+        android:padding="5dp"
+        android:textColor="@color/black"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Shift" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/black" />
+
+    <TextView
+        android:id="@+id/checkInTv"
+        android:layout_width="0dp"
+        android:layout_marginStart="2dp"
+        android:textColor="@color/black"
+        android:layout_marginEnd="2dp"
+        android:padding="5dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Check In Time" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/black" />
+
+    <TextView
+        android:id="@+id/checkOutTv"
+        android:layout_width="0dp"
+        android:layout_marginStart="2dp"
+        android:textColor="@color/black"
+        android:layout_marginEnd="2dp"
+        android:padding="5dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Check Out Time" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/black" />
+
+    <TextView
+        android:id="@+id/remarksTv"
+        android:layout_width="0dp"
+        android:layout_marginStart="2dp"
+        android:textColor="@color/black"
+        android:layout_marginEnd="2dp"
+        android:padding="5dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Remarks" />
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/black" />
+    <TextView
+        android:id="@+id/approveStatusTv"
+        android:layout_width="0dp"
+        android:layout_marginStart="2dp"
+        android:textColor="@color/black"
+        android:layout_marginEnd="2dp"
+        android:padding="5dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Status" />
+
+
+
+
+</LinearLayout>

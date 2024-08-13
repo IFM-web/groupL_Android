@@ -32,6 +32,7 @@ class SignInScreen : AppCompatActivity() {
         transparentProgressDialog = TransparentProgressDialog(this, R.drawable.loader, "")
         transparentProgressDialog.dismiss()
         retrofitInstance = RetrofitInstance.apiInstance
+        CommonClass.get_device_token(this@SignInScreen,true)
 
         binding = DataBindingUtil.setContentView(this, R.layout.activity_sign_up_screen)
         binding.progressBar.visibility = View.GONE
@@ -81,7 +82,7 @@ class SignInScreen : AppCompatActivity() {
 
     private fun loginByEmployeeId(empId: String, pin: String) {
         transparentProgressDialog.show()
-        retrofitInstance.loginByemployeeId("sams", empId, pin)
+        retrofitInstance.loginByemployeeId("sams", empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignInScreen)!!)
             .enqueue(object : Callback<LoginByPINResponse?> {
                 override fun onResponse(
                     call: Call<LoginByPINResponse?>,

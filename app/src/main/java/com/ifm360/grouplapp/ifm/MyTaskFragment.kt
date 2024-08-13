@@ -105,6 +105,7 @@ class MyTaskFragment : Fragment() {
             intent.putExtra("locationId",selectedLocationId)
             intent.putExtra("companyCode",selectedCompanyCode)
             startActivity(intent)
+
         }
 
 

@@ -58,6 +58,13 @@ class LeaveRecordAcitivity : AppCompatActivity() {
         // Initialize month map
         initMonthMap()
 
+        // Set initial selected month and year
+        selectedMonth = monthMap[binding.month.selectedItem.toString()]
+        selectedYear = binding.year.selectedItem.toString()
+
+        // Call getLeaveRecords on activity start
+        getLeaveRecords(selectedYear!!, selectedMonth!!)
+
         // Spinner item selected listeners
         binding.month.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -79,7 +86,7 @@ class LeaveRecordAcitivity : AppCompatActivity() {
         }
         binding.submit.setOnClickListener {
             binding.leaveRecordsRcv.visibility = View.GONE
-            getLLeaveRecords(selectedYear!!,selectedMonth!!)
+            getLeaveRecords(selectedYear!!,selectedMonth!!)
 
 
         }
@@ -108,7 +115,7 @@ class LeaveRecordAcitivity : AppCompatActivity() {
         monthMap["December"] = "12"
     }
 
-    private fun getLLeaveRecords(selectedYear:String,selectedMonth:String) {
+    private fun getLeaveRecords(selectedYear:String,selectedMonth:String) {
         binding.progressBarLr.visibility = View.VISIBLE
         retrofitInstance.getLeaveRecord("sams", UserObject.userId,
             UserObject.locationAutoId,selectedYear,selectedMonth)
@@ -119,7 +126,9 @@ class LeaveRecordAcitivity : AppCompatActivity() {
                         if (leaveRecordResponseItem != null) {
                             binding.progressBarLr.visibility = View.GONE
                             binding.leaveRecordsRcv.visibility = View.VISIBLE
-                            leaveRecordAdapter = LeaveRecordAdapter(this@LeaveRecordAcitivity,leaveRecordResponseItem,"1")
+                            leaveRecordAdapter = LeaveRecordAdapter(this@LeaveRecordAcitivity,leaveRecordResponseItem,"1", onCancelButton = {
+
+                            })
                             binding.leaveRecordsRcv.layoutManager = LinearLayoutManager(this@LeaveRecordAcitivity)
                             binding.leaveRecordsRcv.adapter = leaveRecordAdapter
                         }

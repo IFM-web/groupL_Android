@@ -25,7 +25,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"
+        tools:ignore="ScopedStorage" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
     <uses-permission
         android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
         tools:ignore="ProtectedPermissions" />
@@ -47,6 +53,42 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.IFMApp"
         tools:targetApi="31">
+
+        <activity
+            android:name=".task.CheckListForHousekeeping"
+            android:exported="false" />
+
+        <activity
+            android:name=".task.ViewHouseKeepingPhoto"
+            android:exported="false" />
+
+        <activity
+            android:name=".task.CheckListForSecurity"
+            android:exported="false" />
+
+        <activity android:name=".task.TaskProfileScreen"
+            android:exported="false"/>
+        <activity
+            android:name=".menu.eregister.ERegisterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.attendregular.AttendRegulStatus"
+            android:exported="false" />
+        <activity
+            android:name=".menu.attendregular.Regularisation"
+            android:exported="false" />
+        <activity
+            android:name=".ifm.tickets.CloseTicketImage"
+            android:exported="false" />
+        <activity
+            android:name=".ifm.tickets.ClosedTicket"
+            android:exported="false" />
+        <activity
+            android:name=".ifm.tickets.TicketDetail"
+            android:exported="false" />
+        <activity
+            android:name=".ifm.tickets.AssignTickets"
+            android:exported="false" />
         <activity
             android:name=".ifm.tickets.TicketImageActivity"
             android:exported="false" />
@@ -90,22 +132,7 @@
             android:name=".menu.leaves.LeaveRecordAcitivity"
             android:exported="false" />
         <activity
-            android:name=".others.checklists.ViewHouseKeepingPhoto"
-            android:exported="false" />
-        <activity
-            android:name=".others.checklists.CheckListForSecurity"
-            android:exported="false" />
-        <activity
-            android:name=".others.checklists.CheckListForHousekeeping"
-            android:exported="false" />
-        <activity
             android:name=".ifm.scheduleWork.ScheduleTaskScreen"
-            android:exported="false" />
-        <activity
-            android:name=".menu.documents.DocumentImages"
-            android:exported="false" />
-        <activity
-            android:name=".menu.documents.MyDocumentsScreen"
             android:exported="false" />
         <activity
             android:name=".login.SignUpWaysScreen"
@@ -127,10 +154,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".others.tasks.TaskScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".menu.leaves.LeaveDateScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -140,18 +163,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".menu.leaves.LeaveReasonScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".menu.profile.ProfileScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".menu.salary.SalaryScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".home.CheckOutScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -178,7 +189,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name="com.ifm360.grouplapp.home.MainActivity"
+            android:name=".home.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

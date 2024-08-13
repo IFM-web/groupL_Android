@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "880248171368",
+    "project_id": "groupl-fae10",
+    "storage_bucket": "groupl-fae10.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880248171368:android:096f9cd5b496929593c4dd",
+        "android_client_info": {
+          "package_name": "com.ifm360.grouplapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "880248171368-vj6m1qq7pa60c6l7b1vtr24f4hui3ua5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOJAtHGE6QCDPXx9tGNAvwJqzL_w_EX-4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "880248171368-vj6m1qq7pa60c6l7b1vtr24f4hui3ua5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

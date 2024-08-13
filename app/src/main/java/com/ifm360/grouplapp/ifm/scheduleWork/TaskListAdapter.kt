@@ -23,6 +23,7 @@ class TaskListAdapter(
         holder.serNo.text = "${(position+1)} ."
         holder.customerName.text = task.clientCodeName
         holder.checklistName.text = task.checklistName
+        holder.scheduleDate.text = task.scheduleDate
         holder.taskListView.setOnClickListener {
             listener.onItemClick(task)
         }
@@ -37,5 +38,6 @@ class TaskListAdapter(
         val customerName: TextView = itemView.findViewById(R.id.customerNameTv)
         val checklistName: TextView = itemView.findViewById(R.id.checkListNameTv)
         val taskListView: CardView = itemView.findViewById(R.id.taskListCv)
+        val scheduleDate:TextView = itemView.findViewById(R.id.scheduleDateTv)
     }
 }

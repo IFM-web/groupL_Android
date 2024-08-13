@@ -50,6 +50,11 @@ class TicketImageActivity : AppCompatActivity() {
         binding.viewPhotoRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.viewPhotoRecyclerView.adapter = imageAdapter
 
+        binding.navIcon.setOnClickListener {
+            startActivity(Intent(this@TicketImageActivity,TicketGenrationActivity::class.java))
+            finish()
+        }
+
         binding.uploadImages.setOnClickListener {
             dispatchTakePictureIntent()
         }

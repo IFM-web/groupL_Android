@@ -13,6 +13,8 @@ import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.databinding.FragmentMenuBinding
+import com.ifm360.grouplapp.menu.attendregular.Regularisation
+import com.ifm360.grouplapp.menu.eregister.ERegisterActivity
 
 class MenuFragment : Fragment() {
     private lateinit var binding: FragmentMenuBinding
@@ -63,35 +65,6 @@ class MenuFragment : Fragment() {
             }
         }
 
-        binding.btmProfile.setOnClickListener {
-            // val intent = Intent(requireContext(), ProfileScreen::class.java)
-            // intent.putExtra("mPIN", pin)
-            // intent.putExtra("empName", username)
-            // startActivity(intent)
-        }
-
-        binding.salaryBtm.setOnClickListener {
-            /*val intent = Intent(requireContext(), SalaryScreen::class.java)
-            intent.putExtra("mPIN", pin)
-            intent.putExtra("empName", username)
-            startActivity(intent)*/
-        }
-
-        binding.musters.setOnClickListener {
-           /* val intent = Intent(requireContext(), TaskScreen::class.java)
-            intent.putExtra("mPIN", pin)
-            intent.putExtra("empName", username)
-            startActivity(intent)*/
-        }
-
-        binding.mydoc.setOnClickListener {
-            /*val intent = Intent(requireContext(), MyDocumentsScreen::class.java)
-            intent.putExtra("mPIN", pin)
-            intent.putExtra("empName", username)
-            intent.putExtra("empId", empNumber)
-            startActivity(intent)*/
-        }
-
         binding.leavesBtm.setOnClickListener {
             val intent = Intent(requireContext(), LeaveScreen::class.java)
             intent.putExtra("mPIN", pin)
@@ -100,10 +73,18 @@ class MenuFragment : Fragment() {
         }
 
         binding.attendaceRegulM.setOnClickListener {
-            val intent = Intent(requireContext(), AttendRegularisation::class.java)
+            val intent = Intent(requireContext(), Regularisation::class.java)
             intent.putExtra("mPIN", pin)
             intent.putExtra("empName", username)
             startActivity(intent)
+        }
+
+        binding.eRegister.setOnClickListener {
+            val intent = Intent(requireContext(), ERegisterActivity::class.java)
+            intent.putExtra("mPIN", pin)
+            intent.putExtra("empName", username)
+            startActivity(intent)
+
         }
 
         return binding.root

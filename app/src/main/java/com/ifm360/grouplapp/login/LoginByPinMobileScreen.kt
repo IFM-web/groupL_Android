@@ -1,5 +1,6 @@
 package com.ifm360.grouplapp.login
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -7,10 +8,13 @@ import android.text.TextWatcher
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.messaging.FirebaseMessaging
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.databinding.ActivityLoginByPinMobileScreenBinding
 import com.ifm360.grouplapp.modelclasses.loginby_pin.LoginByPINResponse
 import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListModel
@@ -19,10 +23,12 @@ import com.ifm360.grouplapp.common.CustomToast
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.lang.Exception
 
 class LoginByPinMobileScreen : AppCompatActivity() {
     private lateinit var retrofitInstance: ApiInterface
     private lateinit var binding: ActivityLoginByPinMobileScreenBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login_by_pin_mobile_screen)
@@ -30,6 +36,7 @@ class LoginByPinMobileScreen : AppCompatActivity() {
         binding = DataBindingUtil.setContentView(this, R.layout.activity_login_by_pin_mobile_screen)
         retrofitInstance = RetrofitInstance.apiInstance
         binding.progressBar.visibility = View.GONE
+        CommonClass.get_device_token(this@LoginByPinMobileScreen,true)
         binding.btnContinue.setOnClickListener {
             loginUser()
         }
@@ -79,7 +86,8 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                 retrofitInstance.loginByPIN(
                     "sams",
                     binding.employeeMobileEdt.text.toString().trim(),
-                    binding.employeepinEdt.text.toString()
+                    binding.employeepinEdt.text.toString(),
+                    CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@LoginByPinMobileScreen)!!
                 ).enqueue(object : Callback<LoginByPINResponse?> {
                     override fun onResponse(
                         call: Call<LoginByPINResponse?>,
@@ -175,5 +183,28 @@ class LoginByPinMobileScreen : AppCompatActivity() {
         }
 
 
+    }
+
+    fun get_device_token(ctx: Context?, isForce: Boolean) {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                println("getInstanceId failed" + task.exception)
+                return@OnCompleteListener
+            }
+
+            // Get new Instance ID token
+            try {
+                val token: String = task.result!!
+                // App.prefs!!.fcmToken = token
+                //Cm.savePreference(ctx!!,"fcmToken",token)
+                println("val of fcm token is " + token)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        })
+        /*if (isForce) {
+            App.prefs!!.fcmToken = "token"
+
+        }*/
     }
 }

@@ -87,5 +87,19 @@
         android:layout_weight="1"
         android:gravity="center" />
 
+    <ImageView
+        android:id="@+id/cancelButton"
+        android:layout_width="0dp"
+        android:src="@drawable/icon_delete"
+        android:textColor="@color/black"
+        android:layout_marginEnd="5dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="2dp"
+        android:visibility="gone"
+        android:layout_height="wrap_content"
+        android:layout_weight="0.3"
+        android:gravity="center"
+        android:layout_gravity="center"/>
+
 
 </LinearLayout>

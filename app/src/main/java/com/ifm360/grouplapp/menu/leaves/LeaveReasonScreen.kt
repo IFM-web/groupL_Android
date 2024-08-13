@@ -38,11 +38,11 @@ class LeaveReasonScreen : AppCompatActivity(), DatePickerDialog.OnDateSetListene
         retrofitInstance = RetrofitInstance.apiInstance
         startDateTextView = binding.startDateTv
         endDateTextView = binding.endDateTv
-        reasonDetail = binding.leaveReasoneT.text.toString()
+        //reasonDetail = binding.leaveReasoneT.text.toString()
 
         binding.btnContinue.setOnClickListener {
             if (binding.sickCheck.isChecked || binding.familyCheck.isChecked || binding.otherCheck.isChecked) {
-                reasonDetail = binding.leaveReasoneT.text.toString()
+               // reasonDetail = binding.leaveReasoneT.text.toString()
                 val intent = Intent(this, LeaveDateScreen::class.java)
                 intent.putExtra("leave", leaveType)
                 intent.putExtra("reasonDetail",reasonDetail)
@@ -64,7 +64,7 @@ class LeaveReasonScreen : AppCompatActivity(), DatePickerDialog.OnDateSetListene
             }*/
         }
 
-        binding.reasonEdt.visibility = View.GONE
+       // binding.reasonEdt.visibility = View.GONE
         binding.sickCheck.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 //resetCheckboxesAndViews()
@@ -75,7 +75,8 @@ class LeaveReasonScreen : AppCompatActivity(), DatePickerDialog.OnDateSetListene
                 binding.reasonEdt.visibility = View.GONE
                 binding.leaveReasoneT.clearFocus()
                 binding.leaveReasoneT.text = null
-                leaveType = "Sick"
+                leaveType = "CL"
+                reasonDetail = "Casual Leave"
             }
         }
 
@@ -88,7 +89,8 @@ class LeaveReasonScreen : AppCompatActivity(), DatePickerDialog.OnDateSetListene
                 binding.btnContinue.setTextColor(resources.getColor(R.color.white))
                 binding.reasonEdt.visibility = View.GONE
                 binding.leaveReasoneT.text = null
-                leaveType = "Family Emergency"
+                leaveType = "EL"
+                reasonDetail = "Earn Leave"
             }
         }
 

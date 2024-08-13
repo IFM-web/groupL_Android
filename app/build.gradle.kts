@@ -2,8 +2,8 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("kotlin-kapt")
-   /// id("com.google.gms.google-services")
-   /// id("com.google.firebase.crashlytics")
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -14,8 +14,8 @@ android {
         applicationId = "com.ifm360.grouplapp"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -116,10 +116,11 @@ dependencies {
 
 
 //Firebase
-   /// implementation(platform("com.google.firebase:firebase-bom:32.7.1"))
-   /// implementation("com.google.firebase:firebase-analytics")
-   /// implementation("com.google.firebase:firebase-crashlytics")
+    implementation(platform("com.google.firebase:firebase-bom:32.7.1"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
+    implementation ("com.google.firebase:firebase-messaging:23.0.0")
 
     // WorkManager
     implementation ("androidx.work:work-runtime-ktx:2.7.0")

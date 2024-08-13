@@ -1,11 +1,6 @@
 package com.ifm360.grouplapp.apiinterface
 
 import ShiftSelectionResponse
-import com.ifm360.grouplapp.others.checklists.checklist__model.CheckListModel
-import com.ifm360.grouplapp.others.checklists.checklist__model.DataTypeMaster
-import com.ifm360.grouplapp.others.checklists.checklist__model.ImageAddingModel
-import com.ifm360.grouplapp.others.checklists.housekeeping_model.ViewPhotoResponse
-import com.ifm360.grouplapp.others.tasks.taskapi_response.TaskApiResponse
 import com.ifm360.grouplapp.modelclasses.LeaveRecordResponseItem
 import com.ifm360.grouplapp.modelclasses.attendance_response.AttendanceResponse
 import com.ifm360.grouplapp.modelclasses.daily_attendance_model.DailyAttendanceModel
@@ -18,9 +13,15 @@ import com.ifm360.grouplapp.modelclasses.shiftwithtime_model.ShiftWithTimeRespon
 import com.ifm360.grouplapp.modelclasses.verifymobile.OtpSend
 import com.ifm360.grouplapp.modelclasses.verifymobile.VerifyOtpResponse
 import com.google.gson.JsonElement
+import com.ifm360.groupL.activities.checklists.checklist__model.CheckListModel
+import com.ifm360.groupL.activities.checklists.housekeeping_model.ViewPhotoResponse
+import com.ifm360.groupL.activities.tasks.taskapi_response.TaskApiResponse
 import com.ifm360.grouplapp.ifm.visits.CheckListFm
 import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
 import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
+import com.ifm360.grouplapp.menu.attendregular.AttendRegulStatusListResponse
+import com.ifm360.grouplapp.task.DataTypeMaster
+import com.ifm360.grouplapp.task.ImageAddingModel
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Field
@@ -45,18 +46,22 @@ interface ApiInterface {
     ): Call<VerifyOtpResponse>
 
     @FormUrlEncoded
-    @POST("PinGenerationByEmpID")
+    @POST("PinGenerationByEmpIDFCM")
     fun pinGenerationByEmpId(
         @Field("connectionKey") connectionKey: String,
         @Field("EmpID") EmpID: String,
-        @Field("PIN") PIN: String): Call<VerifyOtpResponse>
+        @Field("PIN") PIN: String,
+        @Field("OSType") OSType:String,
+        @Field("FCMId") FCMId:String,): Call<VerifyOtpResponse>
 
     @FormUrlEncoded
-    @POST("LoginByEmpID")
+    @POST("LoginByEmpIDFCM")
     fun loginByemployeeId(
         @Field("connectionKey") connectionKey: String,
         @Field("EmpID") EmpID: String,
-        @Field("PIN") PIN: String): Call<LoginByPINResponse>
+        @Field("PIN") PIN: String,
+        @Field("OSType") OSType:String,
+        @Field("FCMId") FCMId:String,): Call<LoginByPINResponse>
 
     @FormUrlEncoded
     @POST("SendOTP")
@@ -66,19 +71,25 @@ interface ApiInterface {
     ): Call<OtpSend>
 
     @FormUrlEncoded
-    @POST("PinGeneration")
+    @POST("PinGenerationFCM")
     fun pinGeneraton(
         @Field("connectionKey") connectionKey: String,
         @Field("mobileNumber") mobileNumber: String,
-        @Field("PIN") PIN: String): Call<VerifyOtpResponse>
+        @Field("PIN") PIN: String,
+        @Field("OSType") OSType:String,
+        @Field("FCMId") FCMId:String,
+        ): Call<VerifyOtpResponse>
 
 
     @FormUrlEncoded
-    @POST("LoginByPin")
+    @POST("LoginByPinFCM")
     fun loginByPIN(
         @Field("connectionKey") connectionKey: String,
         @Field("mobileNumber") mobileNumber: String,
-        @Field("PIN") PIN: String): Call<LoginByPINResponse>
+        @Field("PIN") PIN: String,
+        @Field("OSType") OSType:String,
+        @Field("FCMId") FCMId:String,
+        ): Call<LoginByPINResponse>
 
     @FormUrlEncoded
     @POST("VerifyOTP")
@@ -174,6 +185,62 @@ interface ApiInterface {
         @Field("clientCode") clientCode: String,
     ): Call<TaskApiResponse>
 
+    @FormUrlEncoded
+    @POST("InsertClientChecklistImageUpdated")
+    fun insertCheckListImageHouseKeeping(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("ChecklistImageBase64") ChecklistImageBase64: String,
+        @Field("AsmtID") AsmtID: String?,
+        @Field("EmpID") EmpID: String,
+    ): Call<ImageAddingModel>
+
+    @FormUrlEncoded
+    @POST("UpdateChecklistStatus")
+    fun updateChecklistStatustoCompletedHouseKeeping(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("EmpCode") EmpCode: String,
+        @Field("Remarks") Remarks: String,
+        @Field("AsmtID") AsmtID: String?,
+        @Field("LocationAutoID") LocationAutoID: String?,
+    ): Call<ImageAddingModel>
+
+    @FormUrlEncoded
+    @POST("GetClientChecklistImage")
+    fun getChecklistImageUpdatedHouseKeeping(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("EmpID") EmpID: String,
+
+        ): Call<ViewPhotoResponse>
+
+    @FormUrlEncoded
+    @POST("GetChecklistName")
+    fun getChecklistName(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("EmpID") EmpID: String
+    ): Call<CheckListModel>
+
+    @FormUrlEncoded
+    @POST("GetDataTypeMaster")
+    fun getDataTypeMasterApi(
+        @Field("connectionKey") connectionKey: String
+    ): Call<DataTypeMaster>
+
+
 
     @FormUrlEncoded
     @POST("GetChecklistHeader")
@@ -217,45 +284,11 @@ interface ApiInterface {
         @Field("ChecklistImageBase64") ChecklistImageBase64: String,
         @Field("EmpID") EmpID: String,
     ): Call<ImageAddingModel>*/
-    @FormUrlEncoded
-    @POST("InsertClientChecklistImageUpdated")
-    fun insertCheckListImageHouseKeeping(
-        @Field("connectionKey") connectionKey: String,
-        @Field("ClientCode") ClientCode: String,
-        @Field("TourAutoId") TourAutoId: String,
-        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
-        @Field("ChecklistAutoID") ChecklistAutoID: String,
-        @Field("ChecklistImageBase64") ChecklistImageBase64: String,
-        @Field("AsmtID") AsmtID: String?,
-        @Field("EmpID") EmpID: String,
-    ): Call<ImageAddingModel>
-
-    @FormUrlEncoded
-    @POST("UpdateChecklistStatus")
-    fun updateChecklistStatustoCompletedHouseKeeping(
-        @Field("connectionKey") connectionKey: String,
-        @Field("ClientCode") ClientCode: String,
-        @Field("TourAutoId") TourAutoId: String,
-        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
-        @Field("ChecklistAutoID") ChecklistAutoID: String,
-        @Field("EmpCode") EmpCode: String,
-        @Field("Remarks") Remarks: String,
-        @Field("AsmtID") AsmtID: String?,
-        @Field("LocationAutoID") LocationAutoID: String?,
-    ): Call<ImageAddingModel>
-
-    @FormUrlEncoded
-    @POST("GetClientChecklistImage")
-    fun getChecklistImageUpdatedHouseKeeping(
-        @Field("connectionKey") connectionKey: String,
-        @Field("ClientCode") ClientCode: String,
-        @Field("TourAutoId") TourAutoId: String,
-        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
-        @Field("ChecklistAutoID") ChecklistAutoID: String,
-        @Field("EmpID") EmpID: String,
 
 
-        ): Call<ViewPhotoResponse>
+
+
+
 
     @FormUrlEncoded
     @POST("GetSitesPost")
@@ -274,28 +307,13 @@ interface ApiInterface {
         @Field("LocationAutoID") LocationAutoID: String,
         @Field("Latitude") Latitude: String,
         @Field("Longitude") Longitude: String,
-
         @Field("ClientCode") ClientCode: String,
         @Field("AsmtID") AsmtID: String,
         @Field("PostAutoID") PostAutoID: String,
     ): Call<VerifyOtpResponse>
 
 
-    @FormUrlEncoded
-    @POST("GetChecklistName")
-    fun getChecklistName(
-        @Field("connectionKey") connectionKey: String,
-        @Field("ClientCode") ClientCode: String,
-        @Field("TourAutoId") TourAutoId: String,
-        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
-        @Field("EmpID") EmpID: String
-    ): Call<CheckListModel>
 
-    @FormUrlEncoded
-    @POST("GetDataTypeMaster")
-    fun getDataTypeMasterApi(
-        @Field("connectionKey") connectionKey: String
-    ): Call<DataTypeMaster>
 
 
     @FormUrlEncoded
@@ -376,6 +394,8 @@ interface ApiInterface {
         @Field("FromTime") FromTime: String,
         @Field("ToTime") ToTime: String,
         @Field("Remarks") Remarks: String,
+        @Field("ShiftCode")ShiftCode:String,
+        @Field("ShiftDetails")ShiftDetails:String
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -573,6 +593,49 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("Json")Json: String,
         ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetAssignedTicketList")
+    fun getAssignedTicketList(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpNo") EmpNo: String,
+    ): Call<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("GetTicketDetails")
+    fun getTicketDetail(
+        @Field("connectionKey") connectionKey: String,
+        @Field("TicketNo") TicketNo: String,
+    ): Call<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("CloseTicket")
+    fun closeTicket(
+        @Field("connectionKey") connectionKey: String,
+        @Field("TicketNo") TicketNo: String,
+        @Field("Remarks") Remarks: String,
+        @Field("SignBase64") SignBase64: String,
+        @Field("ImageBase64") ImageBase64: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("LeaveCancellationRequest")
+    fun leaveCancellation(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LeaveAutoID") LeaveAutoID: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("AttendanceRegularizationStatus")
+    fun getAttRegulStatus(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmployeeID") EmployeeID: String,
+        @Field("LocationAutoId") LocationAutoId: String,
+        @Field("Year") Year: String,
+        @Field("Month") Month: String,
+    ): Call<List<AttendRegulStatusListResponse>>
+
+
 
 }
 

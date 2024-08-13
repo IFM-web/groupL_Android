@@ -42,7 +42,6 @@ class ERegisterFragment : Fragment() {
     private var siteSelect: String? = null
     private var locationAutoid: String? = null
     private lateinit var retrofitInstance: ApiInterface
-
     private var pin: String? = null
     private var empId: String? = null
 

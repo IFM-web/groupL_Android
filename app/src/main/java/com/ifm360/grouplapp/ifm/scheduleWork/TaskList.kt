@@ -5,5 +5,6 @@ data class TaskList(
     val checklistName: String,
     val checklistId: String,
     val clientCodeName:String,
-    val asmtID:String
+    val asmtID:String,
+    val scheduleDate:String
 )

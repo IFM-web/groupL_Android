@@ -2,8 +2,12 @@ package com.ifm360.grouplapp.common
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
 import android.util.Base64
-import com.ifm360.grouplapp.others.checklists.checklist__model.DataTypeMaster
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.messaging.FirebaseMessaging
+import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
+import com.ifm360.grouplapp.task.DataTypeMaster
 import java.io.ByteArrayOutputStream
 
 
@@ -11,6 +15,7 @@ object CommonClass {
     var LocationAutoID: String? = null
     var AsmtID: String? = null
     var dataTypeMasterModelList: DataTypeMaster? = null
+
 
     const val DATA_TYPE_DROP_DOWN = "DropDown"
     const val DATA_TYPE_TEXTVIEW = "TextBox"
@@ -91,4 +96,32 @@ object CommonClass {
     fun getTwoDigitDate(value: Int): String {
         return if (value < 10) "0$value" else "" + value
     }
+    fun get_device_token(ctx: Context?, isForce: Boolean) {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                println("getInstanceId failed" + task.exception)
+                return@OnCompleteListener
+            }
+
+            // Get new Instance ID token
+            try {
+                val token: String = task.result!!
+                // App.prefs!!.fcmToken = token
+                SaveUsersInSharedPreference.saveFCMToken(ctx!!,token)
+                println("val of fcm token is " + token)
+            } catch (e: java.lang.Exception) {
+                e.printStackTrace()
+            }
+        })
+        /*if (isForce) {
+            App.prefs!!.fcmToken = "token"
+
+        }*/
+    }
+    fun getDeviceOS(): String {
+        val deviceOS = "android_" + Build.VERSION.RELEASE
+        return deviceOS
+    }
+
+
 }

@@ -1,5 +1,6 @@
 package com.ifm360.grouplapp.menu.leaves
 
+import android.app.AlertDialog
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -8,11 +9,14 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.gson.JsonElement
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.databinding.ActivityLeaveStatusBinding
 import com.ifm360.grouplapp.modelclasses.LeaveRecordResponseItem
 import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.home.DashBoardScreen
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -58,6 +62,13 @@ class LeaveStatusActivity : AppCompatActivity() {
         // Initialize month map
         initMonthMap()
 
+        // Set initial selected month and year
+        selectedMonth = monthMap[binding.month.selectedItem.toString()]
+        selectedYear = binding.year.selectedItem.toString()
+
+        // Call getLeaveRecords on activity start
+        getLeaveRecords(selectedYear!!, selectedMonth!!)
+
         // Spinner item selected listeners
         binding.month.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -79,7 +90,7 @@ class LeaveStatusActivity : AppCompatActivity() {
         }
         binding.submit.setOnClickListener {
             binding.leaveRecordsRcv.visibility = View.GONE
-            getLLeaveRecords(selectedYear!!,selectedMonth!!)
+            getLeaveRecords(selectedYear!!,selectedMonth!!)
 
 
         }
@@ -88,6 +99,7 @@ class LeaveStatusActivity : AppCompatActivity() {
             finish()
 
         }
+
     }
 
     private fun initMonthMap() {
@@ -105,7 +117,7 @@ class LeaveStatusActivity : AppCompatActivity() {
         monthMap["December"] = "12"
     }
 
-    private fun getLLeaveRecords(selectedYear:String,selectedMonth:String) {
+    private fun getLeaveRecords(selectedYear:String,selectedMonth:String) {
         binding.progressBarLr.visibility = View.VISIBLE
         retrofitInstance.getLeaveStatus("sams", UserObject.userId,
             UserObject.locationAutoId,selectedYear,selectedMonth)
@@ -117,7 +129,11 @@ class LeaveStatusActivity : AppCompatActivity() {
                             binding.progressBarLr.visibility = View.GONE
                             binding.leaveRecordsRcv.visibility = View.VISIBLE
 
-                            leaveRecordAdapter = LeaveRecordAdapter(this@LeaveStatusActivity,leaveRecordResponseItem,"")
+                            leaveRecordAdapter = LeaveRecordAdapter(this@LeaveStatusActivity,leaveRecordResponseItem,"", onCancelButton = { item->
+                               // autoID = item.AutoId
+                                cancelLeave(item.AutoId)
+
+                            })
                             binding.leaveRecordsRcv.layoutManager = LinearLayoutManager(this@LeaveStatusActivity)
                             binding.leaveRecordsRcv.adapter = leaveRecordAdapter
 
@@ -138,6 +154,40 @@ class LeaveStatusActivity : AppCompatActivity() {
                     binding.leaveRecordsRcv.visibility = View.VISIBLE
                 }
             })
+    }
+
+    private fun cancelLeave(selectedAutoId:String){
+        val dialogBuilder = AlertDialog.Builder(this@LeaveStatusActivity)
+        dialogBuilder.setTitle("GroupL")
+        dialogBuilder.setMessage("Do you want to cancel the Leave ?")
+        dialogBuilder.setPositiveButton("Yes") { dialog, _ ->
+            insertCancelLeave(selectedAutoId)
+            dialog.dismiss()
+        }
+        dialogBuilder.setNegativeButton("No") { dialog, _ ->
+            dialog.dismiss()
+        }
+        dialogBuilder.show()
+
+
+    }
+
+    private fun insertCancelLeave(leaveAutoId: String) {
+        binding.progressBarLr.visibility = View.VISIBLE
+        retrofitInstance.leaveCancellation("sams", leaveAutoId).enqueue(object : Callback<JsonElement?> {
+            override fun onResponse(call: Call<JsonElement?>, response: Response<JsonElement?>) {
+                if (response.isSuccessful) {
+                    binding.progressBarLr.visibility = View.GONE
+                    getLeaveRecords(selectedYear!!,selectedMonth!!)
+                } else {
+                    CustomToast.showToast(this@LeaveStatusActivity, "Response Unsuccessful")
+                }
+            }
+
+            override fun onFailure(call: Call<JsonElement?>, t: Throwable) {
+                CustomToast.showToast(this@LeaveStatusActivity, "Failure")
+            }
+        })
     }
 
     override fun onBackPressed() {

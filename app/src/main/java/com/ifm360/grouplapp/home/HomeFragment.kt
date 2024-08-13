@@ -19,7 +19,6 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
-import com.ifm360.grouplapp.others.adapters.AddAccountAdapter
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.modelclasses.InOutTimeModel
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GeoMappedResponse
@@ -226,6 +225,7 @@ class HomeFragment : Fragment() {
 
         binding.checkoutBtn.setOnClickListener {
             if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty() && postList.size == 1) {
+                val post = postList[0]
                 binding.checkoutBtn.isEnabled = false
                 binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
                 binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
@@ -235,13 +235,14 @@ class HomeFragment : Fragment() {
                 ShiftDetailsObject.shiftSelect = shiftSelect.toString()
                 ShiftDetailsObject.siteSElect = siteSelect.toString()
                 ShiftDetailsObject.post = postList[0].PostAutoId
-                val intent = Intent(requireContext(), CheckInScreen::class.java)
+                checkPostWithSite(post.PostAutoId)
+              /*  val intent = Intent(requireContext(), CheckInScreen::class.java)
                 intent.putExtra("INOUTStatus", "OUT")
                 intent.putExtra("mPIN", otp)
                 intent.putExtra("empName", userName)
                 intent.putExtra("shiftSelect", shiftSelect)
                 intent.putExtra("siteSelect", siteSelect)
-                startActivity(intent)
+                startActivity(intent)*/
             } else if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty() && postList.size > 1) {
                 binding.checkoutBtn.isEnabled = false
                 binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
@@ -410,49 +411,110 @@ class HomeFragment : Fragment() {
         asmtId: String,
         shiftList: ArrayList<String>
     ) {
-        var _SiteList = ArrayList<String>()
-        _SiteList.addAll(shiftList)
-        val adapterSelectionShift = ArrayAdapter(
-            requireContext(),
-            com.google.android.material.R.layout.support_simple_spinner_dropdown_item,
-            ArrayList<String>()
-        )
-        for (site in SaveUsersInSharedPreference.getCurrentUserShifts(requireActivity(), userId)) {
-            if (shiftList.contains(site.shiftDetails.substring(0, 1))) {
-                _SiteList.clear()
-                _SiteList.add(site.shiftDetails.substring(0, 1))
-            }
+        // Filter shifts based on condition
+        val filteredShifts = inOutTimeList.filter {
+            it.checkInEnable == "0" && it.checkOutEnable == "1"
         }
-        adapterSelectionShift.addAll(_SiteList)
 
-        adapterSelectionShift.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        binding.spinnerSelectShift.adapter = adapterSelectionShift
+        // Extract the shift codes for the filtered shifts
+        val filteredShiftCodes = filteredShifts.map { it.shift }
 
-        binding.spinnerSelectShift.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    parent: AdapterView<*>?,
-                    view: View?,
-                    position: Int,
-                    id: Long
-                ) {
-                    val selectedItem = parent?.getItemAtPosition(position)
-                    if (selectedItem != null) {
-                        currentShiftActualLiveData.postValue(selectedItem.toString())
-                        shiftSelect = selectedItem.toString()
-                    } else {
-                        shiftSelect = ""
+        // Check if any shifts match the condition
+        if (filteredShiftCodes.isNotEmpty()) {
+            // Display only the filtered shifts
+            val adapterSelectionShift = ArrayAdapter(
+                requireContext(),
+                com.google.android.material.R.layout.support_simple_spinner_dropdown_item,
+                filteredShiftCodes
+            )
+
+            // Set the adapter to the spinner
+            binding.spinnerSelectShift.adapter = adapterSelectionShift
+
+            // Auto-select the shift if there's only one option
+            if (filteredShiftCodes.size == 1) {
+                binding.spinnerSelectShift.setSelection(0)
+                shiftSelect = filteredShiftCodes[0]
+            }
+
+            // Handle spinner item selection
+            binding.spinnerSelectShift.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(
+                        parent: AdapterView<*>?,
+                        view: View?,
+                        position: Int,
+                        id: Long
+                    ) {
+                        val selectedItem = parent?.getItemAtPosition(position)
+                        if (selectedItem != null) {
+                            currentShiftActualLiveData.postValue(selectedItem.toString())
+                            shiftSelect = selectedItem.toString()
+                            // Check the selected shift to freeze spinners if needed
+                            val selectedShift = inOutTimeList.find { it.shift == shiftSelect }
+                            selectedShift?.let {
+                                if (it.checkInEnable == "0" && it.checkOutEnable == "1") {
+                                    binding.spinnerSelectShift.isEnabled = false
+                                    binding.spinnerSelectSite.isEnabled = false
+                                }
+                            }
+                        } else {
+                            shiftSelect = ""
+                        }
                     }
-                }
 
-                override fun onNothingSelected(parent: AdapterView<*>?) {
-                    parent?.let {
-                        if (it.count > 0) {
+                    override fun onNothingSelected(parent: AdapterView<*>?) {
+                        parent?.let {
+                            if (it.count > 0) {
+                                // Handle nothing selected scenario if needed
+                            }
                         }
                     }
                 }
-            }
+        } else {
+            // Display all shifts if none match the condition
+            val allShiftCodes = inOutTimeList.map { it.shift }
+            val adapterSelectionShift = ArrayAdapter(
+                requireContext(),
+                com.google.android.material.R.layout.support_simple_spinner_dropdown_item,
+                allShiftCodes
+            )
+
+            // Set the adapter to the spinner
+            binding.spinnerSelectShift.adapter = adapterSelectionShift
+
+            // Handle spinner item selection
+            binding.spinnerSelectShift.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(
+                        parent: AdapterView<*>?,
+                        view: View?,
+                        position: Int,
+                        id: Long
+                    ) {
+                        val selectedItem = parent?.getItemAtPosition(position)
+                        if (selectedItem != null) {
+                            currentShiftActualLiveData.postValue(selectedItem.toString())
+                            shiftSelect = selectedItem.toString()
+                        } else {
+                            shiftSelect = ""
+                        }
+                    }
+
+                    override fun onNothingSelected(parent: AdapterView<*>?) {
+                        parent?.let {
+                            if (it.count > 0) {
+                                // Handle nothing selected scenario if needed
+                            }
+                        }
+                    }
+                }
+        }
     }
+
+
+
+
 
     fun setSiteSelection(
         locationAutoid: String,
@@ -483,7 +545,7 @@ class HomeFragment : Fragment() {
         binding.spinnerSelectSite.adapter = adapterSelectionShift
 
         // Auto-select the spinner item based on saved AsmtId
-        val savedAsmtId = SaveUsersInSharedPreference.getAsmtId(context)
+        /*val savedAsmtId = SaveUsersInSharedPreference.getAsmtId(context)
         println("saveAsmtid $savedAsmtId")
         if (savedAsmtId != null) {
             val savedSiteIndex = siteAsmtList.indexOfFirst { it.second == savedAsmtId }
@@ -496,7 +558,7 @@ class HomeFragment : Fragment() {
                 binding.spinnerSelectShift.isClickable = false
 
             }
-        }
+        }*/
 
         binding.spinnerSelectSite.onItemSelectedListener =
             object : AdapterView.OnItemSelectedListener {
@@ -526,28 +588,6 @@ class HomeFragment : Fragment() {
                                 masmt
                             )
                             println("timeino")
-                     /*   } else {
-                            if(isSiteAttendanceExist){
-                                getShiftsFromServer(
-                                    locationAutoId.toString(),
-                                    userId,
-                                    mSelectedSite!!,
-                                    masmt
-                                )
-                            } else {
-                                println("timeinou")
-                                binding.checkInBtn.isClickable = false
-                                binding.checkInBtn.isEnabled = false
-                                binding.checkoutBtn.isEnabled = false
-                                binding.checkoutBtn.isClickable = false
-                                binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
-                                binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
-                                binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
-                                binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
-                                binding.progressBar.visibility = View.GONE
-                            }
-                        }*/
-
                         CommonClass.AsmtID = masmt
                         CommonClass.LocationAutoID = locationAutoid
                         postList.clear()
@@ -625,6 +665,7 @@ class HomeFragment : Fragment() {
                                 "onResponse: this is site list..............$siteList"
                             )
                             setSiteSelection(locationAutoid, userId, asmtId.toString(), siteList)
+                            //fetchAllShiftsForSites(locationAutoid, userId, siteList)
                         } else {
                             val dialogBuilder = AlertDialog.Builder(requireContext())
                             dialogBuilder.setTitle("GroupL")
@@ -677,9 +718,19 @@ class HomeFragment : Fragment() {
 
                         if (response.body()?.get(0)?.ShiftCode != null) {
 
+                            val checkInEnable = response.body()?.get(0)?.CheckInEnable
+                            val checkOutEnable = response.body()?.get(0)?.CheckOutEnable
+                            inOutTimeList.clear()
+
+                            if (checkInEnable == "0" && checkOutEnable == "1") {
+                                binding.spinnerSelectShift.isEnabled = false
+                                binding.spinnerSelectSite.isEnabled = false
+                            }
+
                             var size = response.body()?.size
                             for (shifts in response.body()!!) {
                                 Log.d("TAGGGGGGGGGGGG", "getShiftsFromServer:${shifts.ShiftDetails}")
+
 
                                 shiftList.add(shifts.ShiftCode.toString())
                                 binding.progressBar.visibility = View.VISIBLE
@@ -687,7 +738,9 @@ class HomeFragment : Fragment() {
                                     InOutTimeModel(
                                         shifts.InTime.toString(),
                                         shifts.OutTime.toString(),
-                                        shifts.ShiftCode.toString()
+                                        shifts.ShiftCode.toString(),
+                                        shifts.CheckInEnable.toString(),
+                                        shifts.CheckOutEnable.toString()
                                     )
                                 )
                                 println("timeinout")
@@ -724,6 +777,7 @@ class HomeFragment : Fragment() {
 
 
     }
+
 
     private fun userNoExists(inTime: String, outTime: String) {
         binding.joiningTime.text = inTime
@@ -771,10 +825,10 @@ class HomeFragment : Fragment() {
         binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
         binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
         binding.progressBar.visibility = View.GONE
-        binding.spinnerSelectSite.isEnabled = false
-        binding.spinnerSelectSite.isClickable = false
-        binding.spinnerSelectShift.isEnabled = false
-        binding.spinnerSelectShift.isClickable =false
+       // binding.spinnerSelectSite.isEnabled = false
+       // binding.spinnerSelectSite.isClickable = false
+       // binding.spinnerSelectShift.isEnabled = false
+       // binding.spinnerSelectShift.isClickable =false
 
         //      checkOrUpdateListInSharedPref()
     }
@@ -814,10 +868,10 @@ class HomeFragment : Fragment() {
         binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
         binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
         binding.progressBar.visibility = View.GONE
-        binding.spinnerSelectSite.isEnabled = true
-        binding.spinnerSelectSite.isClickable = true
-        binding.spinnerSelectShift.isEnabled = true
-        binding.spinnerSelectShift.isClickable =true
+      //  binding.spinnerSelectSite.isEnabled = true
+      //  binding.spinnerSelectSite.isClickable = true
+       // binding.spinnerSelectShift.isEnabled = true
+       // binding.spinnerSelectShift.isClickable =true
         //shiftList.clear()
         //siteList.clear()
         //   checkOrUpdateListInSharedPref()

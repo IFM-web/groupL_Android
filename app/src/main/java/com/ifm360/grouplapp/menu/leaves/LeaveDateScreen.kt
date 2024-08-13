@@ -133,7 +133,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
     }
 
 
-    private fun dialog(dateTxt:String,reasonTxt:String) {
+    private fun dialog(dateTxt:String,reasonTxt:String,apiMessage:String) {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.leave_approve_dialog)
 
@@ -141,9 +141,11 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
        // val crossDialog: ImageView = dialog.findViewById(R.id.cross_leaveDialog)
         val reasonText: TextView = dialog.findViewById(R.id.reasonForLeave_txt)
         val dateTextView:TextView = dialog.findViewById(R.id.dateText)
+        val message:TextView = dialog.findViewById(R.id.no_of_daysLeave)
 
         dateTextView.text = dateTxt
         reasonText.text = reasonTxt
+        message.text = apiMessage
 
 
         doneBtn.setOnClickListener {
@@ -237,7 +239,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
             UserObject.locationAutoId,
             leaveType,
             reasonDetail,
-           selectedDate!!,
+            selectedDate!!,
             selectedEndDate!!
         )
             .enqueue(object : Callback<JsonElement?> {
@@ -245,11 +247,17 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
                     call: Call<JsonElement?>,
                     response: Response<JsonElement?>
                 ) {
-                    if (response.isSuccessful) {
-                        //CustomToast.showToast(this@BackGroundService,"Out OF Location")
-                        println("Out OF RANGE")
+                    if (response.isSuccessful && response.body() != null) {
                         transparentProgressDialog.dismiss()
-                        dialog(selectedDate!!,leaveType)
+                        val jsonResponse = response.body()?.asJsonArray
+                        if (jsonResponse != null && jsonResponse.size() > 0) {
+                            val jsonObject = jsonResponse[0].asJsonObject
+                            val message = jsonObject.get("Message").asString
+                           // CustomToast.showToast(this@LeaveDateScreen, message)
+                            dialog(selectedDate!!, reasonDetail,message)
+                        } else {
+                            CustomToast.showToast(this@LeaveDateScreen, "Unexpected Response Format")
+                        }
 
                     } else {
                         transparentProgressDialog.dismiss()
@@ -259,12 +267,11 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
 
                 override fun onFailure(call: Call<JsonElement?>, t: Throwable) {
                     transparentProgressDialog.dismiss()
-
+                    CustomToast.showToast(this@LeaveDateScreen, "Request Failed: ${t.message}")
                 }
             })
-
-
     }
+
 
     private fun applyMultipleLeave() {
         transparentProgressDialog.show()
@@ -278,11 +285,18 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
                     call: Call<JsonElement?>,
                     response: Response<JsonElement?>
                 ) {
-                    if (response.isSuccessful) {
+                    if (response.isSuccessful && response.body() != null) {
                         //CustomToast.showToast(this@BackGroundService,"Out OF Location")
                         println("Out OF RANGE")
-                        transparentProgressDialog.dismiss()
-                        dialog(selectedDate!!,leaveType)
+                        val jsonResponse = response.body()?.asJsonArray
+                        if (jsonResponse != null && jsonResponse.size() > 0) {
+                            val jsonObject = jsonResponse[0].asJsonObject
+                            val message = jsonObject.get("Message").asString
+                            // CustomToast.showToast(this@LeaveDateScreen, message)
+                            dialog(selectedDate!!, reasonDetail,message)
+                        } else {
+                            CustomToast.showToast(this@LeaveDateScreen, "Unexpected Response Format")
+                        }
 
                     } else {
                         transparentProgressDialog.dismiss()

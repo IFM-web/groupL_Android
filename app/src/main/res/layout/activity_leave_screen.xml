@@ -108,7 +108,7 @@
                                     android:layout_weight="1"
                                     android:fontFamily="@font/roboto"
                                     android:lineHeight="18sp"
-                                    android:text="Sick"
+                                    android:text="Casual Leave"
                                     android:textColor="@color/black"
                                     android:textSize="15sp"
                                     android:textStyle="bold"
@@ -148,7 +148,7 @@
                                     android:layout_weight="1"
                                     android:fontFamily="@font/roboto"
                                     android:lineHeight="18sp"
-                                    android:text="Family Emergency"
+                                    android:text="Earn Leave"
                                     android:textColor="@color/black"
                                     android:textSize="15sp"
                                     android:textStyle="bold"
@@ -172,6 +172,7 @@
                                 android:id="@+id/otherReason"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:visibility="gone"
                                 android:layout_marginStart="10dp"
                                 android:layout_marginTop="6dp"
                                 android:layout_marginEnd="10dp"
@@ -220,6 +221,7 @@
                             android:background="@drawable/typereason_back"
                             android:paddingStart="6dp"
                             android:paddingTop="6dp"
+                            android:visibility="gone"
                             android:paddingEnd="6dp"
                             android:paddingBottom="8dp">
 

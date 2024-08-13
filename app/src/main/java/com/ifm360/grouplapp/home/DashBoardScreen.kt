@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.ifm360.grouplapp.common.TransparentProgressDialog
 import com.ifm360.grouplapp.common.checked
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
-import com.ifm360.grouplapp.others.adapters.AddAccountAdapter
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 
 import com.ifm360.grouplapp.modelclasses.AddAccountModel
@@ -21,6 +20,7 @@ import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListMode
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.databinding.ActivityDashBoardScreenBinding
 import com.ifm360.grouplapp.login.RegistrationScreen
 import com.otpview.OTPListener
@@ -137,7 +137,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
         otpTextView.resetState()
     }
 
-    override fun onclick(employeeModel: UserListModel, position: Int) {
+    override fun onclick(employeeModel:UserListModel, position: Int) {
         binding.userName.text = "Hi, ${employeeModel.userName}"
         empName = employeeModel.userName
         empNumber = employeeModel.empId
@@ -151,7 +151,10 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
         addAccountAdapter.updateList(allUsersList)
     }
 
-    override fun onCrossAccount(employeeModel: UserListModel, position: Int) {
+    override fun onCrossAccount(
+        employeeModel: UserListModel,
+        position: Int
+    ) {
         SaveUsersInSharedPreference.removeUserByPin(this@DashBoardScreen,employeeModel.empId)
         SaveUsersInSharedPreference.getRealTimeUsers(this@DashBoardScreen).observe(this@DashBoardScreen){
             Log.d("TAGGGGGGGGGG", "onCrossAccount:observing clicked on cross")
@@ -216,7 +219,8 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
 
     private fun loginUser(pin:String,empId:String){
         transparentProgressDialog.show()
-        retrofitInstance.loginByemployeeId("sams",empId,pin).enqueue(object : Callback<LoginByPINResponse?> {
+        retrofitInstance.loginByemployeeId("sams",empId,pin,
+            CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@DashBoardScreen)!!).enqueue(object : Callback<LoginByPINResponse?> {
             override fun onResponse(
                 call: Call<LoginByPINResponse?>,
                 response: Response<LoginByPINResponse?>
@@ -267,6 +271,10 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
             }
         })
     }
+
+
+
+
 }
 
 

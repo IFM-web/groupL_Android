@@ -1,23 +1,34 @@
 package com.ifm360.grouplapp.menu.attendregular
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
+import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
 import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.DatePicker
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.JsonElement
+import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.databinding.ActivityAttendRegularisationBinding
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GeoMappedResponse
 import com.ifm360.grouplapp.common.CustomToast
+import com.ifm360.grouplapp.common.ShiftDetailsObject
 import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.home.DashBoardScreen
 import com.ifm360.grouplapp.home.MainActivity
+import com.ifm360.grouplapp.menu.leaves.LeaveScreen
+import com.ifm360.grouplapp.modelclasses.InOutTimeModel
+import com.ifm360.grouplapp.modelclasses.shiftwithtime_model.ShiftWithTimeResponse
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -34,6 +45,11 @@ class AttendRegularisation : AppCompatActivity() {
     private var selectedClientCode = ""
     private var selectedClientSiteName = ""
     private var selectedAsmtId= ""
+    private lateinit var shiftAdapter: ArrayAdapter<String>
+    private var shiftList: MutableList<String> = mutableListOf()
+    private var shiftDetailsMap: MutableMap<String, String> = mutableMapOf()
+    private var shiftCode = ""
+    private var selectedshiftDetail = ""
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +66,11 @@ class AttendRegularisation : AppCompatActivity() {
         clientSitesAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, clientSitesList)
         clientSitesAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerSelectSite.adapter = clientSitesAdapter
+
+
+        shiftAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, shiftList)
+        shiftAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerSelectShift.adapter = shiftAdapter
 
         // Initialize the start date TextView with today's date
         val currentDate = Calendar.getInstance().time
@@ -71,8 +92,24 @@ class AttendRegularisation : AppCompatActivity() {
                     selectedClientCode = clientCode
                     selectedAsmtId =asmtId
                     selectedClientSiteName = selectedClientSite
+                    fetchShifts(selectedClientCode, selectedAsmtId)
                     // Perform further actions based on selection
                 }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+
+            }
+        }
+
+        binding.spinnerSelectShift.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                val selectedShiftCode = shiftList[position]
+                val shiftDetails = shiftDetailsMap[selectedShiftCode]
+                shiftCode = selectedShiftCode
+                selectedshiftDetail = shiftDetails!!
+                Log.d("TAG", "Selected Shift Code: $selectedShiftCode, Shift Details: $shiftDetails")
+                // Perform further actions based on selected shift
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -90,8 +127,7 @@ class AttendRegularisation : AppCompatActivity() {
         }
 
         binding.navIcon.setOnClickListener {
-            startActivity(Intent(this@AttendRegularisation,
-                MainActivity::class.java))
+            startActivity(Intent(this@AttendRegularisation, Regularisation::class.java))
             finish()
         }
     }
@@ -157,6 +193,34 @@ class AttendRegularisation : AppCompatActivity() {
         }
     }
 
+    private fun fetchShifts(clientCode: String, asmtId: String) {
+        retrofitInstance.getAttendancDailyWithShift("sams", clientCode, asmtId, UserObject.locationAutoId, UserObject.userId)
+            .enqueue(object : Callback<ShiftWithTimeResponse?> {
+                override fun onResponse(call: Call<ShiftWithTimeResponse?>, response: Response<ShiftWithTimeResponse?>) {
+                    if (response.isSuccessful) {
+                        response.body()?.let { list ->
+                            shiftList.clear()
+                            shiftDetailsMap.clear()
+                            for (item in list) {
+                                shiftList.add(item.ShiftCode!!)
+                                shiftDetailsMap[item.ShiftCode] = item.ShiftDetails!!
+                            }
+                            shiftAdapter.notifyDataSetChanged()
+                        }
+                    } else {
+                        Toast.makeText(this@AttendRegularisation, "Failed to fetch shifts", Toast.LENGTH_SHORT).show()
+                        Log.e("AttendRegularisation", "Failed to fetch shifts: ${response.code()}")
+                    }
+                }
+
+                override fun onFailure(call: Call<ShiftWithTimeResponse?>, t: Throwable) {
+                    Toast.makeText(this@AttendRegularisation, "Network Error", Toast.LENGTH_SHORT).show()
+                    Log.e("AttendRegularisation", "Error fetching shifts", t)
+                }
+            })
+    }
+
+
     private fun applyAttendanceRegularlisation(clientCode:String,siteName:String,asmtId:String,selectedDate:String,inTime:String,outTime:String) {
         binding.btnContinue.isClickable = false
         binding.btnContinue.isClickable = false
@@ -172,21 +236,34 @@ class AttendRegularisation : AppCompatActivity() {
             selectedDate,
             inTime,
             outTime,
-            binding.remarks.text.toString()
+            binding.remarks.text.toString(),
+            shiftCode,
+            selectedshiftDetail
         )
             .enqueue(object : Callback<JsonElement?> {
                 override fun onResponse(
                     call: Call<JsonElement?>,
                     response: Response<JsonElement?>
                 ) {
-                    if (response.isSuccessful) {
-                        binding.progressBarAr.visibility =View.GONE
-                        binding.btnContinue.isClickable = true
-                        binding.btnContinue.isClickable = true
-                        //CustomToast.showToast(this@BackGroundService,"Out OF Location")
-                        CustomToast.showToast(this@AttendRegularisation, "Attendance Regularisation Request Sent For The Approval.")
-                        startActivity(Intent(this@AttendRegularisation, MainActivity::class.java))
-                        finish()
+                    if (response.isSuccessful && response.body() != null) {
+                        val jsonResponse = response.body()?.asJsonArray
+                        if (jsonResponse != null && jsonResponse.size() > 0) {
+                            val jsonObject = jsonResponse[0].asJsonObject
+                            val message = jsonObject.get("Message").asString
+                            binding.progressBarAr.visibility =View.GONE
+                            binding.btnContinue.isClickable = true
+                            binding.btnContinue.isClickable = true
+                            dialog(message)
+                            //CustomToast.showToast(this@BackGroundService,"Out OF Location")
+                           // CustomToast.showToast(this@AttendRegularisation, message)
+                          //  startActivity(Intent(this@AttendRegularisation, MainActivity::class.java))
+                           // finish()
+                            // CustomToast.showToast(this@LeaveDateScreen, message)
+                           // dialog(selectedDate!!, reasonDetail,message)
+                        } else {
+                            CustomToast.showToast(this@AttendRegularisation, "Unexpected Response Format")
+                        }
+
 
 
                     } else {
@@ -205,6 +282,43 @@ class AttendRegularisation : AppCompatActivity() {
             })
 
 
+    }
+
+    private fun dialog(apiMessage:String) {
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.leave_approve_dialog)
+
+        val doneBtn: Button = dialog.findViewById(R.id.done_btn)
+        // val crossDialog: ImageView = dialog.findViewById(R.id.cross_leaveDialog)
+        val reasonText: TextView = dialog.findViewById(R.id.reasonForLeave_txt)
+       // val dateTextView: TextView = dialog.findViewById(R.id.dateText)
+        val message: TextView = dialog.findViewById(R.id.no_of_daysLeave)
+        val otherTv:TextView = dialog.findViewById(R.id.reasonTv)
+
+        otherTv.visibility = View.GONE
+
+       // dateTextView.text = dateTxt
+        reasonText.visibility = View.GONE
+        message.text = apiMessage
+
+
+        doneBtn.setOnClickListener {
+            startActivity(Intent(this@AttendRegularisation, Regularisation::class.java))
+            finish()
+            dialog.dismiss()
+        }
+        /* crossDialog.setOnClickListener {
+             dialog.dismiss()
+         }*/
+
+        dialog.show()
+        dialog.setCancelable(false)
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        val intent = Intent(this@AttendRegularisation, Regularisation::class.java)
+        startActivity(intent)
+        finish()
     }
 
 }

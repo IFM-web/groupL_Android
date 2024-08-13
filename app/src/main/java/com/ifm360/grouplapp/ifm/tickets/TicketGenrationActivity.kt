@@ -16,6 +16,7 @@ import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.databinding.ActivityTicketGenrationBinding
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.home.MainActivity
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -55,6 +56,11 @@ class TicketGenrationActivity : AppCompatActivity() {
         priorityAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, priorityList)
         priorityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.prioritySpinner.adapter = priorityAdapter
+
+        binding.navIcon.setOnClickListener {
+            startActivity(Intent(this@TicketGenrationActivity, TicketActivity::class.java))
+            finish()
+        }
 
         binding.btnContinue.setOnClickListener {
 

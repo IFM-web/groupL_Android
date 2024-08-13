@@ -36,6 +36,7 @@ class SignUpWithoutMobile : AppCompatActivity() {
         //setContentView(R.layout.activity_sign_up_without_mobile)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_sign_up_without_mobile)
         retrofitInstance = RetrofitInstance.apiInstance
+        CommonClass.get_device_token(this@SignUpWithoutMobile,true)
         binding.progressBar.visibility = View.GONE
         binding.btnGenerate.isEnabled = false
         binding.progressBar.visibility = View.GONE
@@ -159,7 +160,7 @@ class SignUpWithoutMobile : AppCompatActivity() {
 
         binding.progressBar.visibility = View.VISIBLE
 
-        retrofitInstance.pinGenerationByEmpId(connectionKey, empId, pin)
+        retrofitInstance.pinGenerationByEmpId(connectionKey, empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignUpWithoutMobile)!!)
             .enqueue(object : Callback<VerifyOtpResponse?> {
                 override fun onResponse(
                     call: Call<VerifyOtpResponse?>,
@@ -197,7 +198,7 @@ class SignUpWithoutMobile : AppCompatActivity() {
 
     private fun loginByEmployeeId(connectionKey: String, empId: String, pin: String) {
 
-        retrofitInstance.loginByemployeeId(connectionKey, empId, pin)
+        retrofitInstance.loginByemployeeId(connectionKey, empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignUpWithoutMobile)!!)
             .enqueue(object : Callback<LoginByPINResponse?> {
                 override fun onResponse(
                     call: Call<LoginByPINResponse?>,

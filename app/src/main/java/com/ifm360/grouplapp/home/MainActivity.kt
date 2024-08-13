@@ -20,6 +20,7 @@ import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.databinding.MainActivityBinding
 import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
+import com.ifm360.grouplapp.task.OldTaskFragment
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: MainActivityBinding
@@ -27,7 +28,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var hashMap: HashMap<String, String>
     private lateinit var homeFragment: HomeFragment
     private lateinit var myTaskFragment: MyTaskFragment
-    private lateinit var eRegisterFragment: ERegisterFragment
+    private lateinit var oldTaskFragment: OldTaskFragment
     private lateinit var menuFragment: MenuFragment
 
     private var otp: String? = null
@@ -65,7 +66,7 @@ class MainActivity : AppCompatActivity() {
         homeFragment = createHomeFragment()
         menuFragment = createMenuFragment()
         myTaskFragment = createTaskFragment()
-        eRegisterFragment = createERegisterFragment()
+        oldTaskFragment = createOldTaskFragment()
 
         // Set listener for item clicks
         binding.bottomNavigation.setOnNavigationItemSelectedListener { item ->
@@ -85,8 +86,13 @@ class MainActivity : AppCompatActivity() {
 
                 }
                 R.id.navigation_mydocs -> {
-                    addFragment(eRegisterFragment)
-                    true
+                    if(SaveUsersInSharedPreference.getCompanyCode(this@MainActivity) != "GroupL-InternalN"){
+                        addFragment(oldTaskFragment)
+                        true
+
+                    } else {
+                        false
+                    }
                 }
                 R.id.navigation_menu -> {
                     addFragment(menuFragment)
@@ -120,13 +126,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun createERegisterFragment(): ERegisterFragment {
+    private fun createOldTaskFragment(): OldTaskFragment {
         return when {
-            otp != null -> ERegisterFragment.newInstance(otp.toString(), empNumber.toString())
-            otpFromLogin != null -> ERegisterFragment.newInstance(otpFromLogin.toString(), empNumber.toString())
-            otpFromsignUp != null -> ERegisterFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
-            pinFromSignin != null -> ERegisterFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
-            else -> ERegisterFragment.newInstance(UserObject.userPin, UserObject.userId)
+            otp != null -> OldTaskFragment.newInstance(otp.toString(), empNumber.toString())
+            otpFromLogin != null -> OldTaskFragment.newInstance(otpFromLogin.toString(), empNumber.toString())
+            otpFromsignUp != null -> OldTaskFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
+            pinFromSignin != null -> OldTaskFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
+            else ->OldTaskFragment.newInstance(UserObject.userPin, UserObject.userId)
         }
     }
 

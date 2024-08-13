@@ -20,7 +20,6 @@ import com.google.gson.reflect.TypeToken
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
-import com.ifm360.grouplapp.others.tasks.taskapi_response.TaskApiResponseItem
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.databinding.ActivityScheduleTaskScreenBinding
 import com.ifm360.grouplapp.common.CustomToast
@@ -49,9 +48,6 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
     private var selectedCompanyCode = ""
     private var selectedLocationId = ""
 
-    private lateinit var previousTaskLists: ArrayList<TaskApiResponseItem>
-    private lateinit var todoTaskList: ArrayList<TaskApiResponseItem>
-    private lateinit var upComingTaskList: ArrayList<TaskApiResponseItem>
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //setContentView(R.layout.activity_task_profile_screen)
@@ -61,9 +57,6 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
 
         //Initialization
         retrofitInstance = RetrofitInstance.apiInstance
-        previousTaskLists = ArrayList()
-        todoTaskList = ArrayList()
-        upComingTaskList = ArrayList()
         siteList = ArrayList()
         siteNamesList = ArrayList()
 
@@ -200,8 +193,9 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
                                 val checkListId = jsonObject.optString("ChecklistID")
                                 val clientCodeName = jsonObject.optString("ClientCodeName")
                                 val asmtIdTask = jsonObject.optString("AsmtID")
+                                val scheduleDate= jsonObject.optString("ScheduleDate")
 
-                                taskNameList.add(TaskList(clientCode,checkListName,checkListId,clientCodeName,asmtIdTask))
+                                taskNameList.add(TaskList(clientCode,checkListName,checkListId,clientCodeName,asmtIdTask,scheduleDate))
                             }
 
                             // Set up the RecyclerView with the images list
@@ -243,6 +237,7 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
             intent.putExtra("asmtID",selectedAsmtId)
             intent.putExtra("locationId",selectedLocationId)
             intent.putExtra("companyCode",selectedCompanyCode)
+            intent.putExtra("scheduleDate",task.scheduleDate)
             startActivity(intent)
         } else{
             dialog()

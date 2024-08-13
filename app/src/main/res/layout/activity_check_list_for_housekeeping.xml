@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/appScreensBack"
-        tools:context=".others.checklists.CheckListForHousekeeping">
+        tools:context=".activities.checklists.CheckListForHousekeeping">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/top_icons_CL"

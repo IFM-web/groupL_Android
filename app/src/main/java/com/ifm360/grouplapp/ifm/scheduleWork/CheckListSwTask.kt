@@ -39,6 +39,7 @@ class CheckListSwTask : AppCompatActivity() {
     private var asmtId = ""
     private var companyCode = ""
     private var locationID = ""
+    private var scheduleDate = ""
     private var checkedAutoIDs = mutableListOf<String>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +53,8 @@ class CheckListSwTask : AppCompatActivity() {
         asmtId = intent.getStringExtra("asmtID").toString()
         locationID = intent.getStringExtra("locationId").toString()
         companyCode = intent.getStringExtra("companyCode").toString()
+        scheduleDate = intent.getStringExtra("scheduleDate").toString()
+
 
         getSwCheckList(clientCode,checkListId)
 
@@ -78,7 +81,9 @@ class CheckListSwTask : AppCompatActivity() {
                 UserObject.userNames,
                 asmtId,
                 locationID,
-                companyCode
+                companyCode,
+                scheduleDate
+
             )
             val gson = Gson()
             val jsonArray = gson.toJson(checkListJson)
@@ -158,7 +163,8 @@ class CheckListSwTask : AppCompatActivity() {
         empName:String,
         asmtID:String,
         locationAutoID:String,
-        companyCode:String
+        companyCode:String,
+        scheduleDate:String
 
     ): List<SworkListJson> {
         return checkList.map { item ->
@@ -171,7 +177,8 @@ class CheckListSwTask : AppCompatActivity() {
                 empName =empName,
                 asmtID =asmtID,
                 locationAutoID = locationAutoID,
-                companyCode = companyCode
+                companyCode = companyCode,
+                scheduleDate = scheduleDate
             )
         }
     }

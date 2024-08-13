@@ -38,6 +38,7 @@ class GnereratePinCodeScreen : AppCompatActivity() {
         binding = DataBindingUtil.setContentView(this, R.layout.activity_gnererate_pin_code_screen)
         edtPincodeLiveData = MutableLiveData()
         retrofitInstance = RetrofitInstance.apiInstance
+        CommonClass.get_device_token(this@GnereratePinCodeScreen,true)
         mobileNumber = intent.getStringExtra("mobileNumber")
 
 binding.progressBar.visibility = View.GONE
@@ -78,7 +79,7 @@ binding.progressBar.visibility = View.GONE
             retrofitInstance.pinGeneraton(
                 "sams",
                 mobileNumber ?: "",
-                binding.edtEnterPinCode.text.toString().trim()
+                binding.edtEnterPinCode.text.toString().trim(),CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@GnereratePinCodeScreen)!!
             ).enqueue(object : Callback<VerifyOtpResponse?> {
                 override fun onResponse(
                     call: Call<VerifyOtpResponse?>,
@@ -91,7 +92,7 @@ binding.progressBar.visibility = View.GONE
                             retrofitInstance.loginByPIN(
                                 "sams",
                                 mobileNumber.toString(),
-                                binding.edtEnterPinCode.text.toString().trim()
+                                binding.edtEnterPinCode.text.toString().trim(),CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@GnereratePinCodeScreen)!!
                             ).enqueue(object : Callback<LoginByPINResponse?> {
                                 override fun onResponse(
                                     call: Call<LoginByPINResponse?>,

@@ -169,9 +169,7 @@
                             android:orientation="vertical"
                             android:background="@drawable/site_selection_back"
                             android:layout_marginTop="5dp"
-                            android:layout_marginEnd="10dp"
-                          >
-
+                            android:layout_marginEnd="10dp">
 
                             <Spinner
                                 android:id="@+id/spinner_select_site"
@@ -181,8 +179,38 @@
 
                         </LinearLayout>
 
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/roboto"
+                            android:background="@color/white"
+                            android:text="Select Shift"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginTop="5dp"
+                            android:textColor="@color/black"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
-                            <androidx.constraintlayout.widget.ConstraintLayout
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical"
+                            android:background="@drawable/site_selection_back"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginEnd="10dp">
+
+                            <Spinner
+                                android:id="@+id/spinner_select_shift"
+                                android:layout_width="match_parent"
+                                android:padding="15dp"
+                                android:layout_height="wrap_content" />
+
+                        </LinearLayout>
+
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
                                 android:id="@+id/sick"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"

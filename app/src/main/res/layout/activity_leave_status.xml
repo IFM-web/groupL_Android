@@ -52,9 +52,6 @@
 
     </LinearLayout>
 
-
-
-
     <LinearLayout
         android:id="@+id/linearMain"
         android:layout_width="match_parent"

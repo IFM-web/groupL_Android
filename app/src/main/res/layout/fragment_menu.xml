@@ -27,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            app:layout_constraintGuide_percent="0.64" />
+            app:layout_constraintGuide_percent="0.75" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -60,7 +60,7 @@
                 android:orientation="horizontal"
                 android:weightSum="4">
 
-                <LinearLayout
+                <!--<LinearLayout
                     android:id="@+id/musters"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -112,7 +112,7 @@
                         android:textColor="@color/black"
                         android:textSize="12sp" />
 
-                </LinearLayout>
+                </LinearLayout>-->
 
                 <LinearLayout
                     android:id="@+id/leaves_btm"
@@ -128,6 +128,7 @@
                     <ImageView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:padding="3dp"
                         android:src="@drawable/leaves" />
 
                     <TextView
@@ -142,10 +143,38 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/salary_btm"
+                    android:id="@+id/attendaceRegulM"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@drawable/bottom_frag_back"
+                    android:orientation="vertical"
+                    android:padding="5dp">
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_gravity="center"
+                        android:padding="3dp"
+                        android:layout_height="wrap_content"
+                        android:src="@drawable/doc" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto"
+                        android:gravity="center"
+                        android:text="Attendance Regularisation"
+                        android:textColor="@color/black"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/eRegister"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="5dp"
                     android:background="@drawable/bottom_frag_back"
                     android:gravity="center"
                     android:orientation="vertical"
@@ -154,21 +183,22 @@
                     <ImageView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:src="@drawable/rupee" />
+                        android:padding="3dp"
+                        android:src="@drawable/calendar" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/roboto"
                         android:gravity="center"
-                        android:text="Salary"
+                        android:text="E- Register"
                         android:textColor="@color/black"
                         android:textSize="12sp" />
 
                 </LinearLayout>
             </LinearLayout>
 
-            <LinearLayout
+           <!-- <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_marginStart="10dp"
@@ -178,7 +208,7 @@
                 android:orientation="horizontal"
                 android:weightSum="4">
 
-                <LinearLayout
+               &lt;!&ndash; <LinearLayout
                     android:id="@+id/notification_btm"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -230,9 +260,9 @@
                         android:textColor="@color/black"
                         android:textSize="12sp" />
 
-                </LinearLayout>
+                </LinearLayout>&ndash;&gt;
 
-                <LinearLayout
+                &lt;!&ndash;<LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
@@ -256,35 +286,11 @@
                         android:textColor="@color/black"
                         android:textSize="12sp" />
 
-                </LinearLayout>
+                </LinearLayout>&ndash;&gt;
 
-                <LinearLayout
-                    android:id="@+id/attendaceRegulM"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/bottom_frag_back"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="5dp">
 
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/leaves" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/roboto"
-                        android:gravity="center"
-                        android:text="Attendance Regularisation"
-                        android:textColor="@color/black"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-
-            </LinearLayout>
+            </LinearLayout>-->
 
         </LinearLayout>
 

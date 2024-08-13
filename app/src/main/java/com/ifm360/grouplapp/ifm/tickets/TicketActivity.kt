@@ -15,6 +15,8 @@ import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.databinding.ActivityTicketBinding
+import com.ifm360.grouplapp.home.DashBoardScreen
+import com.ifm360.grouplapp.home.MainActivity
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -42,6 +44,16 @@ class TicketActivity : AppCompatActivity() {
         binding.createTicket.setOnClickListener {
             showTicketDialog()
 
+        }
+        binding.viewAssignTicket.setOnClickListener {
+            val intent = Intent(this@TicketActivity, AssignTickets::class.java)
+            startActivity(intent)
+            finish()
+        }
+
+        binding.navIcon.setOnClickListener {
+            startActivity(Intent(this@TicketActivity, MainActivity::class.java))
+            finish()
         }
 
 

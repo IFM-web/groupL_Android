@@ -20,6 +20,8 @@ class SaveUsersInSharedPreference {
         private const val KEY_ASMT_ID = "ASMT_ID"
         private const val KEY_PERMISSION = "PERMISSION_CHECK"
         private const val KEY_CompanyCode = "CompanyCode"
+        private const val KEY_fcmToken = "FCM_TOKEN"
+
 
         private fun saveList(context: Context, myList: List<UserListModel>) {
             val preferences: SharedPreferences =
@@ -300,6 +302,20 @@ class SaveUsersInSharedPreference {
             val editor: SharedPreferences.Editor = preferences.edit()
             editor.remove(KEY_CompanyCode)
             editor.apply()
+        }
+
+        fun saveFCMToken(context: Context, fcmToken: String) {
+            val preferences: SharedPreferences =
+                context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val editor: SharedPreferences.Editor = preferences.edit()
+            editor.putString(KEY_fcmToken, fcmToken)
+            editor.apply()
+        }
+
+        fun getFCMToken(context: Context): String? {
+            val preferences: SharedPreferences =
+                context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            return preferences.getString(KEY_fcmToken, null)
         }
 
 

@@ -11,5 +11,6 @@ data class SworkListJson(
     @SerializedName("empName") val empName: String,
     @SerializedName("asmtID") val asmtID: String,
     @SerializedName("LocationAutoID") val locationAutoID: String,
-    @SerializedName("CompanyCode") val companyCode: String
+    @SerializedName("CompanyCode") val companyCode: String,
+    @SerializedName("ScheduleDate") val scheduleDate:String
 )
