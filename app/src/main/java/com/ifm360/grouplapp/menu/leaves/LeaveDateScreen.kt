@@ -201,7 +201,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
 
     fun generateDateRangeJsonArray(startDateStr: String, endDateStr: String): JSONArray {
         val jsonArray = JSONArray()
-        val sdf = SimpleDateFormat("d MMM yyyy", Locale.ENGLISH)
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
         val startDate = sdf.parse(startDateStr)
         val endDate = sdf.parse(endDateStr)
 
@@ -227,7 +227,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
     }
 
     private fun formatDate(date: Date): String {
-        val sdf = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         return sdf.format(date)
     }
 
@@ -346,7 +346,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
     private fun formatDate(calendarDay: CalendarDay): String {
         val calendar = Calendar.getInstance()
         calendar.set(calendarDay.year, calendarDay.month-1, calendarDay.day)
-        val dateFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         return dateFormat.format(calendar.time)
     }
     data class LeaveEntry(

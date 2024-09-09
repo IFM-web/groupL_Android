@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import com.ifm360.grouplapp.home.DashBoardScreen
 import com.ifm360.grouplapp.common.Keys
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.common.CommonClass
 
 class CoM {
 
@@ -33,9 +34,11 @@ class CoM {
 
         fun getMyServiceNotification(ctx: Context, body: String): Notification {
             var notificationIntent = Intent()
-                notificationIntent = Intent(ctx, DashBoardScreen::class.java)
-                notificationIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
-                notificationIntent.flags = (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            notificationIntent = Intent(ctx, DashBoardScreen::class.java)
+            notificationIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+            notificationIntent.flags = (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+
 
             val pendingIntent = PendingIntent.getActivity(
                 ctx, 0,

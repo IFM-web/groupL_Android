@@ -6,20 +6,24 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.messaging.FirebaseMessaging
+import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.apiinterface.RetrofitInstanceB
 import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.databinding.ActivityLoginByPinMobileScreenBinding
 import com.ifm360.grouplapp.modelclasses.loginby_pin.LoginByPINResponse
 import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListModel
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.CustomToast
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -28,6 +32,7 @@ import java.lang.Exception
 class LoginByPinMobileScreen : AppCompatActivity() {
     private lateinit var retrofitInstance: ApiInterface
     private lateinit var binding: ActivityLoginByPinMobileScreenBinding
+    private lateinit var retrofitInstance2:ApiInterface
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +40,7 @@ class LoginByPinMobileScreen : AppCompatActivity() {
 
         binding = DataBindingUtil.setContentView(this, R.layout.activity_login_by_pin_mobile_screen)
         retrofitInstance = RetrofitInstance.apiInstance
+        retrofitInstance2 = RetrofitInstanceB.apiInstance
         binding.progressBar.visibility = View.GONE
         CommonClass.get_device_token(this@LoginByPinMobileScreen,true)
         binding.btnContinue.setOnClickListener {
@@ -111,32 +117,73 @@ class LoginByPinMobileScreen : AppCompatActivity() {
 
                                     )
 
+                                val isRunner = response.body()?.get(0)?.Isrunnner.toString()
+                                val sessionID = response.body()?.get(0)?.UserSessionID.toString()
+                                val runnerUserId = response.body()?.get(0)?.dex_runner_username.toString()
+                                if(isRunner == "True"){
+                                    callRunnerSession(runnerUserId,sessionID)
+                                    SaveUsersInSharedPreference.addUserIfNotExists(
+                                        this@LoginByPinMobileScreen,
+                                        usersList,
+                                        binding.employeepinEdt.text.toString(),
+                                        response.body()?.get(0)?.EmpNumber.toString()
+                                    )
+                                    val intent =
+                                        Intent(
+                                            this@LoginByPinMobileScreen,
+                                            MainActivity::class.java
+                                        )
+                                    intent.putExtra(
+                                        "mPINFromLogin",
+                                        binding.employeepinEdt.text.toString().trim()
+                                    )
+                                    intent.putExtra(
+                                        "empId",
+                                        response.body()?.get(0)!!.EmpNumber.toString()
+                                    )
+                                    intent.putExtra(
+                                        "empName",
+                                        response.body()?.get(0)!!.EmpName.toString()
+                                    )
+                                    startActivity(intent)
+                                    binding.progressBar.visibility = View.GONE
 
-                                SaveUsersInSharedPreference.addUserIfNotExists(
-                                    this@LoginByPinMobileScreen,
-                                    usersList,
-                                    binding.employeepinEdt.text.toString(),
-                                    response.body()?.get(0)?.EmpNumber.toString()
-                                )
-                                val intent =
-                                    Intent(this@LoginByPinMobileScreen, MainActivity::class.java)
-                                intent.putExtra(
-                                    "mPINFromLogin",
-                                    binding.employeepinEdt.text.toString().trim()
-                                )
-                                intent.putExtra(
-                                    "empId",
-                                   response.body()?.get(0)!!.EmpNumber.toString()
-                                )
-                                intent.putExtra(
-                                    "empName",
-                                   response.body()?.get(0)!!.EmpName.toString()
-                                )
-                                startActivity(intent)
-                                binding.progressBar.visibility = View.GONE
+                                    binding.employeepinEdt.text.clear()
+                                    binding.employeeMobileEdt.text.clear()
 
-                                binding.employeepinEdt.text.clear()
-                                binding.employeeMobileEdt.text.clear()
+                                } else {
+                                    SaveUsersInSharedPreference.addUserIfNotExists(
+                                        this@LoginByPinMobileScreen,
+                                        usersList,
+                                        binding.employeepinEdt.text.toString(),
+                                        response.body()?.get(0)?.EmpNumber.toString()
+                                    )
+                                    val intent =
+                                        Intent(
+                                            this@LoginByPinMobileScreen,
+                                            MainActivity::class.java
+                                        )
+                                    intent.putExtra(
+                                        "mPINFromLogin",
+                                        binding.employeepinEdt.text.toString().trim()
+                                    )
+                                    intent.putExtra(
+                                        "empId",
+                                        response.body()?.get(0)!!.EmpNumber.toString()
+                                    )
+                                    intent.putExtra(
+                                        "empName",
+                                        response.body()?.get(0)!!.EmpName.toString()
+                                    )
+                                    startActivity(intent)
+                                    binding.progressBar.visibility = View.GONE
+
+                                    binding.employeepinEdt.text.clear()
+                                    binding.employeeMobileEdt.text.clear()
+
+
+
+                                }
                             } else {
                                 CustomToast.showToast(
                                     this@LoginByPinMobileScreen,
@@ -182,6 +229,65 @@ class LoginByPinMobileScreen : AppCompatActivity() {
             binding.employeepinEdt.isClickable = true
         }
 
+
+    }
+
+    private fun callRunnerSession(userName:String,sessionToken:String) {
+        binding.progressBar.visibility = View.VISIBLE
+        val params: MutableMap<String, String> = HashMap()
+        params.put("userName", userName)
+        params.put("deviceId",CommonClass.getDeviceId(this@LoginByPinMobileScreen))
+        params.put("deviceToken",SaveUsersInSharedPreference.getFCMToken(this@LoginByPinMobileScreen)!!)
+        params.put("token",sessionToken)
+        println("sessionInParams $params")
+
+        retrofitInstance2.runnerInSession(params)
+            .enqueue(object :Callback<JsonElement>{
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+
+                    try {
+                        if (response.isSuccessful)
+                        {
+
+                            binding.progressBar.visibility = View.GONE
+                            val jsResult = JSONObject(response.body().toString())
+                            val jaData = jsResult.getJSONArray("data")
+                            val joDetails = jaData.getJSONObject(0)
+                            val tripIdRunning = joDetails.get("success")
+                            if(tripIdRunning.equals("Login Successfully")){
+                                println("getting null")
+                                CommonClass.isLogin(this@LoginByPinMobileScreen,true)
+                                CommonClass.savePreference(this@LoginByPinMobileScreen,"token",sessionToken)
+                                CommonClass.savePreference(this@LoginByPinMobileScreen,"userNameRunner",userName)
+                               // val intent = Intent(this@LoginByPinMobileScreen, DashboardRunner::class.java)
+                               // startActivity(intent)
+                               // binding.progressBar.visibility = View.GONE
+
+                            } else {
+                                Toast.makeText(applicationContext,"Not Getting Response", Toast.LENGTH_LONG).show()
+                            }
+
+                        }else{
+                            try {
+                                binding.progressBar.visibility = View.GONE
+                                val jsonobject = JSONObject(response.body()!!.toString())
+                                val message= jsonobject.getString("message")
+                                Toast.makeText(applicationContext,message, Toast.LENGTH_LONG).show()
+                            }catch (e:Exception)
+                            {
+                                binding.progressBar.visibility = View.GONE
+                            }
+                        }
+                    }catch (e:Exception)
+                    {
+                        binding.progressBar.visibility = View.GONE
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                    binding.progressBar.visibility = View.GONE
+                }
+            })
 
     }
 

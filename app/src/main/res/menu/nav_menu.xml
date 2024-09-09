@@ -10,7 +10,6 @@
         android:id="@+id/navigation_musters"
         android:title="IFM"
         android:iconTint="@color/white"
-
         android:icon="@drawable/muster_icon" />
 
     <item
@@ -20,10 +19,18 @@
 
         android:icon="@drawable/e_register_icon" />
 
+
     <item
         android:id="@+id/navigation_menu"
         android:title="Menu"
         android:iconTint="@color/white"
 
         android:icon="@drawable/menu_icon" />
+
+    <item
+        android:id="@+id/navigation_goCrew"
+        android:title="Go Crew"
+        android:iconTint="@color/white"
+
+        android:icon="@drawable/e_register_icon" />
 </menu>

@@ -53,6 +53,24 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.IFMApp"
         tools:targetApi="31">
+        
+        <activity android:name=".runner.dashBoard.DashboardRunner"
+            android:exported="false"/>
+        
+        <activity android:name=".runner.dashBoard.TripDetailsActivity"
+            android:exported="false"/>
+        <activity android:name=".runner.dashBoard.TripTypeActivity"
+            android:exported="false"/>
+        <activity android:name=".runner.pubTypeTrip.PublicTripActivity"
+            android:exported="false"/>
+        <activity android:name=".runner.pubTypeTrip.AddExpenseActivity"
+            android:exported="false"/>
+        <activity android:name=".runner.pubTypeTrip.EndPubTripActivity"
+            android:exported="false"/>
+        <activity android:name=".runner.vehicleTypeTrip.EndSelfTripActivity"
+            android:exported="false"/>
+        <activity android:name=".runner.vehicleTypeTrip.SelfVehicleActivity"
+            android:exported="false"/>
 
         <activity
             android:name=".task.CheckListForHousekeeping"

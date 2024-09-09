@@ -8,6 +8,7 @@ object Keys {
     const val SERVICE_NOTI_CHANNEL_NAME = "channel_1"
     const val ACTIVITY_NOTI_CHANNEL_NAME = "channel_2"
     const val prefName = "sharedPrefDexYo"
+    const val KEY_LOGIN = "login"
 
 
 

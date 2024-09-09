@@ -10,11 +10,14 @@ import android.text.Spanned
 import android.text.TextWatcher
 import android.text.style.UnderlineSpan
 import android.view.View
+import android.widget.Toast
 import androidx.databinding.DataBindingUtil
+import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.home.DashBoardScreen
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.apiinterface.RetrofitInstanceB
 import com.ifm360.grouplapp.databinding.ActivitySignUpWithoutMobileBinding
 import com.ifm360.grouplapp.modelclasses.loginby_pin.LoginByPINResponse
 import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListModel
@@ -22,20 +25,24 @@ import com.ifm360.grouplapp.modelclasses.verifymobile.VerifyOtpResponse
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.CommonClass
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.lang.Exception
 
 class SignUpWithoutMobile : AppCompatActivity() {
 
     private lateinit var binding: ActivitySignUpWithoutMobileBinding
 
     private lateinit var retrofitInstance: ApiInterface
+    private lateinit var retrofitInstance2:ApiInterface
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //setContentView(R.layout.activity_sign_up_without_mobile)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_sign_up_without_mobile)
         retrofitInstance = RetrofitInstance.apiInstance
+        retrofitInstance2 = RetrofitInstanceB.apiInstance
         CommonClass.get_device_token(this@SignUpWithoutMobile,true)
         binding.progressBar.visibility = View.GONE
         binding.btnGenerate.isEnabled = false
@@ -197,7 +204,6 @@ class SignUpWithoutMobile : AppCompatActivity() {
     }
 
     private fun loginByEmployeeId(connectionKey: String, empId: String, pin: String) {
-
         retrofitInstance.loginByemployeeId(connectionKey, empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignUpWithoutMobile)!!)
             .enqueue(object : Callback<LoginByPINResponse?> {
                 override fun onResponse(
@@ -215,27 +221,54 @@ class SignUpWithoutMobile : AppCompatActivity() {
                                 response.body()?.get(0)?.Designation.toString(),
 
                             )
-
-                            SaveUsersInSharedPreference.addUserIfNotExists(
-                                this@SignUpWithoutMobile,
-                                user,
-                                pin,
-                                response.body()?.get(0)?.EmpNumber.toString()
-                            )
-                            val companyCode = response.body()?.get(0)?.CompanyCode.toString()
-                            SaveUsersInSharedPreference.saveCompanyCode(this@SignUpWithoutMobile,companyCode)
-
-
-                            val intent =
-                                Intent(
+                            val isRunner = response.body()?.get(0)?.Isrunnner.toString()
+                            val sessionID = response.body()?.get(0)?.UserSessionID.toString()
+                            val runnerUserId = response.body()?.get(0)?.dex_runner_username.toString()
+                            if(isRunner == "True"){
+                                callRunnerSession(runnerUserId,sessionID)
+                                SaveUsersInSharedPreference.addUserIfNotExists(
                                     this@SignUpWithoutMobile,
-                                    DashBoardScreen::class.java
+                                    user,
+                                    pin,
+                                    response.body()?.get(0)?.EmpNumber.toString()
                                 )
-                            intent.putExtra("userPin", pin)
-                            intent.putExtra("companycode",companyCode)
+                                val companyCode = response.body()?.get(0)?.CompanyCode.toString()
+                                SaveUsersInSharedPreference.saveCompanyCode(
+                                    this@SignUpWithoutMobile,
+                                    companyCode
+                                )
 
-                            startActivity(intent)
-                            binding.progressBar.visibility = View.GONE
+                                val intent =
+                                    Intent(this@SignUpWithoutMobile, DashBoardScreen::class.java)
+                                intent.putExtra("userPin", pin)
+                                intent.putExtra("companycode", companyCode)
+
+                                startActivity(intent)
+                                binding.progressBar.visibility = View.GONE
+
+                            } else {
+
+
+                                SaveUsersInSharedPreference.addUserIfNotExists(
+                                    this@SignUpWithoutMobile,
+                                    user,
+                                    pin,
+                                    response.body()?.get(0)?.EmpNumber.toString()
+                                )
+                                val companyCode = response.body()?.get(0)?.CompanyCode.toString()
+                                SaveUsersInSharedPreference.saveCompanyCode(
+                                    this@SignUpWithoutMobile,
+                                    companyCode
+                                )
+
+                                val intent =
+                                    Intent(this@SignUpWithoutMobile, DashBoardScreen::class.java)
+                                intent.putExtra("userPin", pin)
+                                intent.putExtra("companycode", companyCode)
+
+                                startActivity(intent)
+                                binding.progressBar.visibility = View.GONE
+                            }
 
                         } else {
                             CommonClass.tryMessageStringOrCommonErrorMsg(this@SignUpWithoutMobile,
@@ -253,6 +286,65 @@ class SignUpWithoutMobile : AppCompatActivity() {
                     binding.btnGenerate.isClickable = true
                 }
             })
+    }
+
+    private fun callRunnerSession(userName:String,sessionToken:String) {
+        binding.progressBar.visibility = View.VISIBLE
+        val params: MutableMap<String, String> = HashMap()
+        params.put("userName", userName)
+        params.put("deviceId",CommonClass.getDeviceId(this@SignUpWithoutMobile))
+        params.put("deviceToken",SaveUsersInSharedPreference.getFCMToken(this@SignUpWithoutMobile)!!)
+        params.put("token",sessionToken)
+        println("sessionInParams $params")
+
+        retrofitInstance2.runnerInSession(params)
+            .enqueue(object :Callback<JsonElement>{
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+
+                    try {
+                        if (response.isSuccessful)
+                        {
+
+                            binding.progressBar.visibility = View.GONE
+                            val jsResult = JSONObject(response.body().toString())
+                            val jaData = jsResult.getJSONArray("data")
+                            val joDetails = jaData.getJSONObject(0)
+                            val tripIdRunning = joDetails.get("success")
+                            if(tripIdRunning.equals("Login Successfully")){
+                                println("getting null")
+                                CommonClass.isLogin(this@SignUpWithoutMobile,true)
+                                CommonClass.savePreference(this@SignUpWithoutMobile,"token",sessionToken)
+                                CommonClass.savePreference(this@SignUpWithoutMobile,"userNameRunner",userName)
+                                val intent = Intent(this@SignUpWithoutMobile, DashBoardScreen::class.java)
+                                startActivity(intent)
+                                binding.progressBar.visibility = View.GONE
+
+                            } else {
+                                Toast.makeText(applicationContext,"Not Getting Response", Toast.LENGTH_LONG).show()
+                            }
+
+                        }else{
+                            try {
+                                binding.progressBar.visibility = View.GONE
+                                val jsonobject = JSONObject(response.body()!!.toString())
+                                val message= jsonobject.getString("message")
+                                Toast.makeText(applicationContext,message, Toast.LENGTH_LONG).show()
+                            }catch (e: Exception)
+                            {
+                                binding.progressBar.visibility = View.GONE
+                            }
+                        }
+                    }catch (e: Exception)
+                    {
+                        binding.progressBar.visibility = View.GONE
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                    binding.progressBar.visibility = View.GONE
+                }
+            })
+
     }
 
 }

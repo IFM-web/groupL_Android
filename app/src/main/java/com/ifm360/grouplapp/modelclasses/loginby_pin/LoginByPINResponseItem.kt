@@ -15,5 +15,9 @@ data class LoginByPINResponseItem(
    val MessageString: String="",
    var pin:String="",
    var mobileNumber:String="",
-   var CompanyCode:String = ""
+   var CompanyCode:String = "",
+   var Isrunnner:String = "",
+   var dex_runner_username:String = "",
+   var UserSessionID:String = ""
+
 )

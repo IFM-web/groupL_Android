@@ -32,6 +32,7 @@ import com.ifm360.grouplapp.modelclasses.shiftwithtime_model.ShiftWithTimeRespon
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -220,10 +221,39 @@ class AttendRegularisation : AppCompatActivity() {
             })
     }
 
+    private fun applyAttendanceRegularlisation(
+        clientCode: String,
+        siteName: String,
+        asmtId: String,
+        selectedDate: String,
+        inTime: String,
+        outTime: String
+    ) {
+        // Disable button and show progress bar
+        binding.btnContinue.isClickable = false
+        binding.progressBarAr.visibility = View.VISIBLE
 
-    private fun applyAttendanceRegularlisation(clientCode:String,siteName:String,asmtId:String,selectedDate:String,inTime:String,outTime:String) {
-        binding.btnContinue.isClickable = false
-        binding.btnContinue.isClickable = false
+        // Define the input and output date formats
+        val inputDateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) // Change this to the format of selectedDate
+        val outputDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+
+        // Initialize formatted date variable
+        var formattedDate: String? = null
+
+        try {
+            // Parse the input date string to a Date object
+            val date = inputDateFormat.parse(selectedDate)
+            // Format the Date object to the desired output format
+            formattedDate = outputDateFormat.format(date)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            CustomToast.showToast(this@AttendRegularisation, "Date format error")
+            binding.btnContinue.isClickable = true
+            binding.progressBarAr.visibility = View.GONE
+            return
+        }
+
+        // Make the API call with formatted date
         retrofitInstance.applyForAttRegul(
             "sams",
             clientCode,
@@ -233,7 +263,7 @@ class AttendRegularisation : AppCompatActivity() {
             UserObject.userNames,
             UserObject.designation,
             UserObject.locationAutoId,
-            selectedDate,
+            formattedDate, // Use formattedDate here
             inTime,
             outTime,
             binding.remarks.text.toString(),
@@ -250,25 +280,14 @@ class AttendRegularisation : AppCompatActivity() {
                         if (jsonResponse != null && jsonResponse.size() > 0) {
                             val jsonObject = jsonResponse[0].asJsonObject
                             val message = jsonObject.get("Message").asString
-                            binding.progressBarAr.visibility =View.GONE
-                            binding.btnContinue.isClickable = true
+                            binding.progressBarAr.visibility = View.GONE
                             binding.btnContinue.isClickable = true
                             dialog(message)
-                            //CustomToast.showToast(this@BackGroundService,"Out OF Location")
-                           // CustomToast.showToast(this@AttendRegularisation, message)
-                          //  startActivity(Intent(this@AttendRegularisation, MainActivity::class.java))
-                           // finish()
-                            // CustomToast.showToast(this@LeaveDateScreen, message)
-                           // dialog(selectedDate!!, reasonDetail,message)
                         } else {
                             CustomToast.showToast(this@AttendRegularisation, "Unexpected Response Format")
                         }
-
-
-
                     } else {
-                        binding.progressBarAr.visibility =View.GONE
-                        binding.btnContinue.isClickable = true
+                        binding.progressBarAr.visibility = View.GONE
                         binding.btnContinue.isClickable = true
                         CustomToast.showToast(this@AttendRegularisation, "Response Unsuccessful")
                     }
@@ -276,14 +295,11 @@ class AttendRegularisation : AppCompatActivity() {
 
                 override fun onFailure(call: Call<JsonElement?>, t: Throwable) {
                     binding.btnContinue.isClickable = true
-                    binding.btnContinue.isClickable = true
-                    binding.progressBarAr.visibility =View.GONE
+                    binding.progressBarAr.visibility = View.GONE
+                    CustomToast.showToast(this@AttendRegularisation, "Request Failed: ${t.message}")
                 }
             })
-
-
     }
-
     private fun dialog(apiMessage:String) {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.leave_approve_dialog)

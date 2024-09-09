@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
@@ -27,14 +28,19 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.gson.JsonElement
+import com.ifm360.grouplapp.apiinterface.RetrofitInstanceB
+import com.ifm360.grouplapp.common.CommonClass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.io.IOException
+import java.lang.Exception
+import java.util.HashMap
 import java.util.Locale
 
 
@@ -44,6 +50,7 @@ class BackGroundService: Service(){
     private var fusedLocationClient: FusedLocationProviderClient? = null
     private var lastLocation: Location? = null
     private lateinit var retrofitInstance: ApiInterface
+    private lateinit var retrofitInstanceB:ApiInterface
     var lati = ""
     var longi = ""
     private var locationAddress: String? = null
@@ -55,6 +62,7 @@ class BackGroundService: Service(){
     override fun onCreate() {
         super.onCreate()
         retrofitInstance = RetrofitInstance.apiInstance
+        retrofitInstanceB = RetrofitInstanceB.apiInstance
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         println("Service")
@@ -84,22 +92,14 @@ class BackGroundService: Service(){
 
     fun handlerStart() {
         // Set up location request for continuous updates
-        mainHandler.post(object : Runnable {
-            override fun run() {
-                // Check if lastLocation is available before sending updates
-                if (lastLocation != null) {
-                    val latitude = lastLocation!!.latitude
-                    val longitude = lastLocation!!.longitude
 
-                    checkPostWithSite(latitude, longitude)
+        if(CommonClass.checkLogin(this@BackGroundService)){
+            println("RunnerLocation")
+            runnerLocation()
+        } else {
+            ifmLocation()
+        }
 
-                }
-
-                // Schedule the handler again after 15 min
-                // Schedule the handler again after 1 hr
-                mainHandler.postDelayed(this, 3600000 )
-            }
-        })
 
         // Set up location request for continuous updates
         val locationRequest = LocationRequest.create().apply {
@@ -127,6 +127,34 @@ class BackGroundService: Service(){
             return
         }
         fusedLocationClient?.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
+    }
+
+    private fun runnerLocation() {
+        mainHandler.post(object : Runnable {
+            override fun run() {
+                if (lastLocation != null) {
+                    val latitude = lastLocation!!.latitude
+                    val longitude = lastLocation!!.longitude
+                    sendLocationUpdates(latitude.toString(), longitude.toString())
+                }
+                // Schedule to run again every 1 minutes
+                mainHandler.postDelayed(this, 60000)
+            }
+        })
+    }
+
+    private fun ifmLocation() {
+        mainHandler.post(object : Runnable {
+            override fun run() {
+                if (lastLocation != null) {
+                    val latitude = lastLocation!!.latitude
+                    val longitude = lastLocation!!.longitude
+                    checkPostWithSite(latitude, longitude)
+                }
+                // Schedule to run again every 1 hour
+                mainHandler.postDelayed(this, 3600000)
+            }
+        })
     }
 
     private fun startCustomForegroundService(orderId: String) {
@@ -277,6 +305,61 @@ class BackGroundService: Service(){
             })
 
 
+    }
+
+    private fun sendLocationUpdates(latitude:String, longitude:String) {
+        // binding!!.employeeCheckinRcv.visibility = View.GONE
+        //  binding!!.checkInProgress.visibility = View.VISIBLE
+        val params: MutableMap<String, String> = HashMap()
+        params.put("tripId",CommonClass.getPreference(this@BackGroundService,"runningTripId"))
+        params.put("latitude",latitude)
+        params.put("longitude",longitude)
+        println("locationUpdateParams $params")
+        // println("old locations ${Cm.getPreference(this@BackGroundService,"oldLat")} long ${Cm.getPreference(this@BackGroundService,"oldLong")}")
+
+        retrofitInstanceB.updateTripLoc(CommonClass.getPreference(this,"token"),params).enqueue(
+            object : Callback<JsonElement> {
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                    try {
+                        if (response.isSuccessful)
+                        {
+
+                            val res = response.body()
+                            val jsResult = JSONObject(response.body().toString())
+                            val jaData = jsResult.getJSONArray("data")
+                            println("runnerLocation$res")
+                            // binding!!.checkInProgress.visibility = View.VISIBLE
+                            //Cm.savePreference(this@BackGroundService,"oldLat",latitude)
+                            //Cm.savePreference(this@BackGroundService,"oldLong",longitude)
+                            //Toast.makeText(this@BackGroundService,"location ${latitude} ${longitude} ${Cm.getPreference(this@BackGroundService,"runningTripId")}",Toast.LENGTH_SHORT).show()
+
+                        }
+                        else{
+                            // binding!!.checkInProgress.visibility = View.GONE
+                            if (!response.isSuccessful){
+                                try {
+                                    val jsonobject = JSONObject(response.errorBody()!!.string())
+                                    val message= jsonobject.getString("message")
+                                    Toast.makeText(applicationContext,message, Toast.LENGTH_LONG).show()
+                                    println("ddddddddd $jsonobject")
+
+                                }catch (e: Exception)
+                                {
+                                    println("Error")
+                                }
+                            }
+                        }
+                    }catch (e: Exception){
+                        println("Error")
+                    }
+                    //  binding!!.checkInProgress.visibility = View.GONE
+                }
+
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                    //  binding!!.checkInProgress.visibility = View.GONE
+                }
+            }
+        )
     }
 
 

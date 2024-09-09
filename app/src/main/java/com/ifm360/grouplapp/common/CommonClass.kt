@@ -1,14 +1,21 @@
 package com.ifm360.grouplapp.common
 
 import android.content.Context
+import android.content.SharedPreferences
+import android.content.pm.PackageInfo
 import android.graphics.Bitmap
 import android.os.Build
+import android.provider.Settings
 import android.util.Base64
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.messaging.FirebaseMessaging
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.task.DataTypeMaster
 import java.io.ByteArrayOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 
 object CommonClass {
@@ -118,9 +125,102 @@ object CommonClass {
 
         }*/
     }
+
+    fun getVersionName(ctx: Context?): String {
+        var version = ""
+        try {
+            if (ctx != null) {
+                val pInfo: PackageInfo =
+                    ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+                version = pInfo.versionName
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return version
+    }
     fun getDeviceOS(): String {
         val deviceOS = "android_" + Build.VERSION.RELEASE
         return deviceOS
+    }
+
+    fun getDeviceId(context: Context): String {
+        val android_id = Settings.Secure.getString(
+            context.contentResolver,
+            Settings.Secure.ANDROID_ID
+        )
+        return android_id
+    }
+
+    fun savePreference(ctx: Context, key: String, value: String) {
+        //var PRIVATE_MODE = 0
+        val PREF_NAME = Keys.prefName
+        val sharedPref: SharedPreferences =
+            ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        var editor = sharedPref.edit()
+        editor.putString(key, value)
+        editor.commit()
+    }
+
+    fun getPreference(ctx: Context?, key: String): String {
+        if (ctx != null) {
+            val PREF_NAME = Keys.prefName
+            val sharedPref: SharedPreferences =
+                ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val result = sharedPref.getString(key, "")
+            return result.toString()
+        } else {
+            return ""
+        }
+    }
+
+    fun clearPrefrence(ctx: Context, key: String) {
+        val PREF_NAME = Keys.prefName
+        val sharedPref: SharedPreferences = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        var editor = sharedPref.edit()
+        // editor.putString(key, value)
+        editor.remove(key)
+        editor.apply()
+
+    }
+    fun clearAllPrefs(ctx: Context){
+        val PREF_NAME = Keys.prefName
+        val sharedPref: SharedPreferences = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        var editor = sharedPref.edit()
+        // editor.putString(key, value)
+        editor.clear()
+        editor.apply()
+        //Cm.savePreference(ctx,Cs.isPermissionScreenShown, "1")
+
+    }
+    fun isLogin(ctx: Context?,isLogged: Boolean) {
+        val PREF_NAME = Keys.prefName
+        val sharedPref: SharedPreferences =
+            ctx!!.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        sharedPref.edit().putBoolean(Keys.KEY_LOGIN,isLogged)
+            .apply()
+    }
+
+    fun checkLogin(ctx: Context?): Boolean {
+        val PREF_NAME = Keys.prefName
+        val sharedPref: SharedPreferences =
+            ctx!!.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        return sharedPref.getBoolean(Keys.KEY_LOGIN,false)
+    }
+
+    fun parseDateTimeString(dateString: String): String {
+        // Define the format of the input string
+        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+        inputFormat.timeZone = TimeZone.getTimeZone("UTC")
+
+        // Parse the string into a Date object
+        val date: Date = inputFormat.parse(dateString)
+
+        // Define the desired output format
+        val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH)
+
+        // Format the date into a string with the desired format
+        return outputFormat.format(date)
     }
 
 

@@ -5,10 +5,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.GridLayoutManager
+import com.google.gson.JsonElement
 import com.ifm360.grouplapp.common.TransparentProgressDialog
 import com.ifm360.grouplapp.common.checked
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
@@ -20,11 +23,14 @@ import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListMode
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.apiinterface.RetrofitInstanceB
 import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.databinding.ActivityDashBoardScreenBinding
 import com.ifm360.grouplapp.login.RegistrationScreen
+import com.ifm360.grouplapp.services.CoM
 import com.otpview.OTPListener
 import com.otpview.OTPTextView
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -35,6 +41,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
     private lateinit var otpTextView: OTPTextView
     private lateinit var retrofitInstance:ApiInterface
     private lateinit var addAccountAdapter: AddAccountAdapter
+    private lateinit var retrofitInstance2:ApiInterface
 
 
     private var mobileNumber: String? = null
@@ -53,6 +60,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
         binding = DataBindingUtil.setContentView(this, R.layout.activity_dash_board_screen)
         transparentProgressDialog = TransparentProgressDialog(this, R.drawable.loader, "")
         transparentProgressDialog.dismiss()
+        retrofitInstance2 = RetrofitInstanceB.apiInstance
         usersList = ArrayList()
         allUsersList = ArrayList()
         retrofitInstance = RetrofitInstance.apiInstance
@@ -237,18 +245,47 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                 response.body()?.get(0)?.Designation.toString(),
                                 )
+                        val isRunner = response.body()?.get(0)?.Isrunnner.toString()
+                        val sessionID = response.body()?.get(0)?.UserSessionID.toString()
+                        val runnerUserId = response.body()?.get(0)?.dex_runner_username.toString()
+                        if(isRunner == "True") {
+                            callRunnerSession(runnerUserId,sessionID)
 
-                        SaveUsersInSharedPreference.updateUser(this@DashBoardScreen,usersList)
+                            SaveUsersInSharedPreference.updateUser(this@DashBoardScreen, usersList)
 
-                        val companyCode = response.body()?.get(0)?.CompanyCode.toString()
-                        SaveUsersInSharedPreference.saveCompanyCode(this@DashBoardScreen,companyCode)
-                        val intent = Intent(this@DashBoardScreen, MainActivity::class.java)
-                        intent.putExtra("empId", empNumber)
-                        intent.putExtra("mPIN", pin)
-                        intent.putExtra("mobileNumber", mobileNumber)
-                        intent.putExtra("empName", empName)
-                        intent.putExtra("companycode",companyCode)
-                        startActivity(intent)
+                            val companyCode = response.body()?.get(0)?.CompanyCode.toString()
+                            SaveUsersInSharedPreference.saveCompanyCode(
+                                this@DashBoardScreen,
+                                companyCode
+                            )
+                            val intent = Intent(this@DashBoardScreen, MainActivity::class.java)
+                            intent.putExtra("empId", empNumber)
+                            intent.putExtra("mPIN", pin)
+                            intent.putExtra("mobileNumber", mobileNumber)
+                            intent.putExtra("empName", empName)
+                            intent.putExtra("companycode", companyCode)
+                            startActivity(intent)
+
+                        } else{
+                            transparentProgressDialog.dismiss()
+                            CoM.stopNewOrderServiceIfRunning(this@DashBoardScreen)
+                            CommonClass.clearAllPrefs(this@DashBoardScreen)
+                            SaveUsersInSharedPreference.updateUser(this@DashBoardScreen, usersList)
+
+                            val companyCode = response.body()?.get(0)?.CompanyCode.toString()
+                            SaveUsersInSharedPreference.saveCompanyCode(
+                                this@DashBoardScreen,
+                                companyCode
+                            )
+                            val intent = Intent(this@DashBoardScreen, MainActivity::class.java)
+                            intent.putExtra("empId", empNumber)
+                            intent.putExtra("mPIN", pin)
+                            intent.putExtra("mobileNumber", mobileNumber)
+                            intent.putExtra("empName", empName)
+                            intent.putExtra("companycode", companyCode)
+                            startActivity(intent)
+
+                        }
 
                     }else{
                         otpTextView.setOTP("")
@@ -270,6 +307,65 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                 transparentProgressDialog.dismiss()
             }
         })
+    }
+
+    private fun callRunnerSession(userName:String,sessionToken:String) {
+        // Cm.savePreference(this,"startKm",binding!!.km.text.toString())
+        transparentProgressDialog.show()
+        val params: MutableMap<String, String> = HashMap()
+        params.put("userName", userName)
+        params.put("deviceId",CommonClass.getDeviceId(this@DashBoardScreen))
+        params.put("deviceToken",SaveUsersInSharedPreference.getFCMToken(this@DashBoardScreen)!!)
+        params.put("token",sessionToken)
+        println("sessionInParams $params")
+        retrofitInstance2.runnerInSession(params)
+            .enqueue(object :Callback<JsonElement>{
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+
+                    try {
+                        if (response.isSuccessful)
+                        {
+
+                            transparentProgressDialog.dismiss()
+                            val jsResult = JSONObject(response.body().toString())
+                            val jaData = jsResult.getJSONArray("data")
+                            val joDetails = jaData.getJSONObject(0)
+                            val tripIdRunning = joDetails.get("success")
+                            if(tripIdRunning.equals("Login Successfully")){
+                                println("getting null")
+                                CommonClass.isLogin(this@DashBoardScreen,true)
+                                CommonClass.savePreference(this@DashBoardScreen,"token",sessionToken)
+                                CommonClass.savePreference(this@DashBoardScreen,"userNameRunner",userName)
+                                // val intent = Intent(this@SignInScreen, DashboardRunner::class.java)
+                                // startActivity(intent)
+
+                            } else {
+                                transparentProgressDialog.dismiss()
+                                Toast.makeText(applicationContext,"Not Getting Response", Toast.LENGTH_LONG).show()
+                            }
+
+                        }else{
+                            try {
+                                transparentProgressDialog.dismiss()
+                                val jsonobject = JSONObject(response.body()!!.toString())
+                                val message= jsonobject.getString("message")
+                                Toast.makeText(applicationContext,message, Toast.LENGTH_LONG).show()
+                            }catch (e:Exception)
+                            {
+                                transparentProgressDialog.dismiss()
+                            }
+                        }
+                    }catch (e:Exception)
+                    {
+                        transparentProgressDialog.dismiss()
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                    transparentProgressDialog.dismiss()
+                }
+            })
+
     }
 
 

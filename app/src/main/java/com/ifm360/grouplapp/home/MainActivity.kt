@@ -1,6 +1,7 @@
 package com.ifm360.grouplapp.home
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Intent
@@ -12,6 +13,7 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.menu.MenuFragment
 import com.ifm360.grouplapp.ifm.MyTaskFragment
 
@@ -19,6 +21,7 @@ import com.ifm360.grouplapp.ifm.MyTaskFragment
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.databinding.MainActivityBinding
 import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
+import com.ifm360.grouplapp.menu.runner.dashBoard.RunnerDashboard
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.task.OldTaskFragment
 
@@ -30,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var myTaskFragment: MyTaskFragment
     private lateinit var oldTaskFragment: OldTaskFragment
     private lateinit var menuFragment: MenuFragment
+    private lateinit var runnerFragment:RunnerDashboard
 
     private var otp: String? = null
     private var otpFromLogin: String? = null
@@ -42,6 +46,8 @@ class MainActivity : AppCompatActivity() {
     private var pinFromSignin: String? = null
     private var userName: String? = null
     private var companyCode:String?= null
+
+    private val REQUEST_CODE_END_PUB_TRIP = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +73,7 @@ class MainActivity : AppCompatActivity() {
         menuFragment = createMenuFragment()
         myTaskFragment = createTaskFragment()
         oldTaskFragment = createOldTaskFragment()
+        runnerFragment = createRunnerDashBoardFragment()
 
         // Set listener for item clicks
         binding.bottomNavigation.setOnNavigationItemSelectedListener { item ->
@@ -98,12 +105,31 @@ class MainActivity : AppCompatActivity() {
                     addFragment(menuFragment)
                     true
                 }
+                R.id.navigation_goCrew-> {
+                    if(CommonClass.checkLogin(this@MainActivity)){
+                        addFragment(runnerFragment)
+                        true
+                    } else{
+                        false
+                    }
+
+                }
                 else -> false
             }
         }
 
         // Load the initial fragment
         addFragment(homeFragment)
+
+
+    }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_CODE_END_PUB_TRIP && resultCode == Activity.RESULT_OK) {
+            // Refresh the RunnerDashboard fragment
+            val fragment = supportFragmentManager.findFragmentById(R.id.frameLayout_Main) as? RunnerDashboard
+            fragment?.refreshData()  // Implement this method in your fragment to refresh its data
+        }
     }
 
     private fun createHomeFragment(): HomeFragment {
@@ -146,6 +172,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun createRunnerDashBoardFragment(): RunnerDashboard {
+        return when {
+            otp != null -> RunnerDashboard.newInstance(otp.toString(), empNumber.toString())
+            otpFromLogin != null -> RunnerDashboard.newInstance(otpFromLogin.toString(), empNumber.toString())
+            otpFromsignUp != null -> RunnerDashboard.newInstance(otpFromsignUp.toString(), empNumber.toString())
+            pinFromSignin != null -> RunnerDashboard.newInstance(pinFromSignin.toString(), empNumber.toString())
+            else -> RunnerDashboard.newInstance(UserObject.userPin, UserObject.userId)
+        }
+    }
+
     private fun addFragment(fragment: Fragment) {
         Handler().post {
             supportFragmentManager.beginTransaction()
@@ -174,7 +210,7 @@ class MainActivity : AppCompatActivity() {
                 dialogBuilder.show()
             }
 
-            is MyTaskFragment, is ERegisterFragment, is MenuFragment -> {
+            is MyTaskFragment, is ERegisterFragment, is MenuFragment ,is RunnerDashboard -> {
                 addFragment(homeFragment)
                 binding.bottomNavigation.selectedItemId = R.id.navigation_home
             }

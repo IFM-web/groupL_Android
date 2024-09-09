@@ -1,6 +1,14 @@
 package com.ifm360.grouplapp.apiinterface
 
 import ShiftSelectionResponse
+import com.google.gson.JsonElement
+import com.ifm360.groupL.activities.checklists.checklist__model.CheckListModel
+import com.ifm360.groupL.activities.checklists.housekeeping_model.ViewPhotoResponse
+import com.ifm360.groupL.activities.tasks.taskapi_response.TaskApiResponse
+import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
+import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
+import com.ifm360.grouplapp.ifm.visits.CheckListFm
+import com.ifm360.grouplapp.menu.attendregular.AttendRegulStatusListResponse
 import com.ifm360.grouplapp.modelclasses.LeaveRecordResponseItem
 import com.ifm360.grouplapp.modelclasses.attendance_response.AttendanceResponse
 import com.ifm360.grouplapp.modelclasses.daily_attendance_model.DailyAttendanceModel
@@ -12,20 +20,18 @@ import com.ifm360.grouplapp.modelclasses.postmodel.PostModel
 import com.ifm360.grouplapp.modelclasses.shiftwithtime_model.ShiftWithTimeResponse
 import com.ifm360.grouplapp.modelclasses.verifymobile.OtpSend
 import com.ifm360.grouplapp.modelclasses.verifymobile.VerifyOtpResponse
-import com.google.gson.JsonElement
-import com.ifm360.groupL.activities.checklists.checklist__model.CheckListModel
-import com.ifm360.groupL.activities.checklists.housekeeping_model.ViewPhotoResponse
-import com.ifm360.groupL.activities.tasks.taskapi_response.TaskApiResponse
-import com.ifm360.grouplapp.ifm.visits.CheckListFm
-import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
-import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
-import com.ifm360.grouplapp.menu.attendregular.AttendRegulStatusListResponse
+import com.ifm360.grouplapp.runner.dashBoard.RunningTripResponse
+import com.ifm360.grouplapp.runner.dashBoard.TripDetailsResponse
+import com.ifm360.grouplapp.runner.vehicleTypeTrip.VehicleTypeResponse
 import com.ifm360.grouplapp.task.DataTypeMaster
 import com.ifm360.grouplapp.task.ImageAddingModel
 import okhttp3.ResponseBody
 import retrofit2.Call
+import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
+import retrofit2.http.Header
+import retrofit2.http.Headers
 import retrofit2.http.POST
 
 interface ApiInterface {
@@ -634,6 +640,55 @@ interface ApiInterface {
         @Field("Year") Year: String,
         @Field("Month") Month: String,
     ): Call<List<AttendRegulStatusListResponse>>
+
+    @Headers("Content-Type:application/json")
+    @POST("createRunnerTrip")
+    fun getRunnerTrip(
+        @Header("token")token:String,
+        @Body params: Map<String, String>):Call<JsonElement>
+
+    @Headers("Content-Type:application/json")
+    @POST("getRunnerTrips")
+    fun runnungTrip(
+        @Header("token")token:String):Call<RunningTripResponse>
+    @Headers("Content-Type:application/json")
+    @POST("getRunnerTripDetails")
+    fun getTripDetails(
+        @Header("token")token:String,
+        @Body params: Map<String, Int>):Call<TripDetailsResponse>
+
+    @Headers("Content-Type:application/json")
+    @POST("addRunnerTripExpense")
+    fun runnerTripExpense(
+        @Header("token")token:String,
+        @Body params: Map<String, String>):Call<JsonElement>
+    @Headers("Content-Type:application/json")
+    @POST("getVehicleTypes")
+    fun getVehicleTypes(
+        @Header("token")token:String,
+        @Body params: Map<String, String>):Call<VehicleTypeResponse>
+
+    @Headers("Content-Type:application/json")
+    @POST("stopRunnerTrip")
+    fun stopRunnerTrip(
+        @Header("token")token:String,
+        @Body params: Map<String, String>):Call<JsonElement>
+
+    @Headers("Content-Type:application/json")
+    @POST("addRunnerInSession")
+    fun runnerInSession(
+       // @Header("token")token:String,
+        @Body params: Map<String, String>):Call<JsonElement>
+    @Headers("Content-Type:application/json")
+    @POST("logoutRunner")
+    fun logoutRunner(
+        @Header("token")token:String):Call<JsonElement>
+
+    @Headers("Content-Type:application/json")
+    @POST("updateRunnerTripLocation")
+    fun updateTripLoc(
+        @Header("token")token:String,
+        @Body params: Map<String, String>):Call<JsonElement>
 
 
 
