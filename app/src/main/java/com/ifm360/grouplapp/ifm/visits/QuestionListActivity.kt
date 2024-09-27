@@ -130,53 +130,71 @@ class QuestionListActivity : AppCompatActivity() {
 
     private fun getCheckList() {
         binding.progressBar.visibility = View.VISIBLE
-        retrofitInstance.getVisitCheckListFm("sams", clientCode, UserObject.designation, visitType,asmtId)
-            .enqueue(object : Callback<List<CheckListFm>> {
-                override fun onResponse(call: Call<List<CheckListFm>>, response: Response<List<CheckListFm>>) {
+
+        retrofitInstance.getVisitCheckListFm("sams", clientCode, UserObject.designation, visitType, asmtId)
+            .enqueue(object : Callback<JsonElement> { // Use JsonElement to handle any JSON response
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
                     if (response.isSuccessful) {
-                        val checkListResponseItem = response.body()
-                        if (checkListResponseItem != null) {
-                            binding.progressBar.visibility = View.GONE
-                            binding.questionRcv.visibility = View.VISIBLE
+                        val jsonResponse = response.body()
 
-                            checkListItems.clear()
-                            // Initialize isChecked property to false
-                           /// checkListResponseItem.forEach { it.isChecked = false }
-                            checkListItems.addAll(checkListResponseItem)
+                        try {
+                            val jsonArray = jsonResponse?.asJsonArray
 
-                            chekListFmListAdapter = ChekListFmListAdapter(
-                                this@QuestionListActivity,
-                                checkListItems,
-                                /*onSwitchToggle = { item, boolean ,remarks->
-                                    // Handle the switch toggle and send remarks to the server
-                                    item.remarks = remarks
+                            if (jsonArray != null && jsonArray.size() > 0) {
+                                if (jsonArray[0].asJsonObject.has("Message")) {
+                                    // Handle error response
+                                    val errorResponse = Gson().fromJson(jsonArray, Array<ErrorResponse>::class.java).first()
+                                    Log.e("API Error", "Error message: ${errorResponse.Message}")
+                                    CustomToast.showToast(this@QuestionListActivity,"No CheckList Available")
+                                    binding.progressBar.visibility = View.GONE
+                                    binding.questionRcv.visibility = View.GONE
+                                    setResult(Activity.RESULT_OK)
+                                    finish()
+                                    // Optionally, display the error message to the user
+                                } else {
+                                    // Handle successful response
+                                    val checkListResponseItems = Gson().fromJson(jsonArray, Array<CheckListFm>::class.java).toList()
+                                    binding.progressBar.visibility = View.GONE
+                                    binding.questionRcv.visibility = View.VISIBLE
 
-                                    sendRemarksToServer(item)
-                                    checkContinueButtonState()
-                                },*/
-                                onAddPhotoClick = { item ->
-                                    // Handle the add photo button click
-                                    checkListAutoId = item.AutoID
-                                    dispatchTakePictureIntent()
-                                }, onViewPhotoClick = {  item ->
-                                    addViewphotoActivity(item)
+                                    checkListItems.clear()
+                                    checkListItems.addAll(checkListResponseItems)
+
+                                    chekListFmListAdapter = ChekListFmListAdapter(
+                                        this@QuestionListActivity,
+                                        checkListItems,
+                                        onAddPhotoClick = { item ->
+                                            checkListAutoId = item.AutoID
+                                            dispatchTakePictureIntent()
+                                        },
+                                        onViewPhotoClick = { item ->
+                                            addViewphotoActivity(item)
+                                        }
+                                    )
+                                    binding.questionRcv.layoutManager = LinearLayoutManager(this@QuestionListActivity)
+                                    binding.questionRcv.adapter = chekListFmListAdapter
                                 }
-                            )
-                            binding.questionRcv.layoutManager = LinearLayoutManager(this@QuestionListActivity)
-                            binding.questionRcv.adapter = chekListFmListAdapter
-                            ///checkContinueButtonState() // Check initial state
+                            } else {
+                                Log.e("API Error", "Received empty response")
+                                binding.progressBar.visibility = View.GONE
+                                binding.questionRcv.visibility = View.GONE
+                            }
+                        } catch (e: Exception) {
+                            Log.e("API Error", "Parsing error", e)
+                            binding.progressBar.visibility = View.GONE
+                            binding.questionRcv.visibility = View.GONE
                         }
                     } else {
                         Log.e("API Error", "Failed to fetch site list: ${response.code()}")
                         binding.progressBar.visibility = View.GONE
-                        binding.questionRcv.visibility = View.VISIBLE
+                        binding.questionRcv.visibility = View.GONE
                     }
                 }
 
-                override fun onFailure(call: Call<List<CheckListFm>>, t: Throwable) {
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
                     Log.e("API Error", "Failed to fetch site list", t)
                     binding.progressBar.visibility = View.GONE
-                    binding.questionRcv.visibility = View.VISIBLE
+                    binding.questionRcv.visibility = View.GONE
                 }
             })
     }
@@ -250,14 +268,20 @@ class QuestionListActivity : AppCompatActivity() {
                         binding.progressBar.visibility = View.GONE
                         println("suceess")
                         val intent = Intent(this@QuestionListActivity, SubmitClientDetails::class.java)
-                        intent.putExtra("visitType",visitType)
-                        intent.putExtra("clientCode",clientCode)
-                        intent.putExtra("autoID",autoID)
-                        intent.putExtra("asmtID",asmtId)
-                        intent.putExtra("locationId",locationID)
-                        intent.putExtra("companyCode",companyCode)
-
+                        ClientDetails.clientCode = clientCode
+                        ClientDetails.visitType = visitType
+                        ClientDetails.autoID = autoID
+                        ClientDetails.asmtId = asmtId
+                        ClientDetails.locationID = locationID
+                        ClientDetails.companyCode = companyCode
+                       /// intent.putExtra("visitType",visitType)
+                       /// intent.putExtra("clientCode",clientCode)
+                       /// intent.putExtra("autoID",autoID)
+                       /// intent.putExtra("asmtID",asmtId)
+                      ///  intent.putExtra("locationId",locationID)
+                      ///  intent.putExtra("companyCode",companyCode)
                         startActivity(intent)
+                        finish()
 
 
                     } else {

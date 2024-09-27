@@ -15,6 +15,7 @@ import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.databinding.FragmentMenuBinding
 import com.ifm360.grouplapp.menu.attendregular.Regularisation
 import com.ifm360.grouplapp.menu.eregister.ERegisterActivity
+import com.ifm360.grouplapp.menu.salary.SalaryScreen
 
 class MenuFragment : Fragment() {
     private lateinit var binding: FragmentMenuBinding
@@ -81,6 +82,13 @@ class MenuFragment : Fragment() {
 
         binding.eRegister.setOnClickListener {
             val intent = Intent(requireContext(), ERegisterActivity::class.java)
+            intent.putExtra("mPIN", pin)
+            intent.putExtra("empName", username)
+            startActivity(intent)
+
+        }
+        binding.eSalary.setOnClickListener {
+            val intent = Intent(requireContext(), SalaryScreen::class.java)
             intent.putExtra("mPIN", pin)
             intent.putExtra("empName", username)
             startActivity(intent)

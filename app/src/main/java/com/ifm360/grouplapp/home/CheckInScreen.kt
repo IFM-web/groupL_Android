@@ -263,6 +263,15 @@ class CheckInScreen : AppCompatActivity() {
             intent.putExtra("empName", mUserName)
             startActivity(intent)
         }
+        if (checkCameraPermission()) {
+            try {
+                startCamera()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        } else {
+            requestCameraPermission()
+        }
 
 
     }
@@ -377,9 +386,10 @@ class CheckInScreen : AppCompatActivity() {
         binding.finalLayoutCL.visibility = View.VISIBLE
         binding.nameAtfinal.text = mUserName
         binding.designationAtfinal.text = employeeDesignation
-        binding.shiftAtfinal.text = "${siteSelect} $shiftSelect $formattedDate"
-        binding.latlgTxt.text =
-            "${GlobalLocation.location.latitude} ${GlobalLocation.location.longitude}"
+        binding.empCode.text = employeeId
+       /// binding.shiftAtfinal.text = "${siteSelect} $shiftSelect $formattedDate"
+        binding.shiftAtfinal.text = "Shift ${shiftSelect} | ${formattedDate} | ${time}"
+        binding.latlgTxt.text = "${GlobalLocation.location.latitude} ${GlobalLocation.location.longitude}"
         binding.address.text = myaddress
         binding.profileFinal.setImageURI(imageUri)
 

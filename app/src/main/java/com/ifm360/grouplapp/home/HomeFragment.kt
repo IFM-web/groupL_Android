@@ -160,6 +160,7 @@ class HomeFragment : Fragment() {
         binding.checkoutBtn.isEnabled = false
         binding.btnLogout.setOnClickListener {
             startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+            CoM.stopNewOrderServiceIfRunning(requireContext())
         }
         shiftListTiming = ArrayList()
         siteListInPref = ArrayList()

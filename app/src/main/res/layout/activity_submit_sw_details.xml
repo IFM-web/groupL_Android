@@ -122,6 +122,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
+                            android:saveEnabled="false"
                             android:background="@drawable/bg_green_round_border" />
 
                         <Button

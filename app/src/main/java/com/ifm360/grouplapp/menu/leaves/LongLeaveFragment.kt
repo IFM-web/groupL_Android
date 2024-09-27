@@ -10,8 +10,10 @@ import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.common.CustomToast
 import com.prolificinteractive.materialcalendarview.CalendarDay
 import com.prolificinteractive.materialcalendarview.MaterialCalendarView
+import com.prolificinteractive.materialcalendarview.MaterialCalendarView.SELECTION_MODE_RANGE
 import com.prolificinteractive.materialcalendarview.OnRangeSelectedListener
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -22,7 +24,6 @@ import java.util.Locale
 
 class LongLeaveFragment(private var context: Context) : Fragment() {
     private var dateSelectedListener: DateSelectedListener? = null
-    private var selectedStartDate: LocalDate? = null
     private lateinit var startDateTextView: TextView
     private lateinit var endDateTextView: TextView
     private lateinit var materialCalendarView: MaterialCalendarView
@@ -39,61 +40,71 @@ class LongLeaveFragment(private var context: Context) : Fragment() {
         endDateTextView = view.findViewById(R.id.toLongLeave_edt)
         materialCalendarView = view.findViewById(R.id.calendarViewThree)
 
+        setupCalendar()
 
-        // Set current date as minimum date for the calendar
+        return view
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun setupCalendar() {
+        // Get current date
+        val today = LocalDate.now()
+
+        // Set minimum date to the first day of the current month
+        val firstDayOfCurrentMonth = today.withDayOfMonth(1)
         materialCalendarView.state().edit()
-            .setMinimumDate(CalendarDay.today())
+            .setMinimumDate(CalendarDay.from(firstDayOfCurrentMonth.year, firstDayOfCurrentMonth.monthValue, 1))
             .commit()
 
-        materialCalendarView.setOnDateChangedListener { widget, date, selected ->
-            if (selected) {
-                // A date is selected
-                println("Single date selected")
-                dateSelectedListener?.onDateSelected(null, null)
-                startDateTextView.text = "DD/MM/YYYY"
-                endDateTextView.text = "DD/MM/YYYY"
-                // Handle the selected date here if needed
-            } else {
-                // No date is selected (optional)
-                println("No date selected")
-                dateSelectedListener?.onDateSelected(null,null)
-                startDateTextView.text = "DD/MM/YYYY"
-                endDateTextView.text = "DD/MM/YYYY"
-            }
-        }
+        materialCalendarView.selectionMode = SELECTION_MODE_RANGE
 
-        materialCalendarView.selectionMode = MaterialCalendarView.SELECTION_MODE_RANGE
         materialCalendarView.setOnRangeSelectedListener(object : OnRangeSelectedListener {
             @RequiresApi(Build.VERSION_CODES.O)
             override fun onRangeSelected(
                 widget: MaterialCalendarView,
                 dates: List<CalendarDay>
             ) {
-               if (dates.size >= 2) {
+                // Validate selected range
+                if (dates.isNotEmpty()) {
                     val startDate = convertToLocalDate(dates[0])
                     val endDate = convertToLocalDate(dates[dates.size - 1])
+
+                    // Ensure the selected range is valid (not in the past)
+                    /*if (startDate.isBefore(today) || endDate.isBefore(today)) {
+                        widget.clearSelection()
+                        CustomToast.showToast(context, "You cannot select dates from past months!")
+                        return
+                    }*/
+
                     updateSelectedDates(startDate, endDate)
+
                     // Convert LocalDate objects to Date objects
                     val startDateAsDate = Date.from(startDate.atStartOfDay(ZoneId.systemDefault()).toInstant())
                     val endDateAsDate = Date.from(endDate.atStartOfDay(ZoneId.systemDefault()).toInstant())
 
                     dateSelectedListener?.onDateSelected(startDateAsDate, endDateAsDate)
-                    println("dateSelected")
-                } else {
-                    println("dateSelectedw")
                 }
-
             }
-
-
         })
 
-        return view
+        materialCalendarView.setOnDateChangedListener { widget, date, selected ->
+            if (selected) {
+                println("Single date selected")
+                dateSelectedListener?.onDateSelected(null, null)
+                startDateTextView.text = "DD/MM/YYYY"
+                endDateTextView.text = "DD/MM/YYYY"
+            } else {
+                println("No date selected")
+                dateSelectedListener?.onDateSelected(null, null)
+                startDateTextView.text = "DD/MM/YYYY"
+                endDateTextView.text = "DD/MM/YYYY"
+            }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
     private fun convertToLocalDate(calendarDay: CalendarDay): LocalDate {
-        return LocalDate.of(calendarDay.year, calendarDay.month + 0, calendarDay.day)
+        return LocalDate.of(calendarDay.year, calendarDay.month , calendarDay.day) // Adjust month
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -102,6 +113,7 @@ class LongLeaveFragment(private var context: Context) : Fragment() {
         startDateTextView.text = dateFormat.format(Date.from(startDate.atStartOfDay(ZoneId.systemDefault()).toInstant()))
         endDateTextView.text = dateFormat.format(Date.from(endDate.atStartOfDay(ZoneId.systemDefault()).toInstant()))
     }
+
     fun setDateSelectedListener(listener: DateSelectedListener) {
         this.dateSelectedListener = listener
     }
@@ -118,11 +130,10 @@ class LongLeaveFragment(private var context: Context) : Fragment() {
     override fun onResume() {
         super.onResume()
         materialCalendarView.clearSelection()
-       // dateSelectedListener?.onDateSelected(00)
-
-
     }
 }
+
+
 
 
 

@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.common.CustomToast
 import com.prolificinteractive.materialcalendarview.CalendarDay
 import com.prolificinteractive.materialcalendarview.MaterialCalendarView
 import java.text.SimpleDateFormat
@@ -35,33 +36,34 @@ class MultipleLeaveFragment(private var context: Context) : Fragment() {
     }
     @RequiresApi(Build.VERSION_CODES.O)
     private fun setupCalendar() {
-        // Set minimum date to today
-        val minDate = LocalDate.now()
-        /*calendarView.state().edit()
-            .setMinimumDate(CalendarDay.from(minDate.year, minDate.monthValue - 1, minDate.dayOfMonth))
-            .commit()*/
+        // Get current date
+        val today = LocalDate.now()
+        val currentMonth = today.monthValue
+        val currentYear = today.year
+
+        // Set minimum date to the first day of the current month
+        val firstDayOfCurrentMonth = today.withDayOfMonth(1)
         calendarView.state().edit()
-            .setMinimumDate(CalendarDay.today())
+            .setMinimumDate(CalendarDay.from(firstDayOfCurrentMonth.year, firstDayOfCurrentMonth.monthValue, 1))
             .commit()
 
         calendarView.setSelectionMode(MaterialCalendarView.SELECTION_MODE_MULTIPLE)
+
         calendarView.setOnDateChangedListener { widget, date, selected ->
-            if (!date.isAfterToday()) {
-                // If the selected date is before or equal to today, do not allow selection
-                // Toast.makeText(context, "Past dates are not selectable", Toast.LENGTH_SHORT).show()
+            // Check if the date is in the past month
+            if (date.year < currentYear || (date.year == currentYear && date.month < currentMonth)) {
+                // Reset selection
                 widget.clearSelection()
+                CustomToast.showToast(context, "You cannot select past dates!")
             } else {
                 if (selected) {
                     selectedDates.add(date)
                     printSelectedDate(date)
                 } else {
                     selectedDates.remove(date)
-                    // If you want to print when a date is unselected, uncomment the next line
-                    // printUnselectedDate(date)
                 }
                 updateCalendarUI()
                 generateAndPassDates()
-                //generateAndPrintJSON()
             }
         }
     }
@@ -89,60 +91,6 @@ class MultipleLeaveFragment(private var context: Context) : Fragment() {
     private fun generateAndPassDates() {
         dateSelectionListener?.onDatesSelected(selectedDates)
     }
-
-   /* private fun generateAndPrintJSON() {
-        if (selectedDates.isNotEmpty()) {
-            val leaveEntries = selectedDates.map { date ->
-                LeaveEntry(
-                    UserObject.userId,
-                    UserObject.locationAutoId,
-                    "20554",
-                    "Sick",
-                    "",
-                    formatDate(date),
-                    formatDate(date)
-                )
-            }
-            val jsonArray = JSONArray()
-            leaveEntries.forEach { leaveEntry ->
-                val jsonObject = JSONObject()
-                jsonObject.put("EmployeeID", leaveEntry.employeeID)
-                jsonObject.put("LocationAutoId", leaveEntry.locationAutoId)
-                jsonObject.put("LeaveType", leaveEntry.leaveType)
-                jsonObject.put("LeaveReason", leaveEntry.leaveReason)
-                jsonObject.put("FromDateTime", leaveEntry.fromDateTime)
-                jsonObject.put("ToDateTime", leaveEntry.toDateTime)
-                jsonArray.put(jsonObject)
-            }
-            val jsonString = jsonArray.toString()
-            // Here you can use the jsonString as needed, for example, send it to a server or log it
-            Snackbar.make(requireView(), "JSON: $jsonString", Snackbar.LENGTH_LONG).show()
-            println("json string $jsonString")
-        }
-    }*/
-
-    private fun formatDate(calendarDay: CalendarDay): String {
-        val calendar = Calendar.getInstance()
-        calendar.set(calendarDay.year, calendarDay.month, calendarDay.day)
-        val dateFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
-        return dateFormat.format(calendar.time)
-    }
-
-
-    private fun printUnselectedDate(date: CalendarDay) {
-        val formattedDate = String.format("%02d-%02d-%04d", date.day, date.month + 1, date.year)
-        println("Unselected date: $formattedDate")
-    }
-    data class LeaveEntry(
-        val employeeID: String,
-        val locationAutoId: String,
-        val leaveType: String,
-        val leaveReason: String,
-        val fromDateTime: String,
-        val toDateTime: String
-    )
-
-
     override fun onResume() {
         super.onResume()
         calendarView.clearSelection()

@@ -254,6 +254,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
+                            android:saveEnabled="false"
                             android:background="@drawable/bg_green_round_border" />
 
                         <Button
@@ -278,9 +279,10 @@
                             android:id="@+id/remarks"
                             android:layout_width="match_parent"
                             android:layout_margin="5dp"
-                            android:layout_height="wrap_content"
+                            android:inputType="textMultiLine"
+                            android:gravity="start"
+                            android:layout_height="match_parent"
                             android:background="@null"
-                            android:textAlignment="viewStart"
                             android:hint="Remarks" />
 
                     </LinearLayout>
@@ -307,6 +309,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
+                            android:saveEnabled="false"
                             android:background="@drawable/bg_green_round_border" />
 
                         <Button

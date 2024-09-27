@@ -373,7 +373,7 @@ interface ApiInterface {
         @Field("Designation") Designation: String,
         @Field("VisitType") VisitType: String,
         @Field("asmtID") asmtID: String,
-    ): Call<List<CheckListFm>>
+    ): Call<JsonElement>
 
     @FormUrlEncoded
     @POST("LeaveApplicationStatus")
