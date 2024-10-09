@@ -5,6 +5,7 @@ import com.google.gson.JsonElement
 import com.ifm360.groupL.activities.checklists.checklist__model.CheckListModel
 import com.ifm360.groupL.activities.checklists.housekeeping_model.ViewPhotoResponse
 import com.ifm360.groupL.activities.tasks.taskapi_response.TaskApiResponse
+import com.ifm360.grouplapp.ifm.scheduleWork.GeoMappedSiteFmResponseItem
 import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
 import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
 import com.ifm360.grouplapp.ifm.visits.CheckListFm
@@ -14,6 +15,7 @@ import com.ifm360.grouplapp.modelclasses.attendance_response.AttendanceResponse
 import com.ifm360.grouplapp.modelclasses.daily_attendance_model.DailyAttendanceModel
 import com.ifm360.grouplapp.modelclasses.document_images_model.DocumentImagesModel
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GeoMappedResponse
+import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GetGeoMappedSmartFm
 import com.ifm360.grouplapp.modelclasses.header_list_response_model.HeaderResponseModel
 import com.ifm360.grouplapp.modelclasses.loginby_pin.LoginByPINResponse
 import com.ifm360.grouplapp.modelclasses.postmodel.PostModel
@@ -120,6 +122,15 @@ interface ApiInterface {
         @Field("EmpID") EmpID: String,
         @Field("LocationAutoId") LocationAutoID: String,
     ): Call<GeoMappedResponse>
+
+    @FormUrlEncoded
+    @POST("GetGeoMappedSitesSmartFM")
+    fun getGeoMappedSitesName(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoId") LocationAutoID: String,
+        @Field("Latitude") Latitude: String,
+        @Field("Longitude") Longitude: String,
+    ): Call<GetGeoMappedSmartFm>
 
     @FormUrlEncoded
     @POST("GetGeoMappedSitesSmartFM")

@@ -15,6 +15,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
@@ -42,8 +43,13 @@ import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import com.google.gson.Gson
+import com.google.gson.JsonElement
+import com.google.gson.reflect.TypeToken
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.databinding.FragmentHomeBinding
+import com.ifm360.grouplapp.ifm.scheduleWork.GeoMappedSiteFmResponseItem
+import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GetGeoMappedSmartFm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -70,6 +76,7 @@ class HomeFragment : Fragment() {
     private lateinit var inOutTimeList: ArrayList<InOutTimeModel>
     private lateinit var siteNamesList: ArrayList<Pair<String, String>>
     private lateinit var siteAsmtList: ArrayList<Pair<String, String>>
+    private lateinit var locationIdList: ArrayList<String>
     private lateinit var shiftListTiming: ArrayList<String>
     private var shiftSelect: String? = ""
     private var postSelect: String? = ""
@@ -171,6 +178,7 @@ class HomeFragment : Fragment() {
         postList = ArrayList()
         siteNamesList = ArrayList()
         siteAsmtList = ArrayList()
+        locationIdList = ArrayList()
         currentShiftActualLiveData = MutableLiveData()
         currentShiftServerLiveData = MutableLiveData()
 
@@ -399,11 +407,18 @@ class HomeFragment : Fragment() {
         binding.userId.text = UserObject.userId
 
         binding.designation.text = UserObject.designation
-        //site list called
-        getSitesFromServer(
-            UserObject.locationAutoId,
-            empNumber!!
-        )
+        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN") {
+            getGeoMappedSitesSmartFm(UserObject.locationAutoId, empNumber!!,GlobalLocation.location.latitude, GlobalLocation.location.longitude)
+
+        } else {
+            //site list called//site list called
+            getSitesFromServer(
+                UserObject.locationAutoId,
+                empNumber!!
+            )
+
+        }
+
     }
 
     fun setShiftSelection(
@@ -574,26 +589,53 @@ class HomeFragment : Fragment() {
                     if (selectedItem != null) {
                         val mSelectedSite = getClientCodeBySiteName(selectedItem.toString())
                         val masmt = getClientasmtBySiteName(selectedItem.toString())
-                        println("asmt id $masmt")
+                        if(locationIdList.isEmpty()){
+                            ShiftDetailsObject.asmtId = masmt!!
+                            siteSelect = mSelectedSite
+                            // Save the AsmtId using SharedPreferences
 
-                        ShiftDetailsObject.asmtId = masmt!!
-                        siteSelect = mSelectedSite
-                        // Save the AsmtId using SharedPreferences
 
-
-                       /// if(!isSiteAttendanceExist){
+                            /// if(!isSiteAttendanceExist){
                             getShiftsFromServer(
-                                locationAutoId.toString(),
+                                locationAutoid,
                                 userId,
                                 mSelectedSite!!,
                                 masmt
                             )
                             println("timeino")
-                        CommonClass.AsmtID = masmt
-                        CommonClass.LocationAutoID = locationAutoid
-                        postList.clear()
-                        getPosts(locationAutoid, mSelectedSite!!, masmt)
-                        Log.d("TAGGGGG", "onItemSelected: this condition $mSelectedSite")
+                            CommonClass.AsmtID = masmt
+                            CommonClass.LocationAutoID = locationAutoid
+                            postList.clear()
+                            getPosts(locationAutoid, mSelectedSite!!, masmt)
+                            Log.d("TAGGGGG", "onItemSelected: this condition $mSelectedSite")
+
+                        } else {
+
+                            val selectedLocationId = locationIdList[position] // Get corresponding location ID
+
+                            println("Selected Location ID: $selectedLocationId")
+
+                            println("asmt id $masmt")
+
+                            ShiftDetailsObject.asmtId = masmt!!
+                            siteSelect = mSelectedSite
+                            // Save the AsmtId using SharedPreferences
+
+
+                            /// if(!isSiteAttendanceExist){
+                            getShiftsFromServer(
+                                selectedLocationId,
+                                userId,
+                                mSelectedSite!!,
+                                masmt
+                            )
+                            println("timeino")
+                            CommonClass.AsmtID = masmt
+                            CommonClass.LocationAutoID = selectedLocationId
+                            postList.clear()
+                            getPosts(selectedLocationId, mSelectedSite!!, masmt)
+                            Log.d("TAGGGGG", "onItemSelected: this condition $mSelectedSite")
+                        }
                     } else {
                         Log.d("TAGGGGG", "onItemSelected: this condition null")
                         siteSelect == ""
@@ -629,6 +671,73 @@ class HomeFragment : Fragment() {
         return null // Return null if no match is found
     }
 
+    private fun getGeoMappedSitesSmartFm(
+        locationAutoid: String, userId: String,latitude: String, longitude: String
+    ) {
+        if (locationAutoid.isNotEmpty() && userId.isNotEmpty()) {
+            siteList.clear()
+            retrofitInstance.getGeoMappedSitesName(
+                "sams", locationAutoid, latitude, longitude
+            ).enqueue(object : Callback<GetGeoMappedSmartFm?> {
+                override fun onResponse(
+                    call: Call<GetGeoMappedSmartFm?>,
+                    response: Response<GetGeoMappedSmartFm?>
+                ) {
+                    if (response.isSuccessful) {
+                        Log.d("TZZZZZZZZZ", "onResponse: this is here 2")
+                        if (response.body()!![0].MessageID.toInt() == 1) {
+                            val sizes = response.body()?.size?.minus(1)
+                            for (i in 0..sizes!!) {
+                                siteList.add(response.body()!!.get(i).SiteName)
+                                val locationId = response.body()!!.get(i).LocationAutoID
+                                locationIdList.add(locationId)
+                                siteNamesList.add(
+                                    response.body()?.get(i)!!.SiteName to response.body()
+                                        ?.get(i)!!.ClientCode
+                                )
+                                siteAsmtList.add(
+                                    response.body()?.get(i)!!.SiteName to response.body()
+                                        ?.get(i)!!.AsmtId
+                                )
+                            }
+                            Log.d("TZZZZZZZZZ", "onResponse: this is sitelist $siteList")
+                            Log.d("TZZZZZZZZZ", "onResponse: this is sitelist $siteNamesList")
+
+                            asmtId = response.body()?.get(0)?.AsmtId.toString()
+                            Log.d(
+                                "TAGGGGGGGGGGGGG",
+                                "onResponse: this is site list..............$siteList"
+                            )
+                            setSiteSelection(locationAutoid, userId, asmtId.toString(), siteList)
+                            //fetchAllShiftsForSites(locationAutoid, userId, siteList)
+                        } else {
+                            val dialogBuilder = AlertDialog.Builder(requireContext())
+                            dialogBuilder.setTitle("GroupL")
+                            dialogBuilder.setMessage("Employee Site mapping not exists!!")
+                            dialogBuilder.show()
+                            binding.progressBar.visibility = View.GONE
+                            val delayMillis = 600L
+                            Handler().postDelayed({
+                                startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                            }, delayMillis)
+                        }
+                    } else {
+                        startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                    }
+                }
+
+                override fun onFailure(
+                    call: Call<GetGeoMappedSmartFm?>,
+                    t: Throwable
+                ) {
+                    startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+
+                }
+            })
+        }
+
+    }
+
     private fun getSitesFromServer(
         locationAutoid: String,
         userId: String
@@ -656,6 +765,7 @@ class HomeFragment : Fragment() {
                                     response.body()?.get(i)!!.ClientSiteName to response.body()
                                         ?.get(i)!!.AsmtId
                                 )
+
                             }
                             Log.d("TZZZZZZZZZ", "onResponse: this is sitelist $siteList")
                             Log.d("TZZZZZZZZZ", "onResponse: this is sitelist $siteNamesList")

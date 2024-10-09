@@ -87,13 +87,13 @@ class MenuFragment : Fragment() {
             startActivity(intent)
 
         }
-        binding.eSalary.setOnClickListener {
+        /*binding.eSalary.setOnClickListener {
             val intent = Intent(requireContext(), SalaryScreen::class.java)
             intent.putExtra("mPIN", pin)
             intent.putExtra("empName", username)
             startActivity(intent)
 
-        }
+        }*/
 
         return binding.root
     }
