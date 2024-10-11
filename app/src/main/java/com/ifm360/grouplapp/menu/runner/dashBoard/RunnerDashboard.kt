@@ -177,6 +177,7 @@ class RunnerDashboard : Fragment() {
                             } else {
                                 binding!!.progressBar.visibility = View.GONE
                                 Toast.makeText(requireContext(),"Server Error", Toast.LENGTH_LONG).show()
+                                CoM.stopNewOrderServiceIfRunning(requireContext())
 
                             }
                             //  transparentProgressDialog!!.dismiss()
@@ -187,21 +188,25 @@ class RunnerDashboard : Fragment() {
                                 binding!!.progressBar.visibility = View.GONE
                                 val jsonobject = JSONObject(response.body()!!.toString())
                                 val message= jsonobject.getString("message")
+                                CoM.stopNewOrderServiceIfRunning(requireContext())
                                 Toast.makeText(requireContext(),message, Toast.LENGTH_LONG).show()
                             }catch (e:Exception)
                             {
                                 // transparentProgressDialog!!.dismiss()
                                 binding!!.progressBar.visibility = View.GONE
+                                CoM.stopNewOrderServiceIfRunning(requireContext())
                             }
                         }
                     }catch (e:Exception){
                         binding!!.progressBar.visibility = View.GONE
+                        CoM.stopNewOrderServiceIfRunning(requireContext())
                     }
 
                 }
 
                 override fun onFailure(call: Call<JsonElement>, t: Throwable) {
                     binding!!.progressBar.visibility = View.GONE
+                    CoM.stopNewOrderServiceIfRunning(requireContext())
                 }
             })
 

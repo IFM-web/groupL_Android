@@ -469,9 +469,16 @@ class HomeFragment : Fragment() {
                             // Check the selected shift to freeze spinners if needed
                             val selectedShift = inOutTimeList.find { it.shift == shiftSelect }
                             selectedShift?.let {
-                                if (it.checkInEnable == "0" && it.checkOutEnable == "1") {
-                                    binding.spinnerSelectShift.isEnabled = false
-                                    binding.spinnerSelectSite.isEnabled = false
+                                if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+                                    binding.spinnerSelectShift.isEnabled = true
+                                    binding.spinnerSelectSite.isEnabled = true
+                                    println("yesss")
+                                } else {
+                                    if (it.checkInEnable == "0" && it.checkOutEnable == "1") {
+                                        binding.spinnerSelectShift.isEnabled = false
+                                        binding.spinnerSelectSite.isEnabled = false
+                                        println("Noo")
+                                    }
                                 }
                             }
                         } else {
@@ -833,33 +840,63 @@ class HomeFragment : Fragment() {
                             val checkOutEnable = response.body()?.get(0)?.CheckOutEnable
                             inOutTimeList.clear()
 
-                            if (checkInEnable == "0" && checkOutEnable == "1") {
-                                binding.spinnerSelectShift.isEnabled = false
-                                binding.spinnerSelectSite.isEnabled = false
-                            }
-
-                            var size = response.body()?.size
-                            for (shifts in response.body()!!) {
-                                Log.d("TAGGGGGGGGGGGG", "getShiftsFromServer:${shifts.ShiftDetails}")
+                            if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+                                var size = response.body()?.size
+                                for (shifts in response.body()!!) {
+                                    Log.d("TAGGGGGGGGGGGG", "getShiftsFromServer:${shifts.ShiftDetails}")
 
 
-                                shiftList.add(shifts.ShiftCode.toString())
-                                binding.progressBar.visibility = View.VISIBLE
-                                inOutTimeList.add(
-                                    InOutTimeModel(
-                                        shifts.InTime.toString(),
-                                        shifts.OutTime.toString(),
-                                        shifts.ShiftCode.toString(),
-                                        shifts.CheckInEnable.toString(),
-                                        shifts.CheckOutEnable.toString()
+                                    shiftList.add(shifts.ShiftCode.toString())
+                                    binding.progressBar.visibility = View.VISIBLE
+                                    /*inOutTimeList.add(
+                                        InOutTimeModel(
+                                            shifts.InTime.toString(),
+                                            shifts.OutTime.toString(),
+                                            shifts.ShiftCode.toString(),
+                                            shifts.CheckInEnable.toString(),
+                                            shifts.CheckOutEnable.toString()
+                                        )
+                                    )*/
+                                    println("timeinout")
+                                    shifts.ShiftDetails?.let { shiftListTiming.add(it) }
+
+                                }
+                                setShiftSelection(locationAutoid, userId, asmtId, shiftList)
+                                shiftList.clear()
+
+
+                            } else {
+                                if (checkInEnable == "0" && checkOutEnable == "1") {
+                                    binding.spinnerSelectShift.isEnabled = false
+                                    binding.spinnerSelectSite.isEnabled = false
+                                }
+
+                                var size = response.body()?.size
+                                for (shifts in response.body()!!) {
+                                    Log.d("TAGGGGGGGGGGGG", "getShiftsFromServer:${shifts.ShiftDetails}")
+
+
+                                    shiftList.add(shifts.ShiftCode.toString())
+                                    binding.progressBar.visibility = View.VISIBLE
+                                    inOutTimeList.add(
+                                        InOutTimeModel(
+                                            shifts.InTime.toString(),
+                                            shifts.OutTime.toString(),
+                                            shifts.ShiftCode.toString(),
+                                            shifts.CheckInEnable.toString(),
+                                            shifts.CheckOutEnable.toString()
+                                        )
                                     )
-                                )
-                                println("timeinout")
-                                shifts.ShiftDetails?.let { shiftListTiming.add(it) }
+                                    println("timeinoutt")
+                                    shifts.ShiftDetails?.let { shiftListTiming.add(it) }
+
+                                }
+                                setShiftSelection(locationAutoid, userId, asmtId, shiftList)
+                                shiftList.clear()
 
                             }
-                            setShiftSelection(locationAutoid, userId, asmtId, shiftList)
-                            shiftList.clear()
+
+
 
                         } else {
                             val dialogBuilder = AlertDialog.Builder(requireContext())

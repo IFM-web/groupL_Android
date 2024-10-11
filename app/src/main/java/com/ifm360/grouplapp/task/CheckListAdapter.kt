@@ -6,6 +6,8 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -73,6 +75,7 @@ class CheckListAdapter(
         return switchButton
     }
 
+    @SuppressLint("ServiceCast")
     override fun onBindViewHolder(holder: DocumentsViewHolder, position: Int) {
         val currentItem = checkList[position]
 
@@ -85,6 +88,20 @@ class CheckListAdapter(
         holder.dateTxt.visibility = View.GONE
         holder.timeTxt.visibility = View.GONE
         holder.showText.visibility = View.GONE
+
+
+        // Hide keyboard when "Enter" is pressed in the userInputText EditText
+        holder.userInputText.setOnEditorActionListener { v, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                // Hide the keyboard
+                val imm = v.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(v.windowToken, 0)
+                holder.userInputText.clearFocus()  // Optionally clear focus after hiding the keyboard
+                true
+            } else {
+                false
+            }
+        }
 
         if (currentItem.Status == CommonClass.CHECKLIST_STATUS_PENDING) {
             holder.switchButton.isClickable = true
