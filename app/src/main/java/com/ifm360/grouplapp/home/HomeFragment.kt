@@ -1,13 +1,16 @@
 package com.ifm360.grouplapp.home
 
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -16,6 +19,8 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
@@ -43,10 +48,12 @@ import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.reflect.TypeToken
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.common.Keys
 import com.ifm360.grouplapp.databinding.FragmentHomeBinding
 import com.ifm360.grouplapp.ifm.scheduleWork.GeoMappedSiteFmResponseItem
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GetGeoMappedSmartFm
@@ -84,8 +91,7 @@ class HomeFragment : Fragment() {
     private var siteSelect: String? = ""
     private lateinit var currentShiftActualLiveData: MutableLiveData<String>
     private lateinit var currentShiftServerLiveData: MutableLiveData<InOutTimeModel>
-    private var fusedLocationProviderClient: FusedLocationProviderClient? = null
-    private var mLatitude: String? = null
+    private var locationRequest: LocationRequest? = null
     private var mLongitude: String? = null
     private var mAltitude: String? = null
     private var currentUser: UserListModel? = null
@@ -96,6 +102,10 @@ class HomeFragment : Fragment() {
     private var inTime: String? = null
     private var outTime: String? = null
     private var isSiteAttendanceExist: Boolean = false
+    private lateinit var mFusedLocationClient: FusedLocationProviderClient
+    private val LOCATION_PERMISSION_REQUEST_CODE = 1
+
+
 
 
 
@@ -122,7 +132,6 @@ class HomeFragment : Fragment() {
             empNumber = it.getString(ARG_EMP_NUMBER)
             userName = it.getString(ARG_USER_NAME)
         }
-        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(requireContext())
     }
 
     override fun onAttach(context: Context) {
@@ -156,6 +165,8 @@ class HomeFragment : Fragment() {
         binding.shiftEnddateText.text = getFormattedDate()
         binding.join.text = getFormattedDate()
         binding.out.text = getFormattedDate()
+        mFusedLocationClient = LocationServices.getFusedLocationProviderClient(requireContext())
+        requestLocationUpdates()
 
         GlobalLocation.location = UtilModel(
             CheckInternetConnection().GetLocation(requireContext())?.latitude.toString(),
@@ -163,10 +174,12 @@ class HomeFragment : Fragment() {
             CheckInternetConnection().GetLocation(requireContext())?.altitude.toString()
         )
 
-        createLocationRequest()
+
+
         binding.checkoutBtn.isEnabled = false
         binding.btnLogout.setOnClickListener {
             startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+            Keys.InExist = true
             CoM.stopNewOrderServiceIfRunning(requireContext())
         }
         shiftListTiming = ArrayList()
@@ -182,9 +195,9 @@ class HomeFragment : Fragment() {
         currentShiftActualLiveData = MutableLiveData()
         currentShiftServerLiveData = MutableLiveData()
 
-        CoroutineScope(Dispatchers.IO).launch {
+       /* CoroutineScope(Dispatchers.IO).launch {
             getLastLocation()
-        }
+        }*/
 
         binding.checkInBtn.setOnClickListener {
             Log.d(
@@ -275,17 +288,50 @@ class HomeFragment : Fragment() {
         return binding.root
     }
 
+    private fun requestLocationUpdates() {
+        val locationRequest = LocationRequest.create().apply {
+            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+            interval = 2000 // 10 seconds
+            fastestInterval = 2000 // 5 seconds
+        }
+
+        if (ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return
+        }
+        mFusedLocationClient.requestLocationUpdates(
+            locationRequest,
+            locationCallback,
+            Looper.getMainLooper()
+        )
+    }
+
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(locationResult: LocationResult) {
-            super.onLocationResult(locationResult)
             locationResult.lastLocation?.let { location ->
+                // Handle the new location
                 GlobalLocation.location = UtilModel(
-                    location.latitude.toString(),
-                    location.longitude.toString(),
-                    location.altitude.toString())
+                    latitude = location.latitude.toString(),
+                    longitude = location.longitude.toString(),
+                    altitude = location.altitude.toString()
+                )
             }
         }
     }
+
 
     /*private fun schedulePeriodicWork(context: Context) {
         val workRequest = PeriodicWorkRequest.Builder(
@@ -296,42 +342,18 @@ class HomeFragment : Fragment() {
         WorkManager.getInstance(context).enqueue(workRequest)
     }*/
 
-    @SuppressLint("MissingPermission")
-    fun createLocationRequest() {
-        try {
-            fusedLocationProviderClient?.requestLocationUpdates(
-                LocationRequest.create().apply {
-                    priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-                    interval = 5000 // Update interval in milliseconds
-                    fastestInterval = 3000 // Fastest update interval in milliseconds
-                }, locationCallback!!, null
-            )
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
 
-    @SuppressLint("MissingPermission")
-    suspend fun getLastLocation() {
-        fusedLocationProviderClient?.lastLocation
-            ?.addOnSuccessListener { location: Location? ->
-                // Got last known location
-                location?.let {
-                    /*   GlobalLocation.location = UtilModel(
-                           location.latitude.toString(),
-                           location.longitude.toString(),
-                           location.altitude.toString()
-                       )*/
-                }
-            }
-    }
+
+
+
 
     private fun removeLocationUpdates() {
-        locationCallback.let {
+       /* locationCallback.let {
             if (it != null) {
                 fusedLocationProviderClient?.removeLocationUpdates(it)
             }
-        }
+        }*/
+        mFusedLocationClient.removeLocationUpdates(locationCallback)
     }
 
     override fun onDestroy() {
@@ -387,7 +409,6 @@ class HomeFragment : Fragment() {
                         userNoExists(time.inTime, time.outTime)
                     } else if (time.inTime.isNotEmpty() && time.outTime.isEmpty()) {
                         userInExists(time.inTime, time.outTime)
-
                     } else {
                         userInOutExists(
                             time.inTime,
@@ -519,6 +540,7 @@ class HomeFragment : Fragment() {
                         if (selectedItem != null) {
                             currentShiftActualLiveData.postValue(selectedItem.toString())
                             shiftSelect = selectedItem.toString()
+                            print("NoChecks")
                         } else {
                             shiftSelect = ""
                         }
@@ -534,6 +556,36 @@ class HomeFragment : Fragment() {
                 }
         }
     }
+
+    fun setDefaultSelection(locationAutoid: String, userId: String, asmtId: String, shiftList: ArrayList<String>) {
+        // Log the size of shiftList
+        Log.d("ShiftListSize", "Shift List Size: ${shiftList.size}")
+
+        // Check if shiftList is empty
+        if (shiftList.isEmpty()) {
+            Log.e("Error", "Shift list is empty. Unable to populate spinner.")
+            return // Exit the function if there are no shifts
+        }
+
+        // Set up the spinner adapter
+        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, shiftList)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerSelectShift.adapter = adapter // Replace 'yourSpinnerId' with your actual spinner ID
+
+        // Set the OnItemSelectedListener
+        binding.spinnerSelectShift.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
+                val selectedShiftCode = parent.getItemAtPosition(position) as String
+                shiftSelect = selectedShiftCode
+                Log.d("SelectedShiftCode", "Selected Shift Code: $selectedShiftCode")
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                // Handle case when nothing is selected if necessary
+            }
+        }
+    }
+
 
 
 
@@ -636,7 +688,7 @@ class HomeFragment : Fragment() {
                                 mSelectedSite!!,
                                 masmt
                             )
-                            println("timeino")
+                            println("timeinooo")
                             CommonClass.AsmtID = masmt
                             CommonClass.LocationAutoID = selectedLocationId
                             postList.clear()
@@ -715,6 +767,7 @@ class HomeFragment : Fragment() {
                                 "TAGGGGGGGGGGGGG",
                                 "onResponse: this is site list..............$siteList"
                             )
+                            binding.progressBar.visibility = View.GONE
                             setSiteSelection(locationAutoid, userId, asmtId.toString(), siteList)
                             //fetchAllShiftsForSites(locationAutoid, userId, siteList)
                         } else {
@@ -839,6 +892,7 @@ class HomeFragment : Fragment() {
                             val checkInEnable = response.body()?.get(0)?.CheckInEnable
                             val checkOutEnable = response.body()?.get(0)?.CheckOutEnable
                             inOutTimeList.clear()
+                            shiftList.clear()
 
                             if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
                                 var size = response.body()?.size
@@ -848,7 +902,7 @@ class HomeFragment : Fragment() {
 
                                     shiftList.add(shifts.ShiftCode.toString())
                                     binding.progressBar.visibility = View.VISIBLE
-                                    /*inOutTimeList.add(
+                                    inOutTimeList.add(
                                         InOutTimeModel(
                                             shifts.InTime.toString(),
                                             shifts.OutTime.toString(),
@@ -856,13 +910,14 @@ class HomeFragment : Fragment() {
                                             shifts.CheckInEnable.toString(),
                                             shifts.CheckOutEnable.toString()
                                         )
-                                    )*/
+                                    )
                                     println("timeinout")
                                     shifts.ShiftDetails?.let { shiftListTiming.add(it) }
 
                                 }
+                              ///  setDefaultSelection(locationAutoid, userId, asmtId, shiftList)
                                 setShiftSelection(locationAutoid, userId, asmtId, shiftList)
-                                shiftList.clear()
+
 
 
                             } else {
@@ -892,7 +947,7 @@ class HomeFragment : Fragment() {
 
                                 }
                                 setShiftSelection(locationAutoid, userId, asmtId, shiftList)
-                                shiftList.clear()
+                               // shiftList.clear()
 
                             }
 
@@ -928,18 +983,36 @@ class HomeFragment : Fragment() {
 
 
     private fun userNoExists(inTime: String, outTime: String) {
-        binding.joiningTime.text = inTime
-        binding.outTime.text = outTime
-        binding.checkInBtn.isClickable = true
-        binding.checkInBtn.isEnabled = true
-        binding.checkoutBtn.isEnabled = false
-        binding.checkoutBtn.isClickable = false
-        binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
-        binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
-        binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
-        binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
-        binding.progressBar.visibility = View.GONE
+        if(Keys.InExist != true){
+            binding.joiningTime.text = inTime
+            setAmPm(inTime, binding.joiningAm)
+            binding.outTime.text = outTime
+            binding.outPm.text = ""
+            binding.checkInBtn.isClickable = true
+            binding.checkInBtn.isEnabled = true
+            binding.checkoutBtn.isEnabled = true
+            binding.checkoutBtn.isClickable = true
+            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+            binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+            binding.progressBar.visibility = View.GONE
+            println("innn")
 
+        } else {
+            binding.joiningTime.text = inTime
+            binding.outTime.text = outTime
+            binding.checkInBtn.isClickable = true
+            binding.checkInBtn.isEnabled = true
+            binding.checkoutBtn.isEnabled = false
+            binding.checkoutBtn.isClickable = false
+            binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+            binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+            binding.progressBar.visibility = View.GONE
+            println("innned")
+        }
 
     }
 
@@ -960,19 +1033,41 @@ class HomeFragment : Fragment() {
 
     private fun userInExists(inTime: String, outTime: String) {
 
-        binding.joiningTime.text = inTime
-        setAmPm(inTime, binding.joiningAm)
-        binding.outTime.text = outTime
-        binding.outPm.text = ""
-        binding.checkInBtn.isClickable = false
-        binding.checkInBtn.isEnabled = false
-        binding.checkoutBtn.isEnabled = true
-        binding.checkoutBtn.isClickable = true
-        binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
-        binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
-        binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
-        binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
-        binding.progressBar.visibility = View.GONE
+        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+            binding.joiningTime.text = inTime
+            setAmPm(inTime, binding.joiningAm)
+            binding.outTime.text = outTime
+            binding.outPm.text = ""
+            binding.checkInBtn.isClickable = true
+            binding.checkInBtn.isEnabled = true
+            binding.checkoutBtn.isEnabled = true
+            binding.checkoutBtn.isClickable = true
+            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+            binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+            binding.progressBar.visibility = View.GONE
+            Keys.InExist = false
+
+        } else {
+            binding.joiningTime.text = inTime
+            setAmPm(inTime, binding.joiningAm)
+            binding.outTime.text = outTime
+            binding.outPm.text = ""
+            binding.checkInBtn.isClickable = false
+            binding.checkInBtn.isEnabled = false
+            binding.checkoutBtn.isEnabled = true
+            binding.checkoutBtn.isClickable = true
+            binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
+            binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
+            binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+            binding.progressBar.visibility = View.GONE
+            Keys.InExist = true
+
+        }
+
+
        // binding.spinnerSelectSite.isEnabled = false
        // binding.spinnerSelectSite.isClickable = false
        // binding.spinnerSelectShift.isEnabled = false
@@ -1001,21 +1096,45 @@ class HomeFragment : Fragment() {
         locationAutoid: String,
         userId: String,
     ) {
-        binding.joiningTime.text = inTime
-        setAmPm(inTime, binding.joiningAm)
-        binding.outTime.text = outTime
-        setAmPm(outTime, binding.outPm)
-        binding.checkInBtn.isClickable = false
-        binding.checkInBtn.isEnabled = false
-        binding.checkoutBtn.isEnabled = false
-        binding.checkoutBtn.isClickable = false
-        binding.joiningAm.text = ""
-        binding.outPm.text = ""
-        binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
-        binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
-        binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
-        binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
-        binding.progressBar.visibility = View.GONE
+        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+            binding.joiningTime.text = inTime
+            setAmPm(inTime, binding.joiningAm)
+            binding.outTime.text = outTime
+            setAmPm(outTime, binding.outPm)
+            binding.checkInBtn.isClickable = true
+            binding.checkInBtn.isEnabled = true
+            binding.checkoutBtn.isEnabled = true
+            binding.checkoutBtn.isClickable = true
+            binding.joiningAm.text = ""
+            binding.outPm.text = ""
+            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+            binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+            binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+            binding.progressBar.visibility = View.GONE
+            Keys.InExist = false
+
+        } else {
+            binding.joiningTime.text = inTime
+            setAmPm(inTime, binding.joiningAm)
+            binding.outTime.text = outTime
+            setAmPm(outTime, binding.outPm)
+            binding.checkInBtn.isClickable = false
+            binding.checkInBtn.isEnabled = false
+            binding.checkoutBtn.isEnabled = false
+            binding.checkoutBtn.isClickable = false
+            binding.joiningAm.text = ""
+            binding.outPm.text = ""
+            binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
+            binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
+            binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+            binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+            binding.progressBar.visibility = View.GONE
+            Keys.InExist = true
+
+
+        }
+
       //  binding.spinnerSelectSite.isEnabled = true
       //  binding.spinnerSelectSite.isClickable = true
        // binding.spinnerSelectShift.isEnabled = true

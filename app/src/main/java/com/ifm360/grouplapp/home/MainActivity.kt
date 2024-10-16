@@ -1,24 +1,36 @@
 package com.ifm360.grouplapp.home
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.common.CommonClass
+import com.ifm360.grouplapp.common.GlobalLocation
 import com.ifm360.grouplapp.menu.MenuFragment
 import com.ifm360.grouplapp.ifm.MyTaskFragment
 
 
 import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.common.UtilModel
 import com.ifm360.grouplapp.databinding.MainActivityBinding
 import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
 import com.ifm360.grouplapp.menu.runner.dashBoard.RunnerDashboard
@@ -48,10 +60,14 @@ class MainActivity : AppCompatActivity() {
     private var companyCode:String?= null
 
     private val REQUEST_CODE_END_PUB_TRIP = 1
+    private lateinit var mFusedLocationClient: FusedLocationProviderClient
+    private var currentLocation: Location? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("TAGGGGGGG", "oncreate of main: this is user details ${UserObject.userNames} ${UserObject.userId} ${UserObject.designation} ${UserObject.userPin}")
+        mFusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        requestLocationUpdates()
 
         otp = intent.getStringExtra("mPIN")
         otpFromLogin = intent.getStringExtra("mPINFromLogin")
@@ -225,6 +241,66 @@ class MainActivity : AppCompatActivity() {
     override fun onRestart() {
         super.onRestart()
         Log.d("TAGGGGGGG", "onrestart of main: this is user details ${UserObject.userNames} ${UserObject.userId} ${UserObject.designation} ${UserObject.userPin}")
+    }
+    private fun requestLocationUpdates() {
+        val locationRequest = LocationRequest.create().apply {
+            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+            interval = 2000 // 10 seconds
+            fastestInterval = 2000 // 5 seconds
+        }
+
+        if (ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return
+        }
+        mFusedLocationClient.requestLocationUpdates(
+            locationRequest,
+            locationCallback,
+            Looper.getMainLooper()
+        )
+    }
+
+    private val locationCallback = object : LocationCallback() {
+        override fun onLocationResult(locationResult: LocationResult) {
+            locationResult.lastLocation?.let { location ->
+                // Handle the new location
+                currentLocation = location // Store the current location
+                println("currentLocEndSelf$currentLocation")
+                GlobalLocation.location = UtilModel(
+                    latitude = location.latitude.toString(),
+                    longitude = location.longitude.toString(),
+                    altitude = location.altitude.toString()
+                )
+
+            }
+        }
+    }
+
+    private fun stopLocationUpdate(){
+        mFusedLocationClient.removeLocationUpdates(locationCallback)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        stopLocationUpdate()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        stopLocationUpdate()
     }
 }
 

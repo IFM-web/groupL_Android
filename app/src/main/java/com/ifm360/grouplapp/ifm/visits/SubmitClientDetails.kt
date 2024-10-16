@@ -126,8 +126,11 @@ class SubmitClientDetails : AppCompatActivity() {
 
         val doneBtn: Button = dialog.findViewById(R.id.done_btn)
         val statusText: TextView = dialog.findViewById(R.id.no_of_daysLeave)
+        val reasonText:TextView = dialog.findViewById(R.id.reasonTv)
 
-        statusText.text = "Successfully Submitted"
+        reasonText.visibility = View.GONE
+
+        statusText.text = "Visit Submit Successfully"
 
         doneBtn.setOnClickListener {
             startActivity(Intent(this@SubmitClientDetails, MainActivity::class.java))
