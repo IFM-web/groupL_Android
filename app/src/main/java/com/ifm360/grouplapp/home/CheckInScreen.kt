@@ -628,11 +628,18 @@ class CheckInScreen : AppCompatActivity() {
 
 
                         transparentProgressDialog.show()
-                        binding.attendanceMarkedTxt.text =
-                            "Attendance Marked ${inoutStatus} Successfully!"
+                        binding.attendanceMarkedTxt.text = "Attendance Marked ${inoutStatus} Successfully!"
                         saveUserIntoShaPref()
                         SaveUsersInSharedPreference.saveAsmtId(this@CheckInScreen,AsmtID)
+                        if(inoutStatus == "IN" && SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN"){
+                            SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
+                        }
+
                         if (inoutStatus == "OUT") {
+                            if(SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN"){
+                                SaveUsersInSharedPreference.saveCheckOutTime(this@CheckInScreen)
+                            }
+
                             SaveUsersInSharedPreference.deleteCurrentUserShifts(
                                 this@CheckInScreen,
                                 userId
@@ -653,6 +660,7 @@ class CheckInScreen : AppCompatActivity() {
                         )
 
                         SaveUsersInSharedPreference.setAttendanceStatus(this@CheckInScreen, "IN")
+                        SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
                         val delayMillis = 5000L
                         Handler().postDelayed({
                             finish()
@@ -663,12 +671,14 @@ class CheckInScreen : AppCompatActivity() {
                             startActivity(intent)
                         }, delayMillis)
                     } else {
+
                         CommonClass.tryMessageStringOrCommonErrorMsg(this@CheckInScreen,
                             response.body()?.get(0)?.MessageString, defaultMsg = null)
                         transparentProgressDialog.dismiss()
 
                     }
                 } else {
+
                     CommonClass.tryMessageStringOrCommonErrorMsg(this@CheckInScreen,
                         response.body()?.get(0)?.MessageString, defaultMsg = null)
                     transparentProgressDialog.dismiss()
@@ -686,6 +696,7 @@ class CheckInScreen : AppCompatActivity() {
 
             override fun onFailure(call: Call<AttendanceResponse?>, t: Throwable) {
                 Log.d("TAGGGGGGGGGGG", "onFailure: attendance failed")
+
             }
         })
 

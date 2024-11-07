@@ -1,5 +1,7 @@
 package com.ifm360.grouplapp.ifm.visits
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.appcompat.app.AppCompatActivity
@@ -59,7 +61,7 @@ class ViewPhotoCkFm : AppCompatActivity() {
             companyCode
         ).enqueue(object : Callback<ResponseBody> {
             override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
-                binding.progressBar.visibility = View.GONE // Hide progress bar
+                binding.progressBar.visibility = View.GONE
 
                 if (response.isSuccessful) {
                     val responseBody = response.body()
@@ -88,6 +90,11 @@ class ViewPhotoCkFm : AppCompatActivity() {
                             // Set up the RecyclerView with the images list
                             setupRecyclerView(imagesList)
 
+                            // Set result to indicate that the photo was viewed
+                            setResult(Activity.RESULT_OK, Intent().apply {
+                                putExtra("autoID", autoID) // Pass the autoID back
+                            })
+
                         } catch (e: JSONException) {
                             CustomToast.showToast(this@ViewPhotoCkFm, "Error parsing JSON")
                         } catch (e: IOException) {
@@ -102,11 +109,12 @@ class ViewPhotoCkFm : AppCompatActivity() {
             }
 
             override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
-                binding.progressBar.visibility = View.GONE // Hide progress bar on failure
+                binding.progressBar.visibility = View.GONE
                 CustomToast.showToast(this@ViewPhotoCkFm, "Failure: ${t.message}")
             }
         })
     }
+
 
     private fun setupRecyclerView(imagesList: List<Bitmap>) {
         binding.viewPhotoRecyclerView.layoutManager = LinearLayoutManager(this@ViewPhotoCkFm)

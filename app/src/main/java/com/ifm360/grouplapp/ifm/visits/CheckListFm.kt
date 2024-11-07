@@ -6,6 +6,7 @@ data class CheckListFm(
     val ChecklistName: String,
    // var isChecked: Boolean = false,
     var remarks: String = "",
+    var isPhotoUploaded: Boolean = false
     //var hasApiBeenCalled: Boolean = false
 
 )

@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.provider.MediaStore
@@ -22,10 +23,14 @@ import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.databinding.ActivityQuestionListBinding
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.UserObject
+import okhttp3.ResponseBody
+import org.json.JSONArray
+import org.json.JSONException
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 
 class QuestionListActivity : AppCompatActivity() {
     private lateinit var binding: ActivityQuestionListBinding
@@ -58,8 +63,14 @@ class QuestionListActivity : AppCompatActivity() {
 
         binding.btnContinue.setOnClickListener {
 
-            val updatedCheckList = chekListFmListAdapter.getUpdatedCheckList()
+            /*val updatedCheckList = chekListFmListAdapter.getUpdatedCheckList()
             println("get CheckList $updatedCheckList")
+            // Check for any items that have no uploaded photo
+            *//*val itemsWithoutPhotos = updatedCheckList.filter { !it.isPhotoUploaded }
+            if (itemsWithoutPhotos.isNotEmpty()) {
+                CustomToast.showToast(this@QuestionListActivity, "Please upload photos for all checklist items.")
+                return@setOnClickListener
+            }*//*
 
             // Check for null or empty remarks
             val invalidItems = updatedCheckList.filter { it.remarks.isNullOrEmpty() }
@@ -87,7 +98,43 @@ class QuestionListActivity : AppCompatActivity() {
             val gson = Gson()
             val jsonArray = gson.toJson(checkListJson)
             insertVisitCkList(jsonArray)
-            println(jsonArray)
+            println(jsonArray)*/
+
+            // Call the function to check for unsubmitted images
+            getVisitImageStatus { canProceed ->
+                if (!canProceed) return@getVisitImageStatus  // If validation failed, stop further actions
+
+                // Proceed with other checks
+                val updatedCheckList = chekListFmListAdapter.getUpdatedCheckList()
+                println("get CheckList $updatedCheckList")
+
+                // Check for null or empty remarks
+                val invalidItems = updatedCheckList.filter { it.remarks.isNullOrEmpty() }
+                if (invalidItems.isNotEmpty()) {
+                    println("Some items have null or empty remarks: $invalidItems")
+                    CustomToast.showToast(this@QuestionListActivity, "Please Fill All the Remarks in CheckList.")
+                    return@getVisitImageStatus
+                }
+
+                // Continue with your existing checklist processing
+                val checkListJson = convertToCheckListJson(
+                    updatedCheckList,
+                    clientCode,
+                    UserObject.designation,
+                    visitType,
+                    "",
+                    "",
+                    UserObject.userId,
+                    UserObject.userNames,
+                    asmtId,
+                    locationID,
+                    companyCode
+                )
+                val gson = Gson()
+                val jsonArray = gson.toJson(checkListJson)
+                insertVisitCkList(jsonArray)
+                println(jsonArray)
+            }
 
         }
         binding.navIcon.setOnClickListener {
@@ -95,6 +142,81 @@ class QuestionListActivity : AppCompatActivity() {
             finish()
         }
     }
+
+    private fun getVisitImageStatus(callback: (Boolean) -> Unit) {
+        binding.progressBar.visibility = View.VISIBLE
+
+        retrofitInstance.getVisitImageStatus(
+            "sams",
+            clientCode,
+            UserObject.designation,
+            visitType,
+            UserObject.userId,
+            UserObject.userNames,
+            asmtId,
+            locationID,
+            companyCode
+        ).enqueue(object : Callback<ResponseBody> {
+            override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
+                binding.progressBar.visibility = View.GONE
+
+                if (response.isSuccessful) {
+                    val responseBody = response.body()
+
+                    if (responseBody != null) {
+                        try {
+                            val jsonString = responseBody.string()
+                            val jsonArray = JSONArray(jsonString)
+
+                            val unsubmittedIds = mutableListOf<String>()
+
+                            for (i in 0 until jsonArray.length()) {
+                                val jsonObject = jsonArray.getJSONObject(i)
+                                val messageId = jsonObject.optString("MesaageID")
+                                val id = jsonObject.optString("ID")
+
+                                if (messageId == "-1") {
+                                    unsubmittedIds.add(id)
+                                }
+                            }
+
+                            if (unsubmittedIds.isNotEmpty()) {
+                                val idsString = unsubmittedIds.joinToString(", ")
+                                CustomToast.showToast(
+                                    this@QuestionListActivity,
+                                    "Checklist ID $idsString have not submitted images"
+                                )
+                                callback(false)  // Indicating that validation failed
+                            } else {
+                                callback(true)   // Indicating that validation passed
+                            }
+
+                        } catch (e: JSONException) {
+                            CustomToast.showToast(this@QuestionListActivity, "Error parsing JSON")
+                            callback(false)
+                        } catch (e: IOException) {
+                            CustomToast.showToast(this@QuestionListActivity, "Error reading response")
+                            callback(false)
+                        }
+                    } else {
+                        CustomToast.showToast(this@QuestionListActivity, "Empty response body")
+                        callback(false)
+                    }
+                } else {
+                    CustomToast.showToast(this@QuestionListActivity, "Response Unsuccessful")
+                    callback(false)
+                }
+            }
+
+            override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
+                binding.progressBar.visibility = View.GONE
+                CustomToast.showToast(this@QuestionListActivity, "Failure: ${t.message}")
+                callback(false)
+            }
+        })
+    }
+
+
 
     fun convertToCheckListJson(
         checkList: List<CheckListFm>,
@@ -199,17 +321,17 @@ class QuestionListActivity : AppCompatActivity() {
             })
     }
 
-    private fun addViewphotoActivity(item: CheckListFm){
-        val intent = Intent(this@QuestionListActivity, ViewPhotoCkFm::class.java)
-        intent.putExtra("visitType",visitType)
-        intent.putExtra("clientCode",clientCode)
-        intent.putExtra("autoID",item.AutoID)
-        intent.putExtra("asmtId",asmtId)
-        intent.putExtra("locationId",locationID)
-        intent.putExtra("companyCode",companyCode)
-        startActivity(intent)
+    private fun addViewphotoActivity(item: CheckListFm) {
+        val intent = Intent(this@QuestionListActivity, ViewPhotoCkFm::class.java).apply {
+            putExtra("visitType", visitType)
+            putExtra("clientCode", clientCode)
+            putExtra("autoID", item.AutoID)
+            putExtra("asmtId", asmtId)
+            putExtra("locationId", locationID)
+            putExtra("companyCode", companyCode)
+        }
+        startActivityForResult(intent, REQUEST_VIEW_PHOTO) // Start for result with request code
         println("view photoItem ${item.AutoID}")
-
     }
 
     private fun dispatchTakePictureIntent() {
@@ -241,6 +363,14 @@ class QuestionListActivity : AppCompatActivity() {
             println("base64 $base64String")
 
             addPhotoCk(base64String)
+        }
+        else if (requestCode == REQUEST_VIEW_PHOTO && resultCode == Activity.RESULT_OK) {
+            val autoID = data?.getStringExtra("autoID")
+            val checklistItem = checkListItems.find { it.AutoID == autoID }
+            checklistItem?.isPhotoUploaded = true
+
+            // Notify the adapter about the item change
+            chekListFmListAdapter.notifyDataSetChanged()
         }
     }
 
@@ -320,6 +450,9 @@ class QuestionListActivity : AppCompatActivity() {
                     response: Response<JsonElement?>
                 ) {
                     if (response.isSuccessful) {
+                        // Mark photo as uploaded
+                        val checklistItem = checkListItems.find { it.AutoID == checkListAutoId }
+                        checklistItem?.isPhotoUploaded = true
                         println("suceess")
 
 
@@ -338,6 +471,7 @@ class QuestionListActivity : AppCompatActivity() {
     companion object {
         const val REQUEST_IMAGE_CAPTURE = 1
         const val REQUEST_CAMERA_PERMISSION = 2
+        const val REQUEST_VIEW_PHOTO = 3
     }
 
     override fun onBackPressed() {

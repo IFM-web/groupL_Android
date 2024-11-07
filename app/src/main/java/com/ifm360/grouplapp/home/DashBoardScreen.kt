@@ -64,6 +64,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
         usersList = ArrayList()
         allUsersList = ArrayList()
         retrofitInstance = RetrofitInstance.apiInstance
+        SaveUsersInSharedPreference.checkAndRemoveOldCheckInTime(this@DashBoardScreen)
         val newlist = SaveUsersInSharedPreference.getList(this).size
       //  currentUser = SaveUsersInSharedPreference.getList(this)[0]
         for (user in 0 until newlist) {

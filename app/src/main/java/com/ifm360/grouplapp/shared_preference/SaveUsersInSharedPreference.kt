@@ -10,8 +10,13 @@ import com.ifm360.grouplapp.shared_preference.shared_preference_models.CurrentUs
 import com.google.gson.Gson
 import java.lang.reflect.Type
 import com.google.gson.reflect.TypeToken
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class SaveUsersInSharedPreference {
+
     companion object {
         private const val PREF_NAME = "EMPLOYEES"
         private const val KEY_MY_LIST = "USER_LIST"
@@ -21,6 +26,9 @@ class SaveUsersInSharedPreference {
         private const val KEY_PERMISSION = "PERMISSION_CHECK"
         private const val KEY_CompanyCode = "CompanyCode"
         private const val KEY_fcmToken = "FCM_TOKEN"
+        private const val KEY_CHECK_IN_TIME = "CHECK_IN_TIME"
+        private const val KEY_CHECK_OUT_TIME = "CHECK_OUT_TIME"
+        private const val KEY_CHECK_IN_DATE = "KEY_CHECK_IN_DATE"
 
 
         private fun saveList(context: Context, myList: List<UserListModel>) {
@@ -316,6 +324,66 @@ class SaveUsersInSharedPreference {
             val preferences: SharedPreferences =
                 context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             return preferences.getString(KEY_fcmToken, null)
+        }
+
+        // Save Check-In Time
+        fun saveCheckInTime(context: Context) {
+            val currentTime = System.currentTimeMillis()
+            val currentDate = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date(currentTime))
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            preferences.edit()
+                .putLong(KEY_CHECK_IN_TIME, currentTime)
+                .putString(KEY_CHECK_IN_DATE, currentDate) // Save the date
+                .apply()
+        }
+
+        fun saveCheckOutTime(context: Context) {
+            val currentTime = System.currentTimeMillis()
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            preferences.edit()
+                .putLong(KEY_CHECK_OUT_TIME, currentTime)
+                .apply()
+        }
+
+        // Get Check-In Time
+        fun formatCheckInTime(context: Context): String {
+           /// checkAndRemoveOldCheckInTime(context) // Ensure any old check-ins are removed
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val checkInTimeMillis = preferences.getLong(KEY_CHECK_IN_TIME, -1)
+
+            return if (checkInTimeMillis != -1L) {
+                val dateFormat = SimpleDateFormat("HH:mm", Locale.getDefault()) // 24-hour format
+                dateFormat.format(Date(checkInTimeMillis))
+            } else {
+                ""
+            }
+        }
+
+        fun formatCheckOutTime(context: Context): String {
+          ///  checkAndRemoveOldCheckInTime(context) // Ensure any old check-outs are removed
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val checkOutTimeMillis = preferences.getLong(KEY_CHECK_OUT_TIME, -1)
+
+            return if (checkOutTimeMillis != -1L) {
+                val dateFormat = SimpleDateFormat("HH:mm", Locale.getDefault()) // 24-hour format
+                dateFormat.format(Date(checkOutTimeMillis))
+            } else {
+                ""
+            }
+        }
+        fun checkAndRemoveOldCheckInTime(context: Context) {
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val lastDate = preferences.getString(KEY_CHECK_IN_DATE, null)
+            val currentDate = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
+
+            if (lastDate != currentDate) {
+                // Clear the check-in and check-out times if the date has changed
+                preferences.edit()
+                    .remove(KEY_CHECK_IN_TIME)
+                    .remove(KEY_CHECK_OUT_TIME) // Remove check-out time as well
+                    .remove(KEY_CHECK_IN_DATE)
+                    .apply()
+            }
         }
 
 

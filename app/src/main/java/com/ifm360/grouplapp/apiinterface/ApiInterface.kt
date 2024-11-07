@@ -10,6 +10,7 @@ import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
 import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
 import com.ifm360.grouplapp.ifm.visits.CheckListFm
 import com.ifm360.grouplapp.menu.attendregular.AttendRegulStatusListResponse
+import com.ifm360.grouplapp.menu.musters.AttendanceMusterResponse
 import com.ifm360.grouplapp.modelclasses.LeaveRecordResponseItem
 import com.ifm360.grouplapp.modelclasses.attendance_response.AttendanceResponse
 import com.ifm360.grouplapp.modelclasses.daily_attendance_model.DailyAttendanceModel
@@ -38,6 +39,12 @@ import retrofit2.http.POST
 
 interface ApiInterface {
 
+
+    @FormUrlEncoded
+    @POST("AppVersionForUpdate")
+    fun appUpdateCheck(
+        @Field("connectionKey") connectionKey: String,
+    ): Call<JsonElement>
 
     @FormUrlEncoded
     @POST("ValidateEmployeeByMobile")
@@ -377,6 +384,16 @@ interface ApiInterface {
     ): Call<List<LeaveRecordResponseItem>>
 
     @FormUrlEncoded
+    @POST("AttendanceMuster")
+    fun getAttendanceMuster(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmployeeID") EmployeeID: String,
+        @Field("LocationAutoId") LocationAutoId: String,
+        @Field("Year") Year: String,
+        @Field("Month") Month: String,
+    ): Call<List<AttendanceMusterResponse>>
+
+    @FormUrlEncoded
     @POST("GetVisitChecklistSmartFM")
     fun getVisitCheckListFm(
         @Field("connectionKey") connectionKey: String,
@@ -454,6 +471,20 @@ interface ApiInterface {
         @Field("Designation") Designation: String,
         @Field("VisitType") VisitType: String,
         @Field("VisitAutoID") VisitAutoID: String,
+        @Field("empID") empID: String,
+        @Field("empName")empName:String,
+        @Field("asmtID") asmtID: String,
+        @Field("LocationAutoid")LocationAutoid:String,
+        @Field("CompanyCode")CompanyCode:String
+    ): Call<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("GetVisitChecklistImageStatus")
+    fun getVisitImageStatus(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("Designation") Designation: String,
+        @Field("VisitType") VisitType: String,
         @Field("empID") empID: String,
         @Field("empName")empName:String,
         @Field("asmtID") asmtID: String,
@@ -700,6 +731,8 @@ interface ApiInterface {
     fun updateTripLoc(
         @Header("token")token:String,
         @Body params: Map<String, String>):Call<JsonElement>
+
+
 
 
 

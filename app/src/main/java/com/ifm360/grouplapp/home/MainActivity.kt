@@ -109,13 +109,13 @@ class MainActivity : AppCompatActivity() {
 
                 }
                 R.id.navigation_mydocs -> {
-                    if(SaveUsersInSharedPreference.getCompanyCode(this@MainActivity) != "GroupL-InternalN"){
+                    ///if(SaveUsersInSharedPreference.getCompanyCode(this@MainActivity) != "GroupL-InternalN"){
                         addFragment(oldTaskFragment)
                         true
 
-                    } else {
+                   /* } else {
                         false
-                    }
+                    }*/
                 }
                 R.id.navigation_menu -> {
                     addFragment(menuFragment)

@@ -5,11 +5,13 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
 import android.view.animation.AnimationUtils
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -25,10 +27,20 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.gson.Gson
+import com.google.gson.JsonElement
+import com.google.gson.reflect.TypeToken
+import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.apiinterface.RetrofitInstance
+import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.home.DashBoardScreen
+import com.ifm360.grouplapp.ifm.VisitTypeResponse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 
 //AAAAFXAqqtg:APA91bEtVKr-vzafAfGINsli_ysT-_0zKwHVGhhH_1Wdtp4QqP2MAhhoSM39129kVN7HWxJcVi1RyAbbGlJsp-8z41zUeDb6sXVpg6IcpfRUVS5TOAEqFUPFLIcuQZRvbli3JrXI2o0Q
@@ -38,11 +50,14 @@ class LauncherScreen : AppCompatActivity() {
     private var locationRequest: LocationRequest? = null
     private var LOCATION_PERMISSION_REQUEST_CODE = 111
     private val CAMERA_REQUEST_CODE = 11
+    private lateinit var retrofitInstance: ApiInterface
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_launcher_screen)
 
         val permissionId = SaveUsersInSharedPreference.getPermissionId(this@LauncherScreen)
+        retrofitInstance = RetrofitInstance.apiInstance
+
 
         if(permissionId == "1"){
 
@@ -62,12 +77,13 @@ class LauncherScreen : AppCompatActivity() {
                 }
                 val delayMillis = 2000L
                 Handler().postDelayed({
-                    finish()
+                    ///finish()
                     checkDatabaseUsers()
                 }, delayMillis)
             } else {
                 requestPermission()
             }
+
 
         } else {
             val intent = Intent(this@LauncherScreen, PermissionActivity::class.java)
@@ -102,13 +118,8 @@ class LauncherScreen : AppCompatActivity() {
 
 
     private fun checkDatabaseUsers() {
-        val allUsers = SaveUsersInSharedPreference.getList(this)
+        forceUpdateApiCall()
 
-        if (allUsers.isNotEmpty()) {
-            startActivity(Intent(this@LauncherScreen, DashBoardScreen::class.java))
-        } else {
-            startActivity(Intent(this@LauncherScreen, RegistrationScreen::class.java))
-        }
     }
 
     private fun checkPermission(): Boolean {
@@ -152,7 +163,7 @@ class LauncherScreen : AppCompatActivity() {
                 }
                 val delayMillis = 3000L
                 Handler().postDelayed({
-                    finish()
+                    ///finish()
                     checkDatabaseUsers()
                 }, delayMillis)
 
@@ -230,5 +241,96 @@ class LauncherScreen : AppCompatActivity() {
             CAMERA_REQUEST_CODE
         )
     }
+
+    private fun forceUpdateApiCall() {
+        retrofitInstance.appUpdateCheck("sams")
+            .enqueue(object : Callback<JsonElement?> {
+                override fun onResponse(
+                    call: Call<JsonElement?>,
+                    response: Response<JsonElement?>
+                ) {
+                    if (response.isSuccessful) {
+                        response.body()?.let { jsonElement ->
+                            val jsonArray = jsonElement.asJsonArray
+                            val firstElement = jsonArray.firstOrNull()
+                            if (firstElement != null && firstElement.isJsonObject) {
+                                val versionNo = firstElement.asJsonObject["Version"]?.asString
+                                println("Version $versionNo")
+                                val currentVersion = CommonClass.getVersionName(this@LauncherScreen)
+
+                                if (isUpdateRequired(currentVersion, versionNo)) {
+                                    appUpdateAlert()
+                                } else {
+
+                                    val allUsers = SaveUsersInSharedPreference.getList(this@LauncherScreen)
+
+                                    if (allUsers.isNotEmpty()) {
+                                        startActivity(Intent(this@LauncherScreen, DashBoardScreen::class.java))
+                                    } else {
+                                        startActivity(Intent(this@LauncherScreen, RegistrationScreen::class.java))
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Toast.makeText(this@LauncherScreen, "Failed to fetch visit types", Toast.LENGTH_SHORT).show()
+                        Log.e("API Error", "Failed to fetch response: ${response.code()}")
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonElement?>, t: Throwable) {
+                    Toast.makeText(this@LauncherScreen, "Network Error", Toast.LENGTH_SHORT).show()
+                    Log.e("API Error", "Error fetching visit types", t)
+                }
+            })
+    }
+
+    private fun isUpdateRequired(currentVersion: String, latestVersion: String?): Boolean {
+        if (latestVersion == null) return false
+
+        val currentParts = currentVersion.split(".").map { it.toInt() }
+        val latestParts = latestVersion.split(".").map { it.toInt() }
+
+        for (i in 0 until maxOf(currentParts.size, latestParts.size)) {
+            val currentPart = currentParts.getOrNull(i) ?: 0
+            val latestPart = latestParts.getOrNull(i) ?: 0
+
+            if (currentPart < latestPart) {
+                return true
+            } else if (currentPart > latestPart) {
+                return false
+            }
+        }
+        return false
+    }
+
+
+    private fun appUpdateAlert(){
+        val builder = androidx.appcompat.app.AlertDialog.Builder(this@LauncherScreen)
+        builder.setCancelable(false)
+
+        builder.setTitle("Update")
+        builder.setMessage("A new version of GroupL App is available.To continue using the app, please update to the latest version")
+
+        builder.setPositiveButton("Update") { dialog, which ->
+            // appPackageName = this.packageName
+            //println("pakege" +appPackageName)
+            try {
+
+                val i =Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.ifm360.grouplapp"))
+                i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(i)
+                finish()
+
+            }
+            catch (exception:java.lang.Exception)
+            {
+                exception.message
+            }
+        }
+        builder.show()
+    }
+
+
 
 }

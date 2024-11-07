@@ -65,6 +65,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 class HomeFragment : Fragment() {
@@ -160,6 +161,7 @@ class HomeFragment : Fragment() {
         binding.userName.text = currentUser?.userName
         binding.userId.text = empNumber
         binding.designation.text = currentUser?.designation
+        binding.versionName.text = CommonClass.getVersionName(requireContext())
 
         binding.shiftStartdateText.text = getFormattedDate()
         binding.shiftEnddateText.text = getFormattedDate()
@@ -198,12 +200,14 @@ class HomeFragment : Fragment() {
        /* CoroutineScope(Dispatchers.IO).launch {
             getLastLocation()
         }*/
+       /// SaveUsersInSharedPreference.clearCheckInOutTimesIfNeeded(requireContext())
 
         binding.checkInBtn.setOnClickListener {
             Log.d(
                 "TAAAAAAAAAA",
                 "onCreateView:outside $siteSelect $shiftSelect $postList ...................."
             )
+
             if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty()) {
                 if (postList.size == 1) {
                     val post = postList[0]
@@ -771,18 +775,21 @@ class HomeFragment : Fragment() {
                             setSiteSelection(locationAutoid, userId, asmtId.toString(), siteList)
                             //fetchAllShiftsForSites(locationAutoid, userId, siteList)
                         } else {
-                            val dialogBuilder = AlertDialog.Builder(requireContext())
+                            CustomToast.showToast(requireContext(),response.body()?.get(0)?.MessageString.toString())
+                            /*val dialogBuilder = AlertDialog.Builder(requireContext())
                             dialogBuilder.setTitle("GroupL")
                             dialogBuilder.setMessage("Employee Site mapping not exists!!")
-                            dialogBuilder.show()
+                            dialogBuilder.show()*/
                             binding.progressBar.visibility = View.GONE
-                            val delayMillis = 600L
+                            /*val delayMillis = 600L
                             Handler().postDelayed({
                                 startActivity(Intent(requireContext(), DashBoardScreen::class.java))
-                            }, delayMillis)
+                            }, delayMillis)*/
                         }
                     } else {
-                        startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                        binding.progressBar.visibility = View.GONE
+                        CustomToast.showToast(requireContext(),"Server Not Responding")
+                        ///startActivity(Intent(requireContext(), DashBoardScreen::class.java))
                     }
                 }
 
@@ -790,7 +797,9 @@ class HomeFragment : Fragment() {
                     call: Call<GetGeoMappedSmartFm?>,
                     t: Throwable
                 ) {
-                    startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                    binding.progressBar.visibility = View.GONE
+                    CustomToast.showToast(requireContext(),"Server Not Responding")
+                    ///startActivity(Intent(requireContext(), DashBoardScreen::class.java))
 
                 }
             })
@@ -838,7 +847,7 @@ class HomeFragment : Fragment() {
                             setSiteSelection(locationAutoid, userId, asmtId.toString(), siteList)
                             //fetchAllShiftsForSites(locationAutoid, userId, siteList)
                         } else {
-                            val dialogBuilder = AlertDialog.Builder(requireContext())
+                           /* val dialogBuilder = AlertDialog.Builder(requireContext())
                             dialogBuilder.setTitle("GroupL")
                             dialogBuilder.setMessage("Employee Site mapping not exists!!")
                             dialogBuilder.show()
@@ -846,10 +855,14 @@ class HomeFragment : Fragment() {
                             val delayMillis = 600L
                             Handler().postDelayed({
                                 startActivity(Intent(requireContext(), DashBoardScreen::class.java))
-                            }, delayMillis)
+                            }, delayMillis)*/
+                            CustomToast.showToast(requireContext(),"No Site available within the current location !!")
+                            binding.progressBar.visibility = View.GONE
                         }
                     } else {
-                        startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                        ///startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                        CustomToast.showToast(requireContext(),"No Site available within the current location !!")
+                        binding.progressBar.visibility = View.GONE
                     }
                 }
 
@@ -857,7 +870,9 @@ class HomeFragment : Fragment() {
                     call: Call<GeoMappedResponse?>,
                     t: Throwable
                 ) {
-                    startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                   /// startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                    binding.progressBar.visibility = View.GONE
+                    CustomToast.showToast(requireContext(),"No Site available within the current location !!")
 
                 }
             })
@@ -983,25 +998,49 @@ class HomeFragment : Fragment() {
 
 
     private fun userNoExists(inTime: String, outTime: String) {
-        if(Keys.InExist != true){
+        if((SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN")){
+            if(Keys.InExist != true || SaveUsersInSharedPreference.formatCheckInTime(context) != "" ){
+                val checkInTime = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
+                val checkOutTime = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
+                println("getSavedTime$checkInTime")
+                binding.joiningTime.text = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
+                binding.outTime.text = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
+                binding.checkInBtn.isClickable = true
+                binding.checkInBtn.isEnabled = true
+                binding.checkoutBtn.isEnabled = true
+                binding.checkoutBtn.isClickable = true
+                binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+                binding.progressBar.visibility = View.GONE
+                println("innn")
+
+            } else {
+
+                /// binding.joiningTime.text = inTime
+                /// binding.outTime.text = outTime
+                binding.joiningTime.text = inTime
+                setAmPm(inTime, binding.joiningAm)
+                binding.outTime.text = outTime
+                binding.outPm.text = ""
+                binding.checkInBtn.isClickable = true
+                binding.checkInBtn.isEnabled = true
+                binding.checkoutBtn.isEnabled = false
+                binding.checkoutBtn.isClickable = false
+                binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+                binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+                binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                binding.progressBar.visibility = View.GONE
+                println("innned")
+            }
+
+        } else {
             binding.joiningTime.text = inTime
             setAmPm(inTime, binding.joiningAm)
             binding.outTime.text = outTime
             binding.outPm.text = ""
-            binding.checkInBtn.isClickable = true
-            binding.checkInBtn.isEnabled = true
-            binding.checkoutBtn.isEnabled = true
-            binding.checkoutBtn.isClickable = true
-            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
-            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
-            binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
-            binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
-            binding.progressBar.visibility = View.GONE
-            println("innn")
-
-        } else {
-            binding.joiningTime.text = inTime
-            binding.outTime.text = outTime
             binding.checkInBtn.isClickable = true
             binding.checkInBtn.isEnabled = true
             binding.checkoutBtn.isEnabled = false
@@ -1011,9 +1050,16 @@ class HomeFragment : Fragment() {
             binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
             binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
             binding.progressBar.visibility = View.GONE
-            println("innned")
+
         }
 
+
+
+    }
+
+    private fun formatTime(timeInMillis: Long): String {
+        val dateFormat = SimpleDateFormat("hh:mm", Locale.getDefault())
+        return dateFormat.format(Date(timeInMillis))
     }
 
     private fun checkOrUpdateListInSharedPref() {
@@ -1034,8 +1080,10 @@ class HomeFragment : Fragment() {
     private fun userInExists(inTime: String, outTime: String) {
 
         if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
-            binding.joiningTime.text = inTime
-            setAmPm(inTime, binding.joiningAm)
+            binding.joiningTime.text = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
+            binding.outTime.text = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
+
+           /// setAmPm(inTime, binding.joiningAm)
             binding.outTime.text = outTime
             binding.outPm.text = ""
             binding.checkInBtn.isClickable = true
@@ -1097,10 +1145,12 @@ class HomeFragment : Fragment() {
         userId: String,
     ) {
         if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
-            binding.joiningTime.text = inTime
-            setAmPm(inTime, binding.joiningAm)
-            binding.outTime.text = outTime
-            setAmPm(outTime, binding.outPm)
+          ///  binding.joiningTime.text = inTime
+           /// setAmPm(inTime, binding.joiningAm)
+          ///  binding.outTime.text = outTime
+            binding.joiningTime.text = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
+            binding.outTime.text = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
+           /// setAmPm(outTime, binding.outPm)
             binding.checkInBtn.isClickable = true
             binding.checkInBtn.isEnabled = true
             binding.checkoutBtn.isEnabled = true
@@ -1113,6 +1163,7 @@ class HomeFragment : Fragment() {
             binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
             binding.progressBar.visibility = View.GONE
             Keys.InExist = false
+
 
         } else {
             binding.joiningTime.text = inTime

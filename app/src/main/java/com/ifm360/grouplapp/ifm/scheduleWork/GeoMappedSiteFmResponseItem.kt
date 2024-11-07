@@ -6,5 +6,6 @@ data class GeoMappedSiteFmResponseItem(
     val ClientCode: String,
     val AsmtId:String,
     val LocationAutoID:String,
-    val CompanyCode:String
+    val CompanyCode:String,
+    val MessageString: String
 )
