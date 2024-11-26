@@ -626,13 +626,21 @@ interface ApiInterface {
         @Field("TicketCategory") TicketCategory: String,
         @Field("Description") Description: String,
         @Field("Priority") Priority: String,
-        @Field("SignBase64")SignBase64:String,
+       // @Field("SignBase64")SignBase64:String,
         @Field("ClientCode") ClientCode: String,
         @Field("asmtID") asmtID: String,
         @Field("LocationAutoid")LocationAutoid:String,
         @Field("CompanyCode")CompanyCode:String,
         @Field("empID") empID: String,
         @Field("empName")empName:String,
+        @Field("ClientReprentativeName")ClientReprentativeName:String,
+        @Field("ClientReprentativeMobile")ClientReprentativeMobile:String,
+        @Field("ClientReprentativeEmail")ClientReprentativeEmail:String,
+        @Field("TicketImage1Base64")TicketImage1Base64:String,
+        @Field("TicketImage2Base64")TicketImage2Base64:String,
+        @Field("TicketImage3Base64")TicketImage3Base64:String,
+
+
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -661,9 +669,22 @@ interface ApiInterface {
     fun closeTicket(
         @Field("connectionKey") connectionKey: String,
         @Field("TicketNo") TicketNo: String,
-        @Field("Remarks") Remarks: String,
+        @Field("Observations")Observations:String,
+        @Field("Requirements") Requirements: String,
+        @Field("ClientSignBase64") ClientSignBase64: String,
         @Field("SignBase64") SignBase64: String,
-        @Field("ImageBase64") ImageBase64: String,
+        @Field("ClosurePhoto") ClosurePhoto: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("MoveForQuotation")
+    fun closeMoveForQuotation(
+        @Field("connectionKey") connectionKey: String,
+        @Field("TicketNo") TicketNo: String,
+        @Field("Observations")Observations:String,
+        @Field("Requirements") Requirements: String,
+        @Field("ClientSignBase64") ClientSignBase64: String,
+        @Field("SignBase64") SignBase64: String,
     ): Call<JsonElement>
 
     @FormUrlEncoded

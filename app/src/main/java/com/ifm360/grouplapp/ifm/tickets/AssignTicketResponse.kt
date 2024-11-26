@@ -5,5 +5,6 @@ data class AssignTicketResponse(
     val SiteName: String,
     val TicketNo: String,
     val TicketType:String,
-    val TicketCategory:String
+    val TicketCategory:String,
+    val AssignmentDate:String
 )

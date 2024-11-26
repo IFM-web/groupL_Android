@@ -41,7 +41,7 @@
                 android:fontFamily="@font/roboto"
                 android:gravity="center"
                 android:padding="6dp"
-                android:text="Close Ticket"
+                android:text="Observations"
                 android:textColor="@color/black"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -53,9 +53,11 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <ScrollView
+            android:id="@+id/scrollView3"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@+id/btn_continue"
+            android:layout_marginBottom="8dp"
+            app:layout_constraintBottom_toTopOf="@+id/btnQuatation"
             app:layout_constraintTop_toBottomOf="@+id/leavetxt_CL">
 
             <androidx.cardview.widget.CardView
@@ -75,9 +77,6 @@
                     android:orientation="vertical">
 
 
-
-
-
                     <LinearLayout
                         android:id="@+id/reasonEdt"
                         android:layout_width="match_parent"
@@ -95,14 +94,40 @@
                         <EditText
                             android:id="@+id/remarks"
                             android:layout_width="match_parent"
-                            android:inputType="textMultiLine"
                             android:layout_height="wrap_content"
                             android:background="@color/white"
-                            android:hint="Enter Remarks"
+                            android:hint="Observations"
+                            android:inputType="textMultiLine"
                             android:paddingStart="10dp"
                             android:paddingBottom="130dp" />
 
                     </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginEnd="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/typereason_back"
+                        android:paddingStart="6dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="6dp"
+                        android:paddingBottom="8dp">
+
+                        <EditText
+                            android:id="@+id/requirementEd"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/white"
+                            android:hint="Enter Requirements"
+                            android:inputType="textMultiLine"
+                            android:paddingStart="10dp"
+                            android:paddingBottom="130dp" />
+
+                    </LinearLayout>
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -126,6 +151,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
                             android:layout_weight="1"
+                            android:saveEnabled="false"
                             android:background="@drawable/bg_green_round_border" />
 
                         <Button
@@ -136,6 +162,76 @@
 
                     </LinearLayout>
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="15dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@color/white"
+                        android:fontFamily="@font/roboto"
+                        android:text="Client Representative Signature "
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="250dp"
+                        android:orientation="vertical"
+                        android:paddingStart="15dp"
+                        android:paddingEnd="15dp"
+                        android:paddingTop="15dp">
+
+                        <com.github.gcacace.signaturepad.views.SignaturePad
+                            android:id="@+id/clientTicketSignature_pad"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:saveEnabled="false"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_green_round_border" />
+
+                        <Button
+                            android:id="@+id/clearClientPadCl"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Clear Pad" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/closureImageLL"
+                        android:layout_width="match_parent"
+                        android:visibility="gone"
+                        android:layout_marginBottom="10dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <Button
+                            android:id="@+id/imageOne"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginEnd="10dp"
+                            android:text="Add Closure Image" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="200dp"
+                            android:layout_margin="10dp"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:id="@+id/imageViewOne"
+                                android:layout_width="match_parent"
+                                android:scaleType="fitXY"
+                                android:layout_height="match_parent"
+                                android:text="Add Image One" />
+
+
+                        </LinearLayout>
+
+                    </LinearLayout>
 
 
 
@@ -149,8 +245,24 @@
         </ScrollView>
 
 
-
-
+        <Button
+            android:id="@+id/btnQuatation"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/button_backwhite"
+            android:backgroundTint="@color/blue_task"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:text="Move for Quotation"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            app:layout_constraintBottom_toTopOf="@+id/btn_continue"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
 
         <Button
@@ -164,7 +276,7 @@
             android:backgroundTint="@color/blue_task"
             android:fontFamily="@font/roboto"
             android:gravity="center"
-            android:text="Submit"
+            android:text="Proceed to Close"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="15sp"
@@ -173,6 +285,8 @@
             app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+
 
     <ProgressBar
         android:id="@+id/progressBarAr"

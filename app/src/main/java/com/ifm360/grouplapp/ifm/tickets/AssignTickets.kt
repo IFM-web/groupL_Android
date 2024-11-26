@@ -74,8 +74,9 @@ class AssignTickets : AppCompatActivity() {
                                 val ticketNo = jsonObject.optString("TicketNo")
                                 val ticketType = jsonObject.optString("TicketType")
                                 val ticketCategory = jsonObject.optString("TicketCategory")
+                                val ticketDate = jsonObject.optString("AssignmentDate")
 
-                                ticketAssignedList.add(AssignTicketResponse(clientName,siteName,ticketNo,ticketType,ticketCategory))
+                                ticketAssignedList.add(AssignTicketResponse(clientName,siteName,ticketNo,ticketType,ticketCategory,ticketDate))
                             }
 
                             // Set up the RecyclerView with the images list

@@ -45,8 +45,13 @@ class TicketDetail : AppCompatActivity() {
         getTicketDetail(ticketNo)
 
         binding.btnContinue.setOnClickListener {
-            val intent = Intent(this@TicketDetail, CloseTicketImage::class.java)
+            val intent = Intent(this@TicketDetail, ClosedTicket::class.java)
             intent.putExtra("ticketNo", ticketNo)
+            startActivity(intent)
+            finish()
+        }
+        binding.navIcon.setOnClickListener {
+            val intent = Intent(this@TicketDetail, AssignTickets::class.java)
             startActivity(intent)
             finish()
         }

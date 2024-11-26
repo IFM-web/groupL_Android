@@ -27,6 +27,7 @@ class TicketAssignAdapter( private val assignTicketList: List<AssignTicketRespon
         holder.ticketNo.text = ticketList.TicketNo
         holder.ticketType.text = ticketList.TicketType
         holder.ticketCategory.text = ticketList.TicketCategory
+        holder.ticketAssignDate.text = ticketList.AssignmentDate
 
         holder.taskListView.setOnClickListener {
             val context = holder.itemView.context
@@ -50,6 +51,7 @@ class TicketAssignAdapter( private val assignTicketList: List<AssignTicketRespon
         val ticketType:TextView = itemView.findViewById(R.id.ticketType)
         val ticketCategory:TextView = itemView.findViewById(R.id.ticketCategory)
         val taskListView: CardView = itemView.findViewById(R.id.taskListCv)
+        val ticketAssignDate:TextView = itemView.findViewById(R.id.ticketAssignDate)
 
 
     }
