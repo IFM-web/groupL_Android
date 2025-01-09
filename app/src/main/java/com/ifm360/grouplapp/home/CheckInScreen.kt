@@ -631,28 +631,36 @@ class CheckInScreen : AppCompatActivity() {
                         binding.attendanceMarkedTxt.text = "Attendance Marked ${inoutStatus} Successfully!"
                         saveUserIntoShaPref()
                         SaveUsersInSharedPreference.saveAsmtId(this@CheckInScreen,AsmtID)
-                        if(inoutStatus == "IN" && SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN"){
-                            SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
-                        }
-
-                        if (inoutStatus == "OUT") {
+                        if(InOutStatus == "IN"){
                             if(SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN"){
-                                SaveUsersInSharedPreference.saveCheckOutTime(this@CheckInScreen)
+                                println("SavedInTime")
+                                SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
+
+                            }
+                        } else {
+                            if (InOutStatus == "OUT") {
+                                if(SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN"){
+                                    SaveUsersInSharedPreference.saveCheckOutTime(this@CheckInScreen)
+                                    println("SavedOutTime")
+                                }
+
+                                SaveUsersInSharedPreference.deleteCurrentUserShifts(
+                                    this@CheckInScreen,
+                                    userId
+                                )
+                                Log.d(
+                                    "TAGGGGGGGGG",
+                                    "insertAttendance: data delete from checkin successfully"
+                                )
+                                SaveUsersInSharedPreference.clearAsmtId(this@CheckInScreen)
+                                CoM.stopNewOrderServiceIfRunning(this@CheckInScreen)
+                                CoM.stopTickBroadCast(this@CheckInScreen)
+                                CoM.clearAllPrefs(this@CheckInScreen)
                             }
 
-                            SaveUsersInSharedPreference.deleteCurrentUserShifts(
-                                this@CheckInScreen,
-                                userId
-                            )
-                            Log.d(
-                                "TAGGGGGGGGG",
-                                "insertAttendance: data delete from checkin successfully"
-                            )
-                            SaveUsersInSharedPreference.clearAsmtId(this@CheckInScreen)
-                            CoM.stopNewOrderServiceIfRunning(this@CheckInScreen)
-                            CoM.stopTickBroadCast(this@CheckInScreen)
-                            CoM.clearAllPrefs(this@CheckInScreen)
                         }
+
+
                         setFinalDialog(
                             mLatitude.toString(),
                             mLongitude.toString(),
@@ -660,7 +668,7 @@ class CheckInScreen : AppCompatActivity() {
                         )
 
                         SaveUsersInSharedPreference.setAttendanceStatus(this@CheckInScreen, "IN")
-                        SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
+                       /// SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
                         val delayMillis = 5000L
                         Handler().postDelayed({
                             finish()
@@ -678,6 +686,8 @@ class CheckInScreen : AppCompatActivity() {
 
                     }
                 } else {
+
+
 
                     CommonClass.tryMessageStringOrCommonErrorMsg(this@CheckInScreen,
                         response.body()?.get(0)?.MessageString, defaultMsg = null)

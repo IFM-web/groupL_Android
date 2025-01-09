@@ -180,6 +180,7 @@ class HomeFragment : Fragment() {
 
         binding.checkoutBtn.isEnabled = false
         binding.btnLogout.setOnClickListener {
+            SaveUsersInSharedPreference.checkAndRemoveOldCheckInTime(context)
             startActivity(Intent(requireContext(), DashBoardScreen::class.java))
             Keys.InExist = true
             CoM.stopNewOrderServiceIfRunning(requireContext())
@@ -410,15 +411,15 @@ class HomeFragment : Fragment() {
             for (time in inOutTimeList) {
                 if (it == time.shift) {
                     if (time.inTime.isEmpty() && time.outTime.isEmpty()) {
-                        userNoExists(time.inTime, time.outTime)
+                        userNoExists(time.inTime, time.outTime , time.checkInEnable, time.checkOutEnable)
                     } else if (time.inTime.isNotEmpty() && time.outTime.isEmpty()) {
-                        userInExists(time.inTime, time.outTime)
+                        userInExists(time.inTime, time.outTime, time.checkInEnable, time.checkOutEnable)
                     } else {
                         userInOutExists(
                             time.inTime,
                             time.outTime,
                             locationAutoId.toString(),
-                            empNumber!!
+                            empNumber!!, time.checkInEnable, time.checkOutEnable
                         )
                     }
                 }
@@ -544,7 +545,7 @@ class HomeFragment : Fragment() {
                         if (selectedItem != null) {
                             currentShiftActualLiveData.postValue(selectedItem.toString())
                             shiftSelect = selectedItem.toString()
-                            print("NoChecks")
+                            println("NoChecks")
                         } else {
                             shiftSelect = ""
                         }
@@ -997,12 +998,12 @@ class HomeFragment : Fragment() {
     }
 
 
-    private fun userNoExists(inTime: String, outTime: String) {
+    private fun userNoExists(inTime: String, outTime: String , checkInEnable:String, checkOutEnable:String) {
         if((SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN")){
             if(Keys.InExist != true || SaveUsersInSharedPreference.formatCheckInTime(context) != "" ){
                 val checkInTime = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
                 val checkOutTime = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
-                println("getSavedTime$checkInTime")
+                println("getSavedTime$checkInTime checkOutTime" )
                 binding.joiningTime.text = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
                 binding.outTime.text = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
                 binding.checkInBtn.isClickable = true
@@ -1077,14 +1078,14 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun userInExists(inTime: String, outTime: String) {
+    private fun userInExists(inTime: String, outTime: String,checkInEnable:String, checkOutEnable:String) {
 
         if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
             binding.joiningTime.text = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
             binding.outTime.text = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
 
            /// setAmPm(inTime, binding.joiningAm)
-            binding.outTime.text = outTime
+          ///  binding.outTime.text = outTime
             binding.outPm.text = ""
             binding.checkInBtn.isClickable = true
             binding.checkInBtn.isEnabled = true
@@ -1098,20 +1099,40 @@ class HomeFragment : Fragment() {
             Keys.InExist = false
 
         } else {
-            binding.joiningTime.text = inTime
-            setAmPm(inTime, binding.joiningAm)
-            binding.outTime.text = outTime
-            binding.outPm.text = ""
-            binding.checkInBtn.isClickable = false
-            binding.checkInBtn.isEnabled = false
-            binding.checkoutBtn.isEnabled = true
-            binding.checkoutBtn.isClickable = true
-            binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
-            binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
-            binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
-            binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
-            binding.progressBar.visibility = View.GONE
-            Keys.InExist = true
+            if(checkInEnable == "0"){
+                binding.joiningTime.text = inTime
+                setAmPm(inTime, binding.joiningAm)
+                binding.outTime.text = outTime
+                binding.outPm.text = ""
+                binding.checkInBtn.isClickable = false
+                binding.checkInBtn.isEnabled = false
+                binding.checkoutBtn.isEnabled = true
+                binding.checkoutBtn.isClickable = true
+                binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
+                binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
+                binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+                binding.progressBar.visibility = View.GONE
+                Keys.InExist = true
+
+            } else {
+                binding.joiningTime.text = inTime
+                setAmPm(inTime, binding.joiningAm)
+                binding.outTime.text = outTime
+                binding.outPm.text = ""
+                binding.checkInBtn.isClickable = true
+                binding.checkInBtn.isEnabled = true
+                binding.checkoutBtn.isEnabled = true
+                binding.checkoutBtn.isClickable = true
+                binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+                binding.progressBar.visibility = View.GONE
+                Keys.InExist = true
+
+            }
+
 
         }
 
@@ -1143,6 +1164,7 @@ class HomeFragment : Fragment() {
         outTime: String,
         locationAutoid: String,
         userId: String,
+        checkInEnable:String, checkOutEnable:String
     ) {
         if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
           ///  binding.joiningTime.text = inTime
@@ -1150,6 +1172,7 @@ class HomeFragment : Fragment() {
           ///  binding.outTime.text = outTime
             binding.joiningTime.text = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
             binding.outTime.text = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
+            println("getInTime ${SaveUsersInSharedPreference.formatCheckInTime(requireContext())}")
            /// setAmPm(outTime, binding.outPm)
             binding.checkInBtn.isClickable = true
             binding.checkInBtn.isEnabled = true
@@ -1166,22 +1189,64 @@ class HomeFragment : Fragment() {
 
 
         } else {
-            binding.joiningTime.text = inTime
-            setAmPm(inTime, binding.joiningAm)
-            binding.outTime.text = outTime
-            setAmPm(outTime, binding.outPm)
-            binding.checkInBtn.isClickable = false
-            binding.checkInBtn.isEnabled = false
-            binding.checkoutBtn.isEnabled = false
-            binding.checkoutBtn.isClickable = false
-            binding.joiningAm.text = ""
-            binding.outPm.text = ""
-            binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
-            binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
-            binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
-            binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
-            binding.progressBar.visibility = View.GONE
-            Keys.InExist = true
+            if(checkInEnable == "1"){
+                binding.joiningTime.text = inTime
+                setAmPm(inTime, binding.joiningAm)
+                binding.outTime.text = outTime
+                setAmPm(outTime, binding.outPm)
+                binding.checkInBtn.isClickable = true
+                binding.checkInBtn.isEnabled = true
+                binding.checkoutBtn.isEnabled = false
+                binding.checkoutBtn.isClickable = false
+                binding.joiningAm.text = ""
+                binding.outPm.text = ""
+                binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+                binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+                binding.progressBar.visibility = View.GONE
+                Keys.InExist = true
+
+
+            } else if(checkOutEnable == "1"){
+                binding.joiningTime.text = inTime
+                setAmPm(inTime, binding.joiningAm)
+                binding.outTime.text = outTime
+                setAmPm(outTime, binding.outPm)
+                binding.checkInBtn.isClickable = false
+                binding.checkInBtn.isEnabled = false
+                binding.checkoutBtn.isEnabled = true
+                binding.checkoutBtn.isClickable = true
+                binding.joiningAm.text = ""
+                binding.outPm.text = ""
+                binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
+                binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
+                binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+                binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+                binding.progressBar.visibility = View.GONE
+                Keys.InExist = true
+
+
+            } else {
+                binding.joiningTime.text = inTime
+                setAmPm(inTime, binding.joiningAm)
+                binding.outTime.text = outTime
+                setAmPm(outTime, binding.outPm)
+                binding.checkInBtn.isClickable = false
+                binding.checkInBtn.isEnabled = false
+                binding.checkoutBtn.isEnabled = false
+                binding.checkoutBtn.isClickable = false
+                binding.joiningAm.text = ""
+                binding.outPm.text = ""
+                binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
+                binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
+                binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+                binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+                binding.progressBar.visibility = View.GONE
+                Keys.InExist = true
+
+            }
+
 
 
         }

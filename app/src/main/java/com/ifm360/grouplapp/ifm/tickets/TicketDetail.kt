@@ -35,6 +35,9 @@ class TicketDetail : AppCompatActivity() {
     private lateinit var retrofitInstance: ApiInterface
     var ticketNo = ""
     var uploadImgBase64 = ""
+    var observations = ""
+    var requirments = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
        // setContentView(R.layout.activity_ticket_detail)
@@ -47,6 +50,8 @@ class TicketDetail : AppCompatActivity() {
         binding.btnContinue.setOnClickListener {
             val intent = Intent(this@TicketDetail, ClosedTicket::class.java)
             intent.putExtra("ticketNo", ticketNo)
+            intent.putExtra("observations",observations)
+            intent.putExtra("requirement",requirments)
             startActivity(intent)
             finish()
         }
@@ -92,6 +97,9 @@ class TicketDetail : AppCompatActivity() {
                                 val ticketPri = jsonObject.optString("TicketPriority")
                                 val ticketDate = jsonObject.optString("TicketAssignmentDate")
                                 val ticketImge = jsonObject.optString("ImageBase64String")
+                                observations = jsonObject.optString("Observation")
+                                requirments = jsonObject.optString("Requirements")
+
                                 decodeBase64AndSetImage(ticketImge, binding.ticketImge)
 
                                 binding.clientName.text = clientName

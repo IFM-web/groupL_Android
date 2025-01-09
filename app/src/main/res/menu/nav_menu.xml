@@ -29,7 +29,7 @@
 
     <item
         android:id="@+id/navigation_goCrew"
-        android:title="Go Crew"
+        android:title="Travel"
         android:iconTint="@color/white"
 
         android:icon="@drawable/e_register_icon" />

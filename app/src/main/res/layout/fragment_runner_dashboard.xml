@@ -264,6 +264,7 @@
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/vehicle_rcv"
                     android:layout_width="match_parent"
+                    tools:listitem="@layout/runner_trip_layout"
                     android:layout_height="wrap_content" />
 
 

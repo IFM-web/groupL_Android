@@ -92,10 +92,11 @@ class MustersDate : AppCompatActivity() {
         binding.month.adapter = monthAdapter
 
         val currentYear = Calendar.getInstance().get(Calendar.YEAR)
-        val years = (currentYear..currentYear + 2).map { it.toString() }
+        val years = (currentYear -1..currentYear + 1).map { it.toString() }
         val yearAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, years)
         yearAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.year.adapter = yearAdapter
+        binding.year.setSelection(1)
 
         binding.month.setSelection(Calendar.getInstance().get(Calendar.MONTH))
 

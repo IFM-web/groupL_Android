@@ -1,22 +1,33 @@
 package com.ifm360.grouplapp.menu
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
+import com.google.gson.JsonElement
 import com.ifm360.grouplapp.menu.attendregular.AttendRegularisation
 import com.ifm360.grouplapp.menu.leaves.LeaveScreen
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.apiinterface.RetrofitInstanceC
 import com.ifm360.grouplapp.databinding.FragmentMenuBinding
 import com.ifm360.grouplapp.menu.attendregular.Regularisation
 import com.ifm360.grouplapp.menu.eregister.ERegisterActivity
 import com.ifm360.grouplapp.menu.musters.MustersDate
+import com.ifm360.grouplapp.menu.profile.ProfileDetails
+import com.ifm360.grouplapp.menu.salary.AppoinmentLetter
 import com.ifm360.grouplapp.menu.salary.SalaryScreen
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class MenuFragment : Fragment() {
     private lateinit var binding: FragmentMenuBinding
@@ -25,6 +36,7 @@ class MenuFragment : Fragment() {
     private var empNumber: String? = null
     private var username: String? = null
     private var designation: String? = null
+    private lateinit var retrofitInstance: ApiInterface
 
     companion object {
         private const val ARG_PIN = "pin"
@@ -59,6 +71,7 @@ class MenuFragment : Fragment() {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_menu, container, false)
 
         val usersList = SaveUsersInSharedPreference.getList(requireContext())
+        retrofitInstance = RetrofitInstanceC.apiInstance
 
         for (user in usersList) {
             if (user.pin == UserObject.userPin && user.userName == UserObject.userNames) {
@@ -95,17 +108,131 @@ class MenuFragment : Fragment() {
             startActivity(intent)
 
         }
-        /*binding.eSalary.setOnClickListener {
+        binding.eSalary.setOnClickListener {
             val intent = Intent(requireContext(), SalaryScreen::class.java)
             intent.putExtra("mPIN", pin)
             intent.putExtra("empName", username)
             startActivity(intent)
 
-        }*/
+        }
+        binding.eAppointmentLetter.setOnClickListener {
+            getWebToken()
+        }
+        binding.profile.setOnClickListener {
+            val intent = Intent(requireContext(), ProfileDetails::class.java)
+            startActivity(intent)
+
+        }
 
 
         return binding.root
     }
+
+    private fun getWebToken() {
+        val params: MutableMap<String, String> = HashMap()
+        params["UserName"] = "grouplprod"
+        params["Password"] = "Z3JvdXBsYWRtaW4yMDI0"
+        params["AppId"] = "Ng=="
+
+        retrofitInstance.getAuthWebToken(params).enqueue(object : Callback<JsonElement> {
+            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                try {
+                    if (response.isSuccessful && response.body() != null) {
+                        val jsonResponse = JSONObject(response.body().toString())
+
+                        val authToken = jsonResponse.getString("Auth_token_no") // Extract Auth_token_no
+                        val errorCode = jsonResponse.getString("Error_Code")
+                        val errorMessage = jsonResponse.getString("Error_Message")
+
+                        if (errorCode == "01") { // Check if the response indicates success
+                            //  Toast.makeText(applicationContext, "Token Retrieved: $authToken", Toast.LENGTH_LONG).show()
+
+                            // Call the next API using the retrieved authToken
+                            getAppointmentLetterLink(authToken)
+                        } else {
+                            Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+                        }
+                    } else {
+                        // Handle error when the response is not successful
+                        val errorJson = JSONObject(response.errorBody()?.string() ?: "")
+                        val errorMessage = errorJson.optString("Error_Message", "Unknown error")
+                        Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    Toast.makeText(context, "Error parsing response", Toast.LENGTH_LONG).show()
+                }
+            }
+
+            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                Toast.makeText(context, "Failed to connect to API: ${t.message}", Toast.LENGTH_LONG).show()
+            }
+        })
+    }
+
+    private fun getAppointmentLetterLink(AuthToken: String) {
+
+        // Extract numeric part from UserObject.userId
+        val userId = UserObject.userId // Assuming you have this in your object
+        val empCode = userId.filter { it.isDigit() } // Extract only digits from the string
+
+        val params: MutableMap<String, String> = HashMap()
+        params["EmpCode"] = empCode
+        params["EmployeeType"] = "Front"
+        params["Username"] = "grouplprod"
+        params["Password"] = "Z3JvdXBsYWRtaW4yMDI0"
+        params["AppId"] = "Ng=="
+        params["Auth_token_no"] = AuthToken
+
+
+        retrofitInstance.getAppointmentLetterSlip(params).enqueue(object : Callback<JsonElement> {
+            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                try {
+                    if (response.isSuccessful && response.body() != null) {
+                        val jsonResponse = JSONObject(response.body().toString())
+                        val statusCode = jsonResponse.getString("StatusCode")
+                        val message = jsonResponse.getString("Message")
+
+                        if (statusCode == "01") { // Check if the response indicates success
+                            val pdfLink = jsonResponse.getString("LetterPdfLink") // Extract PDF link
+                            openAppointmentLetterActivity(pdfLink)
+                        } else {
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        }
+                    } else {
+                        val errorJson = JSONObject(response.errorBody()?.string() ?: "")
+                        val errorMessage = errorJson.optString("Message", "Unknown error")
+                        Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    Toast.makeText(context, "Error parsing response", Toast.LENGTH_LONG).show()
+                }
+            }
+
+            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                Toast.makeText(context, "Failed to connect to API: ${t.message}", Toast.LENGTH_LONG).show()
+            }
+        })
+    }
+
+
+    private fun openAppointmentLetterActivity(pdfLink: String) {
+        val intent = Intent(requireContext(), AppoinmentLetter::class.java)
+        intent.putExtra("PDF_LINK", pdfLink) // Pass the PDF link to the activity
+        startActivity(intent)
+    }
+
+   /* private fun openPdfLink(pdfLink: String) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW)
+            intent.data = Uri.parse(pdfLink)
+            startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "No application found to open the PDF", Toast.LENGTH_LONG).show()
+        }
+    }*/
 
     private fun addFragment(fragment: Fragment) {
         requireActivity().supportFragmentManager.beginTransaction()

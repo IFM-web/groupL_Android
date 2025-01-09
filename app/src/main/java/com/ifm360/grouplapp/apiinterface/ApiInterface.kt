@@ -5,7 +5,6 @@ import com.google.gson.JsonElement
 import com.ifm360.groupL.activities.checklists.checklist__model.CheckListModel
 import com.ifm360.groupL.activities.checklists.housekeeping_model.ViewPhotoResponse
 import com.ifm360.groupL.activities.tasks.taskapi_response.TaskApiResponse
-import com.ifm360.grouplapp.ifm.scheduleWork.GeoMappedSiteFmResponseItem
 import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
 import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
 import com.ifm360.grouplapp.ifm.visits.CheckListFm
@@ -38,8 +37,6 @@ import retrofit2.http.Headers
 import retrofit2.http.POST
 
 interface ApiInterface {
-
-
     @FormUrlEncoded
     @POST("AppVersionForUpdate")
     fun appUpdateCheck(
@@ -131,6 +128,24 @@ interface ApiInterface {
     ): Call<GeoMappedResponse>
 
     @FormUrlEncoded
+    @POST("GetEmpProfile")
+    fun getEmpProfile(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpID") EmpID: String,
+        @Field("LocationAutoId") LocationAutoID: String,
+    ): Call<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("InsertEmployeeImage")
+    fun updateProfileImage(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoId") LocationAutoID: String,
+        @Field("EmpID") EmpID: String,
+        @Field("EmpBase64")EmpBase64:String
+
+    ): Call<ResponseBody>
+
+    @FormUrlEncoded
     @POST("GetGeoMappedSitesSmartFM")
     fun getGeoMappedSitesName(
         @Field("connectionKey") connectionKey: String,
@@ -156,8 +171,6 @@ interface ApiInterface {
         @Field("Designation") Designation: String,
         @Field("asmtID") asmtID: String,
     ): Call<JsonElement>
-
-
 
 
     @FormUrlEncoded
@@ -335,9 +348,6 @@ interface ApiInterface {
         @Field("AsmtID") AsmtID: String,
         @Field("PostAutoID") PostAutoID: String,
     ): Call<VerifyOtpResponse>
-
-
-
 
 
     @FormUrlEncoded
@@ -752,6 +762,39 @@ interface ApiInterface {
     fun updateTripLoc(
         @Header("token")token:String,
         @Body params: Map<String, String>):Call<JsonElement>
+
+    @Headers("Content-Type:application/json")
+    @POST("AuthToken/Generation")
+    fun getAuthWebToken(
+        @Body params: Map<String, String>):Call<JsonElement>
+
+    @Headers("Content-Type:application/json")
+    @POST("GetSalarySlip/EmpWise")
+    fun getSalarySlip(
+        @Body params: Map<String, String>):Call<JsonElement>
+
+    @Headers("Content-Type:application/json")
+    @POST("Letter/View")
+    fun getAppointmentLetterSlip(
+        @Body params: Map<String, String>):Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetAppointmentApproval")
+    fun getAppointmentStatus(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpID") EmpID: String,
+        @Field("LocationAutoId") LocationAutoID: String,
+    ): Call<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("InsertAppointmentApproval")
+    fun approveAppointmentLetter(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpID") EmpID: String,
+        @Field("LocationAutoId") LocationAutoID: String,
+    ): Call<ResponseBody>
+
+
 
 
 

@@ -54,6 +54,12 @@
         android:theme="@style/Theme.IFMApp"
         tools:targetApi="31">
         <activity
+            android:name=".menu.profile.ProfileDetails"
+            android:exported="false" />
+        <activity
+            android:name=".menu.salary.AppoinmentLetter"
+            android:exported="false" />
+        <activity
             android:name=".menu.musters.MustersDate"
             android:exported="false" />
         <activity
@@ -245,6 +251,16 @@
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.ifm360.grouplapp.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

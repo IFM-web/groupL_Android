@@ -43,11 +43,11 @@ class ClosedTicket : AppCompatActivity() {
     private lateinit var binding: ActivityClosedTicketBinding
     private lateinit var retrofitInstance: ApiInterface
     private var ticketCloseNo = ""
-    private lateinit var currentPhotoPath: String
-    private lateinit var signatureFilePath: String
     private lateinit var closTickSign: SignaturePad
     private lateinit var clientTickSign:SignaturePad
     var uploadImgBase64 = ""
+    private var observations = ""
+    private var requirements = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,8 +55,21 @@ class ClosedTicket : AppCompatActivity() {
         setContentView(binding.root)
         retrofitInstance = RetrofitInstance.apiInstance
         ticketCloseNo = intent.getStringExtra("ticketNo").toString()
+        observations = intent.getStringExtra("observations").toString()
+        requirements =  intent.getStringExtra("requirement").toString()
         closTickSign = findViewById(R.id.closedTicketSignature_pad)
         clientTickSign = findViewById(R.id.clientTicketSignature_pad)
+
+        if(observations.isEmpty() || requirements.isEmpty()){
+            binding.btnQuatation.visibility = View.VISIBLE
+        } else {
+            binding.btnQuatation.visibility = View.GONE
+            binding.remarks.isEnabled = false
+            binding.requirementEd.isEnabled = false
+            binding.remarks.setText(observations)
+            binding.requirementEd.setText(requirements)
+        }
+
 
 
 

@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/appScreensBack"
+    tools:context=".menu.profile.ProfileDetails">
+
+    <!-- ProgressBar for loading -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/leavetxt_CL"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/back_iv"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:paddingLeft="5dp"
+            android:paddingTop="10dp"
+            android:paddingRight="5dp"
+            android:paddingBottom="10dp"
+            android:rotation="180"
+            android:src="@drawable/baseline_arrow_forward_24"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:layout_editor_absoluteY="6dp" />
+
+        <TextView
+            android:id="@+id/applyforleave_txt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:fontFamily="@font/roboto"
+            android:gravity="center"
+            android:padding="4dp"
+            android:text="Profile"
+            android:textColor="@color/black"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/back_iv"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/profileLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/leavetxt_CL">
+
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cardview_checkin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/cardviewback595151"
+            app:cardCornerRadius="10dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/userprofile_CL"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:id="@+id/ifm360_icon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:src="@drawable/ifm360"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageView
+                        android:id="@+id/big_profile"
+                        android:layout_width="313dp"
+                        android:layout_height="313dp"
+                        android:background="@drawable/bigimage_back"
+                        android:padding="3dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/big_profile">
+
+                    </ImageView>
+
+
+                    <TextView
+                        android:id="@+id/empName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:gravity="center"
+                        android:padding="5dp"
+                        android:text=""
+                        android:textColor="@color/black"
+                        android:textSize="20sp"
+                        android:textStyle="bold">
+
+                    </TextView>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:layout_gravity="center"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="end"
+                            android:text="Designation : "
+                            android:textColor="@color/black"
+                            android:textSize="19sp"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin" />
+
+                        <TextView
+                            android:id="@+id/designation"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-black"
+                            android:gravity="start"
+                            android:textColor="@color/black"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin"
+                            tools:text="latlong" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:layout_gravity="center"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="end"
+                            android:text="Employee Code : "
+                            android:textColor="@color/black"
+                            android:textSize="19sp"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin" />
+
+                        <TextView
+                            android:id="@+id/emplCode"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-black"
+                            android:gravity="start"
+                            android:textColor="@color/blueTC_Btn"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin"
+                            tools:text="latlong" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:layout_gravity="center"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="end"
+                            android:text="Contact No : "
+                            android:textColor="@color/black"
+                            android:textSize="19sp"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin" />
+
+                        <TextView
+                            android:id="@+id/contactNo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-black"
+                            android:gravity="start"
+                            android:textColor="@color/blueTC_Btn"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin"
+                            tools:text="latlong" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:layout_gravity="center"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="end"
+                            android:text="Client Name : "
+                            android:textColor="@color/black"
+                            android:textSize="19sp"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin" />
+
+                        <TextView
+                            android:id="@+id/clientName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-black"
+                            android:gravity="start"
+                            android:textColor="@color/blueTC_Btn"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin"
+                            tools:text="latlong" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="4dp"
+                        android:gravity="center"
+                        android:layout_gravity="center"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="end"
+                            android:text="Site Name : "
+                            android:textColor="@color/black"
+                            android:textSize="19sp"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin" />
+
+                        <TextView
+                            android:id="@+id/siteName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-black"
+                            android:gravity="start"
+                            android:textColor="@color/blueTC_Btn"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL"
+                            app:layout_constraintTop_toBottomOf="@id/cardview_checkin"
+                            tools:text="latlong" />
+                    </LinearLayout>
+
+
+
+                    <LinearLayout
+                        android:id="@+id/addProfilePic"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginEnd="10dp"
+                        android:padding="6dp"
+                        android:weightSum="2">
+
+                        <Button
+                            android:id="@+id/btn_Retake"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="5dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/checkin_signinbtn_back"
+                            android:fontFamily="@font/roboto"
+                            android:gravity="center"
+                            android:text="Add Profile Photo"
+                            android:textAllCaps="false"
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL" />
+
+                        <Button
+                            android:id="@+id/btn_Submit"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="5dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/checkin_signinbtn_back"
+                            android:fontFamily="@font/roboto"
+                            android:gravity="center"
+                            android:text="Submit"
+                            android:textAllCaps="false"
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+
+                            app:layout_constraintEnd_toEndOf="@id/top_icons_CL"
+                            app:layout_constraintStart_toStartOf="@id/top_icons_CL" />
+
+
+                    </LinearLayout>
+
+
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        </androidx.cardview.widget.CardView>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

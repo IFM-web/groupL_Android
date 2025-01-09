@@ -47,13 +47,14 @@ class AttendRegulStatus : AppCompatActivity() {
         // Populate year spinner
         val currentYear = Calendar.getInstance().get(Calendar.YEAR)
         val years: MutableList<String> = ArrayList()
-        for (i in currentYear..currentYear + 2) {
+        for (i in currentYear-1..currentYear + 1) {
             years.add(i.toString())
         }
 
         val yearAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, years)
         yearAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.year.adapter = yearAdapter
+        binding.year.setSelection(1)
 
 
         val currentMonth = Calendar.getInstance().get(Calendar.MONTH)
