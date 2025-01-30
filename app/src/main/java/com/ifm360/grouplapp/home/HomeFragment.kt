@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
@@ -653,6 +654,8 @@ class HomeFragment : Fragment() {
                     if (selectedItem != null) {
                         val mSelectedSite = getClientCodeBySiteName(selectedItem.toString())
                         val masmt = getClientasmtBySiteName(selectedItem.toString())
+                        SaveUsersInSharedPreference.saveClientCode(context,mSelectedSite!!)
+
                         if(locationIdList.isEmpty()){
                             ShiftDetailsObject.asmtId = masmt!!
                             siteSelect = mSelectedSite

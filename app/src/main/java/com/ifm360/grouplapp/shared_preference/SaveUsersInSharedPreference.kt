@@ -29,6 +29,7 @@ class SaveUsersInSharedPreference {
         private const val KEY_CHECK_IN_TIME = "CHECK_IN_TIME"
         private const val KEY_CHECK_OUT_TIME = "CHECK_OUT_TIME"
         private const val KEY_CHECK_IN_DATE = "KEY_CHECK_IN_DATE"
+        private const val KEY_Client_CODE = "ClientCode"
 
 
         private fun saveList(context: Context, myList: List<UserListModel>) {
@@ -384,6 +385,18 @@ class SaveUsersInSharedPreference {
                     .remove(KEY_CHECK_IN_DATE)
                     .apply()
             }
+        }
+
+        fun saveClientCode(context: Context, clientCode: String) {
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val editor: SharedPreferences.Editor = preferences.edit()
+            editor.putString(KEY_Client_CODE, clientCode)
+            editor.apply()
+        }
+
+        fun getClientCode(context: Context): String? {
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            return preferences.getString(KEY_Client_CODE, null)
         }
 
 

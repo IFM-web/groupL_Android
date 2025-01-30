@@ -17,6 +17,7 @@ import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.apiinterface.RetrofitInstanceC
+import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.databinding.FragmentMenuBinding
 import com.ifm360.grouplapp.menu.attendregular.Regularisation
 import com.ifm360.grouplapp.menu.eregister.ERegisterActivity
@@ -109,10 +110,16 @@ class MenuFragment : Fragment() {
 
         }
         binding.eSalary.setOnClickListener {
-            val intent = Intent(requireContext(), SalaryScreen::class.java)
-            intent.putExtra("mPIN", pin)
-            intent.putExtra("empName", username)
-            startActivity(intent)
+            if(SaveUsersInSharedPreference.getClientCode(requireContext()) == "GL00120") {
+                CustomToast.showToast(requireContext(),"Not Available")
+            } else {
+                val intent = Intent(requireContext(), SalaryScreen::class.java)
+                intent.putExtra("mPIN", pin)
+                intent.putExtra("empName", username)
+                startActivity(intent)
+
+            }
+
 
         }
         binding.eAppointmentLetter.setOnClickListener {
