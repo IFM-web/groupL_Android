@@ -139,6 +139,24 @@ object CommonClass {
         }
         return version
     }
+    fun getVersionCode(ctx: Context?): Long {
+        var versionCode: Long = 0
+        try {
+            if (ctx != null) {
+                val pInfo: PackageInfo = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+                versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    pInfo.longVersionCode // For API 28+
+                } else {
+                    @Suppress("DEPRECATION")
+                    pInfo.versionCode.toLong() // For below API 28
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return versionCode
+    }
+
     fun getDeviceOS(): String {
         val deviceOS = "android_" + Build.VERSION.RELEASE
         return deviceOS

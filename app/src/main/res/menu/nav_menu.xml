@@ -12,11 +12,11 @@
         android:iconTint="@color/white"
         android:icon="@drawable/muster_icon" />
 
+
     <item
         android:id="@+id/navigation_mydocs"
         android:title="My Task"
         android:iconTint="@color/white"
-
         android:icon="@drawable/e_register_icon" />
 
 

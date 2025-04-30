@@ -1,0 +1,328 @@
+package com.ifm360.grouplapp.menu.maintenance.softService
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.provider.MediaStore
+import android.util.Base64
+import android.view.View
+import android.widget.RadioButton
+import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.google.gson.JsonElement
+import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.apiinterface.RetrofitInstance
+import com.ifm360.grouplapp.common.CustomToast
+import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.databinding.ActivityBranchLobbyHallBinding
+import com.ifm360.grouplapp.databinding.ActivityMaleFemaleWashroomsBinding
+import com.ifm360.grouplapp.ifm.scheduleWork.CheckListSwTask
+import com.ifm360.grouplapp.menu.maintenance.MainRepairListActivity
+import com.ifm360.grouplapp.menu.maintenance.MaintenanceActivity
+import com.ifm360.grouplapp.menu.maintenance.RnMData
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.io.ByteArrayOutputStream
+
+class MaleFemaleWashrooms : AppCompatActivity() {
+    private lateinit var binding: ActivityMaleFemaleWashroomsBinding
+    private lateinit var retrofitInstance: ApiInterface
+    private var clientCode = ""
+    private var assmtId= ""
+    private var companyCode = ""
+    private var locationId = ""
+    private var designation = ""
+    var radioOne = ""
+    var radioTwo = ""
+    var radioThree = ""
+    var radioFour = ""
+    var radioFive = ""
+    var radioSix = ""
+    var radioSeven = ""
+    var radioEight = ""
+    var radioNine = ""
+    var radioTen = ""
+    var imageBase64 = ""
+    var newCheckList: ArrayList<RnMData> = ArrayList<RnMData>()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_male_female_washrooms)
+        binding = ActivityMaleFemaleWashroomsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        retrofitInstance = RetrofitInstance.apiInstance
+        clientCode = intent.getStringExtra("clientCode").toString()
+        assmtId = intent.getStringExtra("asmtID").toString()
+        locationId = intent.getStringExtra("locationId").toString()
+        companyCode = intent.getStringExtra("companyCode").toString()
+        designation = intent.getStringExtra("designation").toString()
+
+        binding.imgBack.setOnClickListener {
+            val intent = Intent(this@MaleFemaleWashrooms, MainRepairListActivity::class.java)
+            intent.putExtra("clientCode",clientCode)
+            intent.putExtra("asmtID",assmtId)
+            intent.putExtra("locationId",locationId)
+            intent.putExtra("companyCode",companyCode)
+            intent.putExtra("designation",designation)
+            startActivity(intent)
+            finish()
+
+        }
+
+        binding.radioGpOne.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioOne = radioButton.text.toString()
+
+        }
+        binding.radioGpTwo.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioTwo = radioButton.text.toString()
+
+        }
+        binding.radioGpThree.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioThree = radioButton.text.toString()
+
+        }
+        binding.radioGpFour.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioFour = radioButton.text.toString()
+
+        }
+        binding.radioGpFive.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioFive = radioButton.text.toString()
+
+        }
+        binding.radioGpSix.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioSix = radioButton.text.toString()
+
+        }
+        binding.radioGpSeven.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioSeven = radioButton.text.toString()
+
+        }
+        binding.radioGpEight.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioEight = radioButton.text.toString()
+
+        }
+        binding.radioGpNine.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioNine = radioButton.text.toString()
+
+        }
+        binding.radioGpTen.setOnCheckedChangeListener { _, checkedId ->
+            val radioButton: RadioButton = findViewById(checkedId)
+            radioTen = radioButton.text.toString()
+
+        }
+
+        //add photo and view photo
+        binding.addPhoto.setOnClickListener {
+            imageBase64 = ""
+            dispatchTakePictureIntent()
+        }
+
+
+
+        // submit data
+        binding.submitBt.setOnClickListener {
+            if (radioOne == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            } else if (radioTwo == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            } else if (radioThree == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            } else if (radioFour == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            } else if (radioFive == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            } else if (radioSix == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            } else if  (radioSeven == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            }
+            else if  (radioEight == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            }
+            else if  (radioNine == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            }
+            else if  (radioTen == "") {
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+            }
+            else if(imageBase64 == ""){
+                Toast.makeText(this@MaleFemaleWashrooms, "Please Fill All The Checklist", Toast.LENGTH_SHORT).show()
+
+            }else if(assmtId == "" && clientCode ==""){
+                CustomToast.showToast(this@MaleFemaleWashrooms, "Client Code is Missing")
+                val intent = Intent(this@MaleFemaleWashrooms, MaintenanceActivity::class.java)
+                startActivity(intent)
+                finish()
+
+
+            }
+            else {
+                newCheckList.add(RnMData("","","","","","", "", "", "", "35","Washrooms name plates (Male/Female) displayed and cleaned",radioOne,binding.commentOne.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "36","Washrooms chart is available and properly displayed",radioTwo,binding.commentTwo.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "37","Doors are cleaned",radioThree,binding.commentThree.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "38","M-Fold/Tissue/Toilet rolls refilled",radioFour,binding.commentFour.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "39","Dustbins available & emptied on regular intervals",radioFive,binding.commentFive.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "40","Cleaned and sanitized all wash basin, WC and urinal ports",radioSix,binding.commentSix.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "41","Urinal cubes or naphthalene balls available",radioSeven,binding.commentSeven.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "42","Cleaning materials are kept in locked cabinet",radioEight,binding.commentEight.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "43","Mirrors/light fittings/exhaust fan/washbasin taps/angle valve/drain jali etc cleaned",radioNine,binding.commentNine.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "44","Any other issues",radioTen,binding.commentTen.text.toString(),""))
+                newCheckList.add(RnMData("","","","","","", "", "", "", "45","Checklist Image","","",imageBase64))
+
+
+
+
+                val jsonArray = JSONArray()
+                if (newCheckList.size > 0) {
+                    for (i in newCheckList.indices) {
+                        val newCheckListModel = newCheckList[i]
+                        val `object` = JSONObject()
+                        try {
+                            `object`.put(
+                                "CompanyCode",companyCode
+                            )
+                            `object`.put("ClientCode",clientCode)
+                            `object`.put("asmtID", assmtId)
+                            `object`.put("LocationAutoID", locationId)
+                            `object`.put(
+                                "empID", UserObject.userId
+                            )
+                            `object`.put(
+                                "empName", UserObject.userNames
+                            )
+                            `object`.put(
+                                "Designation",designation
+                            )
+                            `object`.put(
+                                "ChecklistType","Soft Services"
+                            )
+                            `object`.put("ChecklistHeader", "Male/Female Washrooms")
+                            `object`.put("ChecklistID",newCheckListModel.ChecklistID)
+                            `object`.put("ChecklistName",newCheckListModel.ChecklistName)
+                            `object`.put("Status",newCheckListModel.Status)
+                            `object`.put("Remarks",newCheckListModel.Remarks)
+                            `object`.put("PhotoBase64",newCheckListModel.PhotoBase64)
+
+
+
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                        jsonArray.put(`object`)
+                    }
+                    try {
+                        val jsonObject = JSONObject()
+                        //   jsonObject.put("CheckList", jsonArray)
+                        println("checkList New ${jsonArray}")
+                        sendRnMCheckList(jsonArray.toString())
+                    } catch (e: JSONException) {
+                        e.printStackTrace()
+                    }
+                } else {
+                    Toast.makeText(this@MaleFemaleWashrooms, "Please fll all the checklist", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun sendRnMCheckList(json: String?) {
+        binding.progressBar.visibility = View.VISIBLE
+        retrofitInstance.insertRnMChecklistJson("sams", json!!).enqueue(object :
+            Callback<JsonElement?> {
+            override fun onResponse(call: Call<JsonElement?>, response: Response<JsonElement?>) {
+                if (response.isSuccessful) {
+                    binding.progressBar.visibility = View.GONE
+                    CustomToast.showToast(this@MaleFemaleWashrooms, "Checklist Submitted Successfully !!")
+                    val intent = Intent(this@MaleFemaleWashrooms, MainRepairListActivity::class.java)
+                    intent.putExtra("clientCode",clientCode)
+                    intent.putExtra("asmtID",assmtId)
+                    intent.putExtra("locationId",locationId)
+                    intent.putExtra("companyCode",companyCode)
+                    intent.putExtra("designation",designation)
+                    startActivity(intent)
+                    finish()
+                    println("success")
+
+                } else {
+                    CustomToast.showToast(this@MaleFemaleWashrooms, "Response Unsuccessful")
+                    binding.progressBar.visibility = View.GONE
+                }
+            }
+
+            override fun onFailure(call: Call<JsonElement?>, t: Throwable) {
+                CustomToast.showToast(this@MaleFemaleWashrooms, "Failure")
+                binding.progressBar.visibility = View.GONE
+            }
+        })
+    }
+
+    private fun dispatchTakePictureIntent() {
+        // Implement the logic to dispatch the camera intent
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            val takePictureIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+            startActivityForResult(takePictureIntent, CheckListSwTask.REQUEST_IMAGE_CAPTURE)
+
+        } else {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA),
+                CheckListSwTask.REQUEST_CAMERA_PERMISSION
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == CheckListSwTask.REQUEST_CAMERA_PERMISSION && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            dispatchTakePictureIntent()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == CheckListSwTask.REQUEST_IMAGE_CAPTURE && resultCode == Activity.RESULT_OK) {
+            val imageBitmap = data?.extras?.get("data") as Bitmap
+            binding.viewPhoto.visibility = View.VISIBLE
+
+            imageBitmap?.let {
+                binding.viewPhoto.setImageBitmap(it)
+            }
+
+
+            val baos = ByteArrayOutputStream()
+            imageBitmap.compress(Bitmap.CompressFormat.JPEG, 100, baos)
+            val imageBytes = baos.toByteArray()
+            val base64String = Base64.encodeToString(imageBytes, Base64.DEFAULT)
+            println("base64 $base64String")
+            imageBase64 = base64String
+        }
+    }
+    override fun onBackPressed() {
+        super.onBackPressed()
+        val intent = Intent(this@MaleFemaleWashrooms, MainRepairListActivity::class.java)
+        intent.putExtra("clientCode",clientCode)
+        intent.putExtra("asmtID",assmtId)
+        intent.putExtra("locationId",locationId)
+        intent.putExtra("companyCode",companyCode)
+        intent.putExtra("designation",designation)
+        startActivity(intent)
+        finish()
+
+    }
+}

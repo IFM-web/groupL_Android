@@ -434,7 +434,7 @@ class HomeFragment : Fragment() {
         binding.userId.text = UserObject.userId
 
         binding.designation.text = UserObject.designation
-        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN") {
+        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN" || SaveUsersInSharedPreference.getCompanyCode(context) == "MMPL") {
             getGeoMappedSitesSmartFm(UserObject.locationAutoId, empNumber!!,GlobalLocation.location.latitude, GlobalLocation.location.longitude)
 
         } else {
@@ -496,7 +496,7 @@ class HomeFragment : Fragment() {
                             // Check the selected shift to freeze spinners if needed
                             val selectedShift = inOutTimeList.find { it.shift == shiftSelect }
                             selectedShift?.let {
-                                if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+                                if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN" || SaveUsersInSharedPreference.getCompanyCode(context) == "MMPL"){
                                     binding.spinnerSelectShift.isEnabled = true
                                     binding.spinnerSelectSite.isEnabled = true
                                     println("yesss")
@@ -913,7 +913,7 @@ class HomeFragment : Fragment() {
                             inOutTimeList.clear()
                             shiftList.clear()
 
-                            if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+                            if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN" || SaveUsersInSharedPreference.getCompanyCode(context) == "MMPL"){
                                 var size = response.body()?.size
                                 for (shifts in response.body()!!) {
                                     Log.d("TAGGGGGGGGGGGG", "getShiftsFromServer:${shifts.ShiftDetails}")
@@ -1002,7 +1002,7 @@ class HomeFragment : Fragment() {
 
 
     private fun userNoExists(inTime: String, outTime: String , checkInEnable:String, checkOutEnable:String) {
-        if((SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN")){
+        if((SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN" || SaveUsersInSharedPreference.getCompanyCode(context) == "MMPL")){
             if(Keys.InExist != true || SaveUsersInSharedPreference.formatCheckInTime(context) != "" ){
                 val checkInTime = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
                 val checkOutTime = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
@@ -1083,7 +1083,7 @@ class HomeFragment : Fragment() {
 
     private fun userInExists(inTime: String, outTime: String,checkInEnable:String, checkOutEnable:String) {
 
-        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN" || SaveUsersInSharedPreference.getCompanyCode(context) == "MMPL"){
             binding.joiningTime.text = SaveUsersInSharedPreference.formatCheckInTime(requireContext())
             binding.outTime.text = SaveUsersInSharedPreference.formatCheckOutTime(requireContext())
 
@@ -1169,7 +1169,7 @@ class HomeFragment : Fragment() {
         userId: String,
         checkInEnable:String, checkOutEnable:String
     ) {
-        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN"){
+        if(SaveUsersInSharedPreference.getCompanyCode(context) == "GroupL-InternalN" || SaveUsersInSharedPreference.getCompanyCode(context) == "MMPL"){
           ///  binding.joiningTime.text = inTime
            /// setAmPm(inTime, binding.joiningAm)
           ///  binding.outTime.text = outTime

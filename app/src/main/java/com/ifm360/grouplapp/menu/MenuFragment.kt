@@ -21,10 +21,12 @@ import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.databinding.FragmentMenuBinding
 import com.ifm360.grouplapp.menu.attendregular.Regularisation
 import com.ifm360.grouplapp.menu.eregister.ERegisterActivity
+import com.ifm360.grouplapp.menu.maintenance.MaintenanceActivity
 import com.ifm360.grouplapp.menu.musters.MustersDate
 import com.ifm360.grouplapp.menu.profile.ProfileDetails
 import com.ifm360.grouplapp.menu.salary.AppoinmentLetter
 import com.ifm360.grouplapp.menu.salary.SalaryScreen
+import com.ifm360.grouplapp.menu.uniform.UniformActivity
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -127,6 +129,17 @@ class MenuFragment : Fragment() {
         }
         binding.profile.setOnClickListener {
             val intent = Intent(requireContext(), ProfileDetails::class.java)
+            startActivity(intent)
+
+        }
+        binding.uniform.setOnClickListener {
+            val intent = Intent(requireContext(), UniformActivity::class.java)
+            startActivity(intent)
+
+        }
+
+        binding.rnM.setOnClickListener{
+            val intent = Intent(requireContext(), MaintenanceActivity::class.java)
             startActivity(intent)
 
         }

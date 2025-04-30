@@ -1,5 +1,6 @@
 package com.ifm360.grouplapp.home
 
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -25,13 +26,11 @@ import com.google.android.gms.location.LocationServices
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.common.GlobalLocation
-import com.ifm360.grouplapp.menu.MenuFragment
-import com.ifm360.grouplapp.ifm.MyTaskFragment
-
-
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.common.UtilModel
 import com.ifm360.grouplapp.databinding.MainActivityBinding
+import com.ifm360.grouplapp.ifm.MyTaskFragment
+import com.ifm360.grouplapp.menu.MenuFragment
 import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
 import com.ifm360.grouplapp.menu.runner.dashBoard.RunnerDashboard
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
@@ -58,6 +57,8 @@ class MainActivity : AppCompatActivity() {
     private var pinFromSignin: String? = null
     private var userName: String? = null
     private var companyCode:String?= null
+
+
 
     private val REQUEST_CODE_END_PUB_TRIP = 1
     private lateinit var mFusedLocationClient: FusedLocationProviderClient
@@ -90,6 +91,8 @@ class MainActivity : AppCompatActivity() {
         myTaskFragment = createTaskFragment()
         oldTaskFragment = createOldTaskFragment()
         runnerFragment = createRunnerDashBoardFragment()
+
+
 
         // Set listener for item clicks
         binding.bottomNavigation.setOnNavigationItemSelectedListener { item ->
@@ -187,6 +190,8 @@ class MainActivity : AppCompatActivity() {
             else -> MyTaskFragment.newInstance(UserObject.userPin, UserObject.userId)
         }
     }
+
+
 
     private fun createRunnerDashBoardFragment(): RunnerDashboard {
         return when {

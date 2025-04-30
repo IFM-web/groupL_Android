@@ -254,16 +254,15 @@ class LauncherScreen : AppCompatActivity() {
                             val jsonArray = jsonElement.asJsonArray
                             val firstElement = jsonArray.firstOrNull()
                             if (firstElement != null && firstElement.isJsonObject) {
-                                val versionNo = firstElement.asJsonObject["Version"]?.asString
-                                println("Version $versionNo")
-                                val currentVersion = CommonClass.getVersionName(this@LauncherScreen)
+                                val latestVersionCode = firstElement.asJsonObject["Version"]?.asString
+                                println("Latest VersionCode: $latestVersionCode")
+                                val currentVersionCode = CommonClass.getVersionCode(this@LauncherScreen)
+                                println("Current VersionCode: $currentVersionCode")
 
-                                if (isUpdateRequired(currentVersion, versionNo)) {
+                                if (latestVersionCode != null && isUpdateRequired(currentVersionCode, latestVersionCode.toLong())) {
                                     appUpdateAlert()
                                 } else {
-
                                     val allUsers = SaveUsersInSharedPreference.getList(this@LauncherScreen)
-
                                     if (allUsers.isNotEmpty()) {
                                         startActivity(Intent(this@LauncherScreen, DashBoardScreen::class.java))
                                     } else {
@@ -273,63 +272,42 @@ class LauncherScreen : AppCompatActivity() {
                             }
                         }
                     } else {
-                        Toast.makeText(this@LauncherScreen, "Failed to fetch visit types", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@LauncherScreen, "Failed to fetch update info", Toast.LENGTH_SHORT).show()
                         Log.e("API Error", "Failed to fetch response: ${response.code()}")
                     }
                 }
 
                 override fun onFailure(call: Call<JsonElement?>, t: Throwable) {
                     Toast.makeText(this@LauncherScreen, "Network Error", Toast.LENGTH_SHORT).show()
-                    Log.e("API Error", "Error fetching visit types", t)
+                    Log.e("API Error", "Error fetching update info", t)
                 }
             })
     }
 
-    private fun isUpdateRequired(currentVersion: String, latestVersion: String?): Boolean {
-        if (latestVersion == null) return false
-
-        val currentParts = currentVersion.split(".").map { it.toInt() }
-        val latestParts = latestVersion.split(".").map { it.toInt() }
-
-        for (i in 0 until maxOf(currentParts.size, latestParts.size)) {
-            val currentPart = currentParts.getOrNull(i) ?: 0
-            val latestPart = latestParts.getOrNull(i) ?: 0
-
-            if (currentPart < latestPart) {
-                return true
-            } else if (currentPart > latestPart) {
-                return false
-            }
-        }
-        return false
+    // ✅ Updated version check using versionCode (Long)
+    private fun isUpdateRequired(currentVersionCode: Long, latestVersionCode: Long): Boolean {
+        return latestVersionCode > currentVersionCode
     }
 
-
-    private fun appUpdateAlert(){
+    // ⚡ App update alert dialog
+    private fun appUpdateAlert() {
         val builder = androidx.appcompat.app.AlertDialog.Builder(this@LauncherScreen)
         builder.setCancelable(false)
-
-        builder.setTitle("Update")
-        builder.setMessage("A new version of GroupL App is available.To continue using the app, please update to the latest version")
-
-        builder.setPositiveButton("Update") { dialog, which ->
-            // appPackageName = this.packageName
-            //println("pakege" +appPackageName)
-            try {
-
-                val i =Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.ifm360.grouplapp"))
-                i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                startActivity(i)
-                finish()
-
+            .setTitle("Update Available")
+            .setMessage("A new version of GroupL App is available. Please update to continue using the app.")
+            .setPositiveButton("Update") { _, _ ->
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.ifm360.grouplapp"))
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                    finish()
+                } catch (exception: Exception) {
+                    Log.e("UpdateError", "Error opening Play Store: ${exception.message}")
+                }
             }
-            catch (exception:java.lang.Exception)
-            {
-                exception.message
-            }
-        }
         builder.show()
     }
+
 
 
 

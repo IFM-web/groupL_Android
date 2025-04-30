@@ -54,6 +54,84 @@
         android:theme="@style/Theme.IFMApp"
         tools:targetApi="31">
         <activity
+            android:name=".menu.maintenance.valueAddedServices.LuxLevel"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.valueAddedServices.ElectricalHealth"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.valueAddedServices.EarthingTesting"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.valueAddedServices.Thermography"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.ValueAddedServicesList"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.MaintenanceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.StoreRoomDNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.ServerElectRoomNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.PreferredLoungeNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.PantryAreaNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.MaleFemWashNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.BranchLobbyNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.BranchOfficeNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.BMCabinNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.rapairNMaint.AtmLobbyNM"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.StoreRoomDGarea"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.ServerElectricalRoom"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.PantryArea"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.BMCabin"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.MaleFemaleWashrooms"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.PreferredLounge"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.BranchLobbyHall"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.AtmLobby"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.MainRepairListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.maintenance.softService.BranchAndOffice"
+            android:exported="false" />
+        <activity
+            android:name=".menu.uniform.UniformActivity"
+            android:exported="false" />
+        <activity
             android:name=".menu.profile.ProfileDetails"
             android:exported="false" />
         <activity

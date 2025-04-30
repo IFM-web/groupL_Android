@@ -794,11 +794,30 @@ interface ApiInterface {
         @Field("LocationAutoId") LocationAutoID: String,
     ): Call<ResponseBody>
 
+    @FormUrlEncoded
+    @POST("GetEmpUniformDetails")
+    fun getEmpUniformDetails(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpID") EmpID: String,
+        @Field("LocationAutoId") LocationAutoID: String,
+    ): Call<JsonElement>
 
+    @FormUrlEncoded
+    @POST("UpdateEmpUniformStatus")
+    fun updateEmpUniformStatus(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoID")LocationAutoID:String,
+        @Field("EmpID") EmpID: String,
+        @Field("EmpBase64")EmpBase64:String,
+        @Field("ItemName") ItemName: String,
+    ): Call<JsonElement>
 
-
-
-
+    @FormUrlEncoded
+    @POST("InsertRnMChecklistJson")
+    fun insertRnMChecklistJson(
+        @Field("connectionKey") connectionKey: String,
+        @Field("Json")Json: String,
+    ): Call<JsonElement>
 
 }
 

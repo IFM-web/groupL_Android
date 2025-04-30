@@ -95,7 +95,7 @@ class ProfileDetails : AppCompatActivity() {
                             val jsonString = responseBody.string()
                             val jsonArray = JSONArray(jsonString)
                             binding.progressBar.visibility = View.GONE
-                            binding.profileLayout.visibility = View.VISIBLE
+                            binding.cardviewCheckin.visibility = View.VISIBLE
 
                             for (i in 0 until jsonArray.length()) {
                                 val jsonObject = jsonArray.getJSONObject(i)
@@ -108,6 +108,8 @@ class ProfileDetails : AppCompatActivity() {
                                 val clientName = jsonObject.optString("ClientName")
                                 val asmtAddress = jsonObject.optString("AsmtAddress")
                                 val empImage = jsonObject.optString("ImageBase64String")
+                                val uanNo = jsonObject.optString("UAN No.")
+                                val esicNo = jsonObject.optString("ESIC No.")
                                 if(empImage.isNotEmpty()){
                                     decodeBase64AndSetImage(empImage,binding.bigProfile)
                                     binding.addProfilePic.visibility = View.GONE
@@ -123,6 +125,8 @@ class ProfileDetails : AppCompatActivity() {
                                 binding.clientName.text = clientName
                                 binding.contactNo.text = contactNo
                                 binding.siteName.text = asmtAddress
+                                binding.uANNo.text = uanNo
+                                binding.eSICNo.text = esicNo
 
 
 
@@ -207,7 +211,7 @@ class ProfileDetails : AppCompatActivity() {
 
     private fun updateProfilePic(base64Image: String) {
         binding.progressBar.visibility = View.VISIBLE
-        binding.profileLayout.visibility = View.GONE
+        binding.cardviewCheckin.visibility = View.GONE
        /// binding.progressBar.visibility = View.VISIBLE
         retrofitInstance.updateProfileImage(
             "sams",
@@ -225,12 +229,12 @@ class ProfileDetails : AppCompatActivity() {
                             if (response.isSuccessful) {
                                 binding.addProfilePic.visibility = View.GONE
                                 binding.progressBar.visibility = View.GONE
-                                binding.profileLayout.visibility = View.VISIBLE
+                                binding.cardviewCheckin.visibility = View.VISIBLE
                                 CustomToast.showToast(this@ProfileDetails, "Profile picture updated successfully")
                             } else {
                                 binding.addProfilePic.visibility = View.VISIBLE
                                 binding.progressBar.visibility = View.GONE
-                                binding.profileLayout.visibility = View.VISIBLE
+                                binding.cardviewCheckin.visibility = View.VISIBLE
                                 CustomToast.showToast(this@ProfileDetails, "Failed to update profile picture")
                             }
 
@@ -246,7 +250,7 @@ class ProfileDetails : AppCompatActivity() {
                 } else {
                     binding.addProfilePic.visibility = View.VISIBLE
                     binding.progressBar.visibility = View.GONE
-                    binding.profileLayout.visibility = View.VISIBLE
+                    binding.cardviewCheckin.visibility = View.VISIBLE
                     CustomToast.showToast(this@ProfileDetails, "Response Unsuccessful")
                 }
             }

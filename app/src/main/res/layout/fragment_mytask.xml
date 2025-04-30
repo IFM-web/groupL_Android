@@ -220,7 +220,7 @@
                             android:padding="10dp"
                             android:text="Schedule Work"
                             android:textColor="@color/white"
-                            android:textSize="14sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
 
                         <TextView
