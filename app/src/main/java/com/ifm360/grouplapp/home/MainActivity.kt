@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.databinding.DataBindingUtil
@@ -35,6 +36,7 @@ import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
 import com.ifm360.grouplapp.menu.runner.dashBoard.RunnerDashboard
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.task.OldTaskFragment
+import com.regula.facesdk.FaceSDK
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: MainActivityBinding
@@ -66,6 +68,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        FaceSDK.Instance().initialize(this) { status, e ->
+            if (!status) {
+                Toast.makeText(this,
+                    "Init finished with error: " + (if (e != null) e.message else ""),
+                    Toast.LENGTH_LONG).show()
+                return@initialize
+            }
+            Log.d("MainActivity", "FaceSDK init completed successfully")
+        }
         Log.d("TAGGGGGGG", "oncreate of main: this is user details ${UserObject.userNames} ${UserObject.userId} ${UserObject.designation} ${UserObject.userPin}")
         mFusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         requestLocationUpdates()

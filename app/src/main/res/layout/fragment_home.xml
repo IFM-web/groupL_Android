@@ -254,7 +254,7 @@
                                 <Spinner
                                     android:id="@+id/spinner_select_shift"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
+                                    android:layout_height="50dp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
                                     app:layout_constraintTop_toTopOf="parent" />
@@ -411,13 +411,13 @@
                                                     android:layout_width="0dp"
                                                     android:layout_height="wrap_content"
                                                     android:layout_marginTop="2dp"
-                                                    android:visibility="invisible"
                                                     android:layout_marginBottom="4dp"
                                                     android:fontFamily="@font/roboto"
                                                     android:gravity="start"
                                                     android:textColor="@color/black"
                                                     android:textSize="12sp"
                                                     android:textStyle="bold"
+                                                    android:visibility="invisible"
                                                     app:layout_constraintBottom_toBottomOf="parent"
                                                     app:layout_constraintEnd_toEndOf="parent"
                                                     app:layout_constraintStart_toEndOf="@id/shift_start_time"
@@ -472,13 +472,13 @@
                                                     android:layout_width="0dp"
                                                     android:layout_height="wrap_content"
                                                     android:layout_marginTop="2dp"
-                                                    android:visibility="invisible"
                                                     android:layout_marginBottom="4dp"
                                                     android:fontFamily="@font/roboto"
                                                     android:gravity="start"
                                                     android:textColor="@color/black"
                                                     android:textSize="12sp"
                                                     android:textStyle="bold"
+                                                    android:visibility="invisible"
                                                     app:layout_constraintBottom_toBottomOf="parent"
                                                     app:layout_constraintEnd_toEndOf="parent"
                                                     app:layout_constraintStart_toEndOf="@id/joining_time"
@@ -570,12 +570,12 @@
                                                     android:layout_height="wrap_content"
                                                     android:layout_marginTop="2dp"
                                                     android:layout_marginBottom="4dp"
-                                                    android:visibility="invisible"
                                                     android:fontFamily="@font/roboto"
                                                     android:gravity="start"
                                                     android:textColor="@color/black"
                                                     android:textSize="12sp"
                                                     android:textStyle="bold"
+                                                    android:visibility="invisible"
                                                     app:layout_constraintBottom_toBottomOf="parent"
                                                     app:layout_constraintEnd_toEndOf="parent"
                                                     app:layout_constraintStart_toEndOf="@id/shift_end_time"
@@ -631,14 +631,14 @@
                                                     android:layout_width="0dp"
                                                     android:layout_height="wrap_content"
                                                     android:layout_marginTop="2dp"
-                                                    android:visibility="invisible"
-
                                                     android:layout_marginBottom="4dp"
+
                                                     android:fontFamily="@font/roboto"
                                                     android:gravity="start"
                                                     android:textColor="@color/black"
                                                     android:textSize="12sp"
                                                     android:textStyle="bold"
+                                                    android:visibility="invisible"
                                                     app:layout_constraintBottom_toBottomOf="parent"
                                                     app:layout_constraintEnd_toEndOf="parent"
                                                     app:layout_constraintStart_toEndOf="@id/out_time"
@@ -709,6 +709,17 @@
 
                 </LinearLayout>
 
+                <Button
+                    android:id="@+id/registerBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_margin="15dp"
+                    android:background="@drawable/leave_btn_back_blue"
+                    android:text="Register"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    app:layout_constraintTop_toBottomOf="@id/linearLayout2" />
+
                 <ProgressBar
                     android:id="@+id/progressBar"
                     android:layout_width="wrap_content"
@@ -720,9 +731,7 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
 
-
             </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 
         </androidx.core.widget.NestedScrollView>

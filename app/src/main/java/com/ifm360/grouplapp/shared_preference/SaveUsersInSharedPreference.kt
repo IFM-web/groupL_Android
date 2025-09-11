@@ -4,14 +4,13 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListModel
 import com.ifm360.grouplapp.shared_preference.shared_preference_models.CheckOutModel
 import com.ifm360.grouplapp.shared_preference.shared_preference_models.CurrentUserShiftsDetails
-import com.google.gson.Gson
 import java.lang.reflect.Type
-import com.google.gson.reflect.TypeToken
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -30,6 +29,7 @@ class SaveUsersInSharedPreference {
         private const val KEY_CHECK_OUT_TIME = "CHECK_OUT_TIME"
         private const val KEY_CHECK_IN_DATE = "KEY_CHECK_IN_DATE"
         private const val KEY_Client_CODE = "ClientCode"
+        private const val USER_REGISTERED_IMAGE = "UserImageBase64"
 
 
         private fun saveList(context: Context, myList: List<UserListModel>) {
@@ -251,6 +251,7 @@ class SaveUsersInSharedPreference {
                 context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             return preferences.getString(KEY_ASMT_ID, null)
         }
+
         fun clearAsmtId(context: Context) {
             val preferences: SharedPreferences =
                 context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -272,6 +273,7 @@ class SaveUsersInSharedPreference {
                 context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             return preferences.getString(KEY_PERMISSION, null)
         }
+
         fun updateUser(context: Context, updatedUser: UserListModel) {
             val userList: MutableList<UserListModel> = getList(context).toMutableList()
 
@@ -305,6 +307,7 @@ class SaveUsersInSharedPreference {
                 context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             return preferences.getString(KEY_CompanyCode, null)
         }
+
         fun clearCompanyCode(context: Context) {
             val preferences: SharedPreferences =
                 context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -348,7 +351,7 @@ class SaveUsersInSharedPreference {
 
         // Get Check-In Time
         fun formatCheckInTime(context: Context): String {
-           /// checkAndRemoveOldCheckInTime(context) // Ensure any old check-ins are removed
+            /// checkAndRemoveOldCheckInTime(context) // Ensure any old check-ins are removed
             val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val checkInTimeMillis = preferences.getLong(KEY_CHECK_IN_TIME, -1)
 
@@ -361,7 +364,7 @@ class SaveUsersInSharedPreference {
         }
 
         fun formatCheckOutTime(context: Context): String {
-          ///  checkAndRemoveOldCheckInTime(context) // Ensure any old check-outs are removed
+            ///  checkAndRemoveOldCheckInTime(context) // Ensure any old check-outs are removed
             val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val checkOutTimeMillis = preferences.getLong(KEY_CHECK_OUT_TIME, -1)
 
@@ -372,6 +375,7 @@ class SaveUsersInSharedPreference {
                 ""
             }
         }
+
         fun checkAndRemoveOldCheckInTime(context: Context) {
             val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             val lastDate = preferences.getString(KEY_CHECK_IN_DATE, null)
@@ -397,6 +401,20 @@ class SaveUsersInSharedPreference {
         fun getClientCode(context: Context): String? {
             val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             return preferences.getString(KEY_Client_CODE, null)
+        }
+
+        fun setUserRegisteredImage(context: Context, registeredImg: String?) {
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val editor: SharedPreferences.Editor = preferences.edit()
+            editor.putString(USER_REGISTERED_IMAGE, registeredImg)
+            editor.apply()
+        }
+
+        fun getUserRegisteredImage(context: Context): String {
+            val preferences: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            if (preferences.getString(USER_REGISTERED_IMAGE, "") != null)
+                return preferences.getString(USER_REGISTERED_IMAGE, "")!!
+            else return ""
         }
 
 

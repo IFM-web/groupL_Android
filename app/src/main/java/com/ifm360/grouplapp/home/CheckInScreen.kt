@@ -27,16 +27,12 @@ import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
-import com.ifm360.grouplapp.common.TransparentProgressDialog
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -44,23 +40,30 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.ifm360.grouplapp.R
-import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.animation.AnimationClass
 import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.apiinterface.RetrofitInstance
+import com.ifm360.grouplapp.common.CheckInternetConnection
+import com.ifm360.grouplapp.common.CommonClass
+import com.ifm360.grouplapp.common.CustomToast
+import com.ifm360.grouplapp.common.GlobalLocation
+import com.ifm360.grouplapp.common.IMEIGetter
+import com.ifm360.grouplapp.common.ShiftDetailsObject
+import com.ifm360.grouplapp.common.TransparentProgressDialog
+import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.common.UtilModel
 import com.ifm360.grouplapp.databinding.ActivityCheckInScreenBinding
 import com.ifm360.grouplapp.modelclasses.attendance_response.AttendanceResponse
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GeoMappedResponse
 import com.ifm360.grouplapp.services.CoM
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.shared_preference.shared_preference_models.CurrentUserShiftsDetails
-import com.ifm360.grouplapp.common.CustomToast
-import com.ifm360.grouplapp.common.CheckInternetConnection
-import com.ifm360.grouplapp.common.CommonClass
-import com.ifm360.grouplapp.common.GlobalLocation
-import com.ifm360.grouplapp.common.IMEIGetter
-import com.ifm360.grouplapp.common.ShiftDetailsObject
-import com.ifm360.grouplapp.common.UserObject
-import com.ifm360.grouplapp.common.UtilModel
+import com.regula.facesdk.FaceSDK
+import com.regula.facesdk.model.MatchFacesImage
+import com.regula.facesdk.model.results.FaceCaptureResponse
+import com.regula.facesdk.model.results.matchfaces.MatchFacesResponse
+import com.regula.facesdk.model.results.matchfaces.MatchFacesSimilarityThresholdSplit
+import com.regula.facesdk.request.MatchFacesRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -79,6 +82,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 
 
 class CheckInScreen : AppCompatActivity() {
@@ -94,7 +98,7 @@ class CheckInScreen : AppCompatActivity() {
     private var mUserName: String? = null
     private val LOCATION_REQUEST_CODE = 111
     private lateinit var photoFile: File
-    private lateinit var cameraExecutor: ExecutorService
+    private lateinit var executorService: ExecutorService
     private var mAltitude: String? = null
     private val CAMERA_PERMISSION_CODE = 101
     private lateinit var imeiGetter: IMEIGetter
@@ -104,7 +108,6 @@ class CheckInScreen : AppCompatActivity() {
     private var otp: String? = null
     private var base64Image: String? = null
 
-    //   private var imagesBitmap: Bitmap? = null
     private var imageUri: Uri? = null
     private var siteSelect: String? = null
     private var shiftSelect: String? = null
@@ -122,10 +125,16 @@ class CheckInScreen : AppCompatActivity() {
     private var cameraCaptureSession: CameraCaptureSession? = null
     lateinit var transparentProgressDialog: TransparentProgressDialog
     private lateinit var notificationManager: NotificationManagerCompat
+    var similarity: AtomicReference<Double> = AtomicReference()
+    private var isFaceMatched = false
+    private var userRegisteredBitmap: Bitmap? = null
+    private var currentImageBitmap: Bitmap? = null
+    private lateinit var context: Context
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        context = this
         binding = DataBindingUtil.setContentView(this, R.layout.activity_check_in_screen)
 
         transparentProgressDialog = TransparentProgressDialog(this, R.drawable.loader, "")
@@ -154,19 +163,27 @@ class CheckInScreen : AppCompatActivity() {
         binding.finalLayoutCL.visibility = View.GONE
         currentDate = Date()
 
-        GlobalLocation.location = UtilModel(
-            CheckInternetConnection().GetLocation(this@CheckInScreen)?.latitude.toString(),
-            CheckInternetConnection().GetLocation(this@CheckInScreen)?.longitude.toString(),
-            CheckInternetConnection().GetLocation(this@CheckInScreen)?.altitude.toString()
-        )
+        GlobalLocation.location =
+            UtilModel(CheckInternetConnection().GetLocation(this@CheckInScreen)?.latitude.toString(),
+                CheckInternetConnection().GetLocation(this@CheckInScreen)?.longitude.toString(),
+                CheckInternetConnection().GetLocation(this@CheckInScreen)?.altitude.toString())
+
+
+        val baseImgResponse =
+            CommonClass.enterEmptyStringIfNull(SaveUsersInSharedPreference.getUserRegisteredImage(context))
+        if (baseImgResponse.isNotEmpty())
+            userRegisteredBitmap = CommonClass.getBitmapFromBase64(baseImgResponse)
+        if (userRegisteredBitmap == null) {
+            CustomToast.showToast(context, "Kindly register your image first")
+            finish()
+        }
 
         formattedDate = getFormattedDate(currentDate)
 
-        cameraExecutor = Executors.newSingleThreadExecutor()
+        executorService = Executors.newSingleThreadExecutor()
 
         Log.d("TAGGGGG",
-            "onCreateofcheckin:site ${ShiftDetailsObject.siteSElect} shift ${ShiftDetailsObject.shiftSelect}" +
-                    "inout ${ShiftDetailsObject.inOut}")
+            "onCreateofcheckin:site ${ShiftDetailsObject.siteSElect} shift ${ShiftDetailsObject.shiftSelect}" + "inout ${ShiftDetailsObject.inOut}")
 
 
         val usersLists = SaveUsersInSharedPreference.getList(this@CheckInScreen)
@@ -186,9 +203,7 @@ class CheckInScreen : AppCompatActivity() {
         time = getCurrentTime()
 
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this)
-        locationRequest =
-            LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).setIntervalMillis(500)
-                .build()
+        locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).setIntervalMillis(500).build()
         createLocationRequest()
 
         binding.finalLayoutCL.visibility = View.GONE
@@ -199,27 +214,25 @@ class CheckInScreen : AppCompatActivity() {
         }
 
         binding.btnSubmit.setOnClickListener {
-            binding.btnSubmit.setTextColor(resources.getColor(R.color.white))
-            binding.btnSubmit.setBackgroundResource(R.drawable.button_back)
-            binding.btnRetake.setTextColor(resources.getColor(R.color.check_btn))
-            binding.btnRetake.setBackgroundResource(R.drawable.button_backwhite)
-            Log.d("TAGGGGGGGG", "onCreate: .....................id 2")
-            Log.d(
-                "TAGGGGGGGG",
-                "onCreate: .....................id $locationAutoID $mLatitude $mLongitude $mAltitude "
-            )
-            if (base64Image != null && locationAutoID != null) {
-                transparentProgressDialog.show()
-                Log.d("TAGGGGGGGG", "onCreate: .....................id 3")
+            if (isFaceMatched) {
+                binding.btnSubmit.setTextColor(resources.getColor(R.color.white))
+                binding.btnSubmit.setBackgroundResource(R.drawable.button_back)
+                binding.btnRetake.setTextColor(resources.getColor(R.color.check_btn))
+                binding.btnRetake.setBackgroundResource(R.drawable.button_backwhite)
+                Log.d("TAGGGGGGGG", "onCreate: .....................id 2")
+                Log.d("TAGGGGGGGG",
+                    "onCreate: .....................id $locationAutoID $mLatitude $mLongitude $mAltitude ")
+                if (!base64Image.isNullOrEmpty() && locationAutoID != null) {
+                    transparentProgressDialog.show()
+                    Log.d("TAGGGGGGGG", "onCreate: .....................id 3")
 
-                getGeoMappedSites(
-                    "sams",
-                    locationAutoID.toString(),
-                    mLatitude.toString(),
-                    mLongitude.toString())
-                binding.btnSubmit.isClickable = false
-                binding.btnRetake.isClickable = false
-                AnimationClass.startBlinkAnimation(binding.attendanceMarkedTxt)
+                    getGeoMappedSites("sams", locationAutoID.toString(), mLatitude.toString(), mLongitude.toString())
+                    binding.btnSubmit.isClickable = false
+                    binding.btnRetake.isClickable = false
+                    AnimationClass.startBlinkAnimation(binding.attendanceMarkedTxt)
+                }
+            } else {
+                CustomToast.showToast(context, "Photos do not match")
             }
         }
         binding.cameraPreviewView.setOnClickListener {
@@ -276,11 +289,7 @@ class CheckInScreen : AppCompatActivity() {
 
     }
 
-    private fun getAddressFromLocation(
-        context: Context,
-        latitude: Double,
-        longitude: Double
-    ) {
+    private fun getAddressFromLocation(context: Context, latitude: Double, longitude: Double) {
         GlobalScope.launch(Dispatchers.IO) {
             val geocoder = Geocoder(context, Locale.getDefault())
 
@@ -315,11 +324,8 @@ class CheckInScreen : AppCompatActivity() {
                         myaddress = formattedAdress
 
                         address.apply {
-                            Log.d(
-                                "TAGGGGGGGG", "getAddressFromLocation: $adminArea $subAdminArea" +
-                                        " $locality $subLocality $countryCode $countryName $extras $featureName $locale $maxAddressLineIndex " +
-                                        "$postalCode $subThoroughfare $thoroughfare $premises"
-                            )
+                            Log.d("TAGGGGGGGG",
+                                "getAddressFromLocation: $adminArea $subAdminArea" + " $locality $subLocality $countryCode $countryName $extras $featureName $locale $maxAddressLineIndex " + "$postalCode $subThoroughfare $thoroughfare $premises")
                         }
                     }
                 }
@@ -330,33 +336,21 @@ class CheckInScreen : AppCompatActivity() {
     }
 
     private fun checkCameraPermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     }
 
     private fun requestCameraPermission() {
-        ActivityCompat.requestPermissions(
-            this,
-            arrayOf(Manifest.permission.CAMERA),
-            CAMERA_PERMISSION_CODE
-        )
+        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), CAMERA_PERMISSION_CODE)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         when (requestCode) {
             CAMERA_PERMISSION_CODE -> {
                 if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                     startCamera()
-                    binding.bigProfile.isClickable = false
-                    /*val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                    binding.bigProfile.isClickable = false/*val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
                     startActivityForResult(cameraIntent, CAMERA_REQUEST_CODE)*/
                 } else {
                     // Permission denied, show a message to the user
@@ -375,11 +369,7 @@ class CheckInScreen : AppCompatActivity() {
 
     }
 
-    private fun setFinalDialog(
-        latitude: String,
-        longitude: String,
-        address: String
-    ) {
+    private fun setFinalDialog(latitude: String, longitude: String, address: String) {
         transparentProgressDialog.dismiss()
         binding.checkinCL.visibility = View.GONE
 
@@ -387,7 +377,7 @@ class CheckInScreen : AppCompatActivity() {
         binding.nameAtfinal.text = mUserName
         binding.designationAtfinal.text = employeeDesignation
         binding.empCode.text = employeeId
-       /// binding.shiftAtfinal.text = "${siteSelect} $shiftSelect $formattedDate"
+        /// binding.shiftAtfinal.text = "${siteSelect} $shiftSelect $formattedDate"
         binding.shiftAtfinal.text = "Shift ${shiftSelect} | ${formattedDate} | ${time}"
         binding.latlgTxt.text = "${GlobalLocation.location.latitude} ${GlobalLocation.location.longitude}"
         binding.address.text = myaddress
@@ -399,10 +389,8 @@ class CheckInScreen : AppCompatActivity() {
         override fun onLocationResult(locationResult: LocationResult) {
             super.onLocationResult(locationResult)
             locationResult.lastLocation?.let { location ->
-                GlobalLocation.location = UtilModel(
-                    location.latitude.toString(),
-                    location.longitude.toString(),
-                    location.altitude.toString())
+                GlobalLocation.location =
+                    UtilModel(location.latitude.toString(), location.longitude.toString(), location.altitude.toString())
             }
         }
     }
@@ -410,15 +398,11 @@ class CheckInScreen : AppCompatActivity() {
     @SuppressLint("MissingPermission")
     fun createLocationRequest() {
         try {
-            fusedLocationProviderClient?.requestLocationUpdates(
-                LocationRequest.create().apply {
-                    priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-                    interval = 1000 // Update interval in milliseconds
-                    fastestInterval = 500 // Fastest update interval in milliseconds
-                },
-                locationCallback!!,
-                null
-            )
+            fusedLocationProviderClient?.requestLocationUpdates(LocationRequest.create().apply {
+                priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+                interval = 1000 // Update interval in milliseconds
+                fastestInterval = 500 // Fastest update interval in milliseconds
+            }, locationCallback, null)
 
         } catch (e: Exception) {
             e.printStackTrace()
@@ -436,32 +420,27 @@ class CheckInScreen : AppCompatActivity() {
 
     @SuppressLint("MissingPermission")
     suspend fun getLastLocation() {
-        fusedLocationProviderClient?.lastLocation
-            ?.addOnSuccessListener { location: Location? ->
-                // Got last known location
-                location?.let {
-                    GlobalLocation.location = UtilModel(
-                        location.latitude.toString(),
-                        location.longitude.toString(),
-                        location.altitude.toString()
-                    )
-                    getAddressFromLocation(
-                        this,
-                        GlobalLocation.location.latitude.toDouble(),
-                        GlobalLocation.location.longitude.toDouble()
-                    )
-                    Log.d("GLOBAL", "checkin: ${GlobalLocation.location}")
+        fusedLocationProviderClient?.lastLocation?.addOnSuccessListener { location: Location? ->
+            // Got last known location
+            location?.let {
+                GlobalLocation.location = UtilModel(location.latitude.toString(),
+                    location.longitude.toString(),
+                    location.altitude.toString())
+                getAddressFromLocation(this,
+                    GlobalLocation.location.latitude.toDouble(),
+                    GlobalLocation.location.longitude.toDouble())
+                Log.d("GLOBAL", "checkin: ${GlobalLocation.location}")
 
-                    binding.checkInlatitude.text = location.latitude.toString()
-                    binding.checkInlongitude.text = location.longitude.toString()
-                }
+                binding.checkInlatitude.text = location.latitude.toString()
+                binding.checkInlongitude.text = location.longitude.toString()
             }
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         removeLocationUpdates()
-        cameraExecutor.shutdown()
+        executorService.shutdown()
         closeCamera()
     }
 
@@ -491,12 +470,7 @@ class CheckInScreen : AppCompatActivity() {
         return dateFormat.format(calendar.time)
     }
 
-    private fun getGeoMappedSites(
-        connectionKey: String,
-        LocationAutoID: String,
-        Latitude: String,
-        Longitude: String
-    ) {
+    private fun getGeoMappedSites(connectionKey: String, LocationAutoID: String, Latitude: String, Longitude: String) {
 
 
         retrofitInstance.getGeoMappedSites(
@@ -504,86 +478,64 @@ class CheckInScreen : AppCompatActivity() {
             UserObject.userId,
             LocationAutoID,
 
-            )
-            .enqueue(object : Callback<GeoMappedResponse?> {
-                @RequiresApi(Build.VERSION_CODES.O)
-                override fun onResponse(
-                    call: Call<GeoMappedResponse?>,
-                    response: Response<GeoMappedResponse?>
-                ) {
-                    if (response.isSuccessful
-                    ) {
+            ).enqueue(object : Callback<GeoMappedResponse?> {
+            @RequiresApi(Build.VERSION_CODES.O)
+            override fun onResponse(call: Call<GeoMappedResponse?>, response: Response<GeoMappedResponse?>) {
+                if (response.isSuccessful) {
 
-                        val emp = response.body()?.get(0)
+                    val emp = response.body()?.get(0)
 
-                        if (myaddress != null) {
-                            asmtId = response.body()?.get(0)?.AsmtId
-                           /// CommonClass.AsmtID = asmtId
-                            CommonClass.LocationAutoID = LocationAutoID
-                            val imeiPhone = "no imei"
-                            Log.d(
-                                "TAGGGGG",
-                                "onResponse:1 ${time} \n2 ${imeiPhone}\n" +
-                                        "3 ${employeeId} 4 ${emp?.AsmtId} 5 ${mLatitude.toString()} 6 ${mLongitude.toString()}" +
-                                        "7 ${mAltitude.toString()} 8 ${
-                                            base64Image?.substring(
-                                                1,
-                                                10
-                                            )
-                                        } 9 ${LocationAutoID} 10 ${emp?.ClientCode}" +
-                                        "11 ${siteSelect} 12 ${shiftSelect} 13 ${myaddress}"
-                            )
+                    if (myaddress != null) {
+                        asmtId = response.body()?.get(0)?.AsmtId
+                        /// CommonClass.AsmtID = asmtId
+                        CommonClass.LocationAutoID = LocationAutoID
+                        val imeiPhone = "no imei"
+                        Log.d("TAGGGGG",
+                            "onResponse:1 ${time} \n2 ${imeiPhone}\n" + "3 ${employeeId} 4 ${emp?.AsmtId} 5 ${mLatitude.toString()} 6 ${mLongitude.toString()}" + "7 ${mAltitude.toString()} 8 ${
+                                base64Image?.substring(1, 10)
+                            } 9 ${LocationAutoID} 10 ${emp?.ClientCode}" + "11 ${siteSelect} 12 ${shiftSelect} 13 ${myaddress}")
 
-                            if (employeeId.toString().isNotEmpty() && emp?.AsmtId.toString()
-                                    .isNotEmpty() && inoutStatus.toString().isNotEmpty() &&
-                                time.toString()
-                                    .isNotEmpty() && emp?.ClientCode != null && siteSelect != null && myaddress != null
+                        if (employeeId.toString().isNotEmpty() && emp?.AsmtId.toString()
+                                .isNotEmpty() && inoutStatus.toString().isNotEmpty() && time.toString()
+                                .isNotEmpty() && emp?.ClientCode != null && siteSelect != null && myaddress != null
 
-                            ) {
-                                val deviceId = getUniqueDeviceId()
+                        ) {
+                            val deviceId = getUniqueDeviceId()
 
-                                insertAttendance(
-                                    "sams",
-                                    deviceId,
-                                    employeeId.toString(),
-                                  ///  emp.AsmtId,
-                                    CommonClass.AsmtID.toString(),
-                                    employeeId.toString(),
-                                    ShiftDetailsObject.inOut,
-                                    time.toString(),
-                                    GlobalLocation.location.latitude,
-                                    GlobalLocation.location.longitude,
-                                    GlobalLocation.location.altitude,
-                                    base64Image ?: "",
-                                    UserObject.locationAutoId,
-                                    ShiftDetailsObject.siteSElect, ShiftDetailsObject.shiftSelect,
-                                    myaddress.toString()
-                                )
-                            } else {
-                                CustomToast.showToast(
-                                    this@CheckInScreen,
-                                    "Some details are missing"
-                                )
-                            }
+                            insertAttendance("sams",
+                                deviceId,
+                                employeeId.toString(),
+                                ///  emp.AsmtId,
+                                CommonClass.AsmtID.toString(),
+                                employeeId.toString(),
+                                ShiftDetailsObject.inOut,
+                                time.toString(),
+                                GlobalLocation.location.latitude,
+                                GlobalLocation.location.longitude,
+                                GlobalLocation.location.altitude,
+                                base64Image ?: "",
+                                UserObject.locationAutoId,
+                                ShiftDetailsObject.siteSElect,
+                                ShiftDetailsObject.shiftSelect,
+                                myaddress.toString())
+                        } else {
+                            CustomToast.showToast(this@CheckInScreen, "Some details are missing")
                         }
-
-
-                    } else {
                     }
-                }
 
-                override fun onFailure(
-                    call: Call<GeoMappedResponse?>,
-                    t: Throwable
-                ) {
+
+                } else {
                 }
-            })
+            }
+
+            override fun onFailure(call: Call<GeoMappedResponse?>, t: Throwable) {
+            }
+        })
 
     }
 
 
-    fun insertAttendance(
-        connectionKey: String,
+    fun insertAttendance(connectionKey: String,
         IMEI: String?,
         userId: String,
         AsmtID: String,
@@ -597,18 +549,25 @@ class CheckInScreen : AppCompatActivity() {
         LocationAutoId: String,
         ClientCode: String,
         ShiftCode: String,
-        LocationName: String
-    ) {
+        LocationName: String) {
         transparentProgressDialog.show()
-        retrofitInstance.insertAttendance(
-            connectionKey, IMEI ?: "", userId, AsmtID, employeeNumber, InOutStatus,
-            DutyDateTime, latitude, longitude, altitude, employeeImageBase64,
-            LocationAutoId, ClientCode, ShiftCode, LocationName, ShiftDetailsObject.post
-        ).enqueue(object : Callback<AttendanceResponse?> {
-            override fun onResponse(
-                call: Call<AttendanceResponse?>,
-                response: Response<AttendanceResponse?>
-            ) {
+        retrofitInstance.insertAttendance(connectionKey,
+            IMEI ?: "",
+            userId,
+            AsmtID,
+            employeeNumber,
+            InOutStatus,
+            DutyDateTime,
+            latitude,
+            longitude,
+            altitude,
+            employeeImageBase64,
+            LocationAutoId,
+            ClientCode,
+            ShiftCode,
+            LocationName,
+            ShiftDetailsObject.post).enqueue(object : Callback<AttendanceResponse?> {
+            override fun onResponse(call: Call<AttendanceResponse?>, response: Response<AttendanceResponse?>) {
                 if (response.isSuccessful) {
 
                     if (response.body()?.get(0)?.MessageID?.toInt() == 1) {
@@ -619,10 +578,10 @@ class CheckInScreen : AppCompatActivity() {
 
                         binding.checkinCL.visibility = View.GONE
 
-                        CoM.savePreference(this@CheckInScreen,"LocationAutoId",LocationAutoId)
-                        CoM.savePreference(this@CheckInScreen,"ClientCode",ClientCode)
-                        CoM.savePreference(this@CheckInScreen,"AsmtID",AsmtID)
-                        CoM.savePreference(this@CheckInScreen,"EmpNo",employeeNumber)
+                        CoM.savePreference(this@CheckInScreen, "LocationAutoId", LocationAutoId)
+                        CoM.savePreference(this@CheckInScreen, "ClientCode", ClientCode)
+                        CoM.savePreference(this@CheckInScreen, "AsmtID", AsmtID)
+                        CoM.savePreference(this@CheckInScreen, "EmpNo", employeeNumber)
                         CoM.startServiceAndBroadcastReceiver(this@CheckInScreen)
 
 
@@ -630,28 +589,22 @@ class CheckInScreen : AppCompatActivity() {
                         transparentProgressDialog.show()
                         binding.attendanceMarkedTxt.text = "Attendance Marked ${inoutStatus} Successfully!"
                         saveUserIntoShaPref()
-                        SaveUsersInSharedPreference.saveAsmtId(this@CheckInScreen,AsmtID)
-                        if(InOutStatus == "IN"){
-                            if(SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN"){
+                        SaveUsersInSharedPreference.saveAsmtId(this@CheckInScreen, AsmtID)
+                        if (InOutStatus == "IN") {
+                            if (SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN") {
                                 println("SavedInTime")
                                 SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
 
                             }
                         } else {
                             if (InOutStatus == "OUT") {
-                                if(SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN"){
+                                if (SaveUsersInSharedPreference.getCompanyCode(this@CheckInScreen) == "GroupL-InternalN") {
                                     SaveUsersInSharedPreference.saveCheckOutTime(this@CheckInScreen)
                                     println("SavedOutTime")
                                 }
 
-                                SaveUsersInSharedPreference.deleteCurrentUserShifts(
-                                    this@CheckInScreen,
-                                    userId
-                                )
-                                Log.d(
-                                    "TAGGGGGGGGG",
-                                    "insertAttendance: data delete from checkin successfully"
-                                )
+                                SaveUsersInSharedPreference.deleteCurrentUserShifts(this@CheckInScreen, userId)
+                                Log.d("TAGGGGGGGGG", "insertAttendance: data delete from checkin successfully")
                                 SaveUsersInSharedPreference.clearAsmtId(this@CheckInScreen)
                                 CoM.stopNewOrderServiceIfRunning(this@CheckInScreen)
                                 CoM.stopTickBroadCast(this@CheckInScreen)
@@ -661,14 +614,10 @@ class CheckInScreen : AppCompatActivity() {
                         }
 
 
-                        setFinalDialog(
-                            mLatitude.toString(),
-                            mLongitude.toString(),
-                            myaddress.toString()
-                        )
+                        setFinalDialog(mLatitude.toString(), mLongitude.toString(), myaddress.toString())
 
                         SaveUsersInSharedPreference.setAttendanceStatus(this@CheckInScreen, "IN")
-                       /// SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
+                        /// SaveUsersInSharedPreference.saveCheckInTime(this@CheckInScreen)
                         val delayMillis = 5000L
                         Handler().postDelayed({
                             finish()
@@ -681,16 +630,17 @@ class CheckInScreen : AppCompatActivity() {
                     } else {
 
                         CommonClass.tryMessageStringOrCommonErrorMsg(this@CheckInScreen,
-                            response.body()?.get(0)?.MessageString, defaultMsg = null)
+                            response.body()?.get(0)?.MessageString,
+                            defaultMsg = null)
                         transparentProgressDialog.dismiss()
 
                     }
                 } else {
 
 
-
                     CommonClass.tryMessageStringOrCommonErrorMsg(this@CheckInScreen,
-                        response.body()?.get(0)?.MessageString, defaultMsg = null)
+                        response.body()?.get(0)?.MessageString,
+                        defaultMsg = null)
                     transparentProgressDialog.dismiss()
                     val delayMillis = 5000L
                     Handler().postDelayed({
@@ -713,49 +663,83 @@ class CheckInScreen : AppCompatActivity() {
     }
 
     private fun startCamera() {
-        binding.cameraImageView.visibility = View.GONE
-        binding.allLayout.visibility = View.GONE
-        binding.cameraPreviewView.visibility = View.VISIBLE
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
+        /*binding.cameraImageView.visibility = View.VISIBLE
+        binding.allLayout.visibility = View.VISIBLE
+        binding.cameraPreviewView.visibility = View.GONE*/
+
+        if (userRegisteredBitmap != null) {
+            FaceSDK.Instance().presentFaceCaptureActivity(context
+            ) { faceCaptureResponse: FaceCaptureResponse? -> responseRegula(context, faceCaptureResponse!!) }
+        } else {
+            CustomToast.showToast(context, "Unable to get registered image")
+            finish()
+        }
+
+        /*val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
 
         cameraProviderFuture.addListener({
             val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
 
             // Create a preview use case
-            val preview = Preview.Builder()
-                .build()
-                .also {
-                    it.setSurfaceProvider(binding.cameraPreviewView.surfaceProvider)
-                }
+            val preview = Preview.Builder().build().also {
+                it.setSurfaceProvider(binding.cameraPreviewView.surfaceProvider)
+            }
 
             // Set up the image capture use case
-            imageCapture = ImageCapture
-                .Builder()
-                .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                .build()
+            imageCapture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
 
             // Set up the camera selector to use the front camera
-            val cameraSelector = CameraSelector.Builder()
-                .requireLensFacing(CameraSelector.LENS_FACING_FRONT)
-                .build()
+            val cameraSelector = CameraSelector.Builder().requireLensFacing(CameraSelector.LENS_FACING_FRONT).build()
 
             try {
                 // Unbind any existing camera use cases before rebinding
                 cameraProvider.unbindAll()
 
                 // Bind the use cases to the camera
-                cameraProvider.bindToLifecycle(
-                    this,
-                    cameraSelector,
-                    preview,
-                    imageCapture
-                )
+                cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageCapture)
 
             } catch (exc: Exception) {
                 CustomToast.showToast(this@CheckInScreen, "Unable to open camera")
             }
 
-        }, ContextCompat.getMainExecutor(this))
+        }, ContextCompat.getMainExecutor(this))*/
+    }
+
+    fun responseRegula(context: Context, faceCaptureResponse: FaceCaptureResponse) {
+        try {
+            if (faceCaptureResponse.exception != null) {
+                //            Cm.showSmallToast(context, "Error: " + faceCaptureResponse.getException().getMessage());
+                CustomToast.showToast(context, "Unable to load image")
+                finish()
+            } else {
+                //   Toast.makeText(context, "Successfully got an image", Toast.LENGTH_SHORT).show();
+                if (faceCaptureResponse.image != null) {
+                    transparentProgressDialog.show()
+                    matchFaces(faceCaptureResponse, userRegisteredBitmap!!) { isFaceMatched ->
+                        if (isFaceMatched) {
+                            base64Image = CommonClass.getBase64FromBitmap(currentImageBitmap)
+                            binding.bigProfile.setImageBitmap(currentImageBitmap)
+                            imageUri = CommonClass.bitmapToUri(context, currentImageBitmap!!)
+                            binding.cameraPreviewView.visibility = View.GONE
+                            binding.allLayout.visibility = View.VISIBLE
+                            binding.btnRetake.isEnabled = true
+                        } else {
+                            base64Image = null
+                            imageUri = null
+                            CustomToast.showToast(context, "Face Not matched!!, Kindly Again take a selfie Photo");
+                            finish()
+                        }
+                        transparentProgressDialog.dismiss()
+                    }
+                } else {
+                    CustomToast.showToast(context, "Unable to load image, Please try again")
+                    finish()
+                }
+            }
+        } catch (e: Exception) {
+            CustomToast.showToast(context, "Unable to load image, Please try again")
+            finish()
+        }
     }
 
     fun createDirIfNotExists(path: String?): File? {
@@ -767,15 +751,13 @@ class CheckInScreen : AppCompatActivity() {
                 ret = false
             }
         }
-        if (ret)
-            return file.absoluteFile
+        if (ret) return file.absoluteFile
         else return null
     }
 
     private fun takePhoto() {
         // Create a timestamped file to save the image
-        val photoFileName =
-            "IMG_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}"
+        val photoFileName = "IMG_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}"
 //        val storageDirectory = getExternalFilesDir(null)
 //        val storageDirectory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         val storageDirectory = createDirIfNotExists("TempImages")
@@ -783,39 +765,53 @@ class CheckInScreen : AppCompatActivity() {
         photoFile = File.createTempFile(photoFileName, ".jpg", storageDirectory)
 
         // Create output options object to configure ImageCapture
-        val outputOptions =
-            ImageCapture
-                .OutputFileOptions
-                .Builder(photoFile)
-                .setMetadata(ImageCapture.Metadata().also {
-                    it.isReversedHorizontal = true
-                })
-                .build()
+        val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile).setMetadata(ImageCapture.Metadata().also {
+            it.isReversedHorizontal = true
+        }).build()
 
         // Capture the image
-        imageCapture.takePicture(
-            outputOptions,
+        imageCapture.takePicture(outputOptions,
             ContextCompat.getMainExecutor(this),
             object : ImageCapture.OnImageSavedCallback {
                 @RequiresApi(Build.VERSION_CODES.O)
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+                    isFaceMatched = false
                     //     base64Image = imageToBase64(photoFile)
 //                    imagesBitmap = fileToBitmap(photoFile)
                     base64Image = CommonClass.bitmapToBase64(fileToBitmap(photoFile))
-              //      saveBase64ToFile(base64Image, storageDirectory)
+                    currentImageBitmap = CommonClass.getBitmapFromBase64(base64Image)
+                    //      saveBase64ToFile(base64Image, storageDirectory)
+
+
+//                    binding.bigProfile.setImageBitmap(imagesBitmap)
+
+                    CommonClass.sop(context, "val of userRegisteredBitmap->$userRegisteredBitmap")
+                    CommonClass.sop(context, "val of currentImageBitmap->$currentImageBitmap")
+                    imageUri = outputFileResults.savedUri
+                    currentImageBitmap = CommonClass.uriToBitmap(context, imageUri)
+                    binding.bigProfile.setImageURI(imageUri)
                     binding.cameraPreviewView.visibility = View.GONE
                     binding.allLayout.visibility = View.VISIBLE
-//                    binding.bigProfile.setImageBitmap(imagesBitmap)
-                    imageUri = outputFileResults.savedUri
-                    binding.bigProfile.setImageURI(imageUri)
                     binding.btnRetake.isEnabled = true
+                    /*  if (isFaceMatched) {
+                          //      saveBase64ToFile(base64Image, storageDirectory)
+                          binding.cameraPreviewView.visibility = View.GONE
+                          binding.allLayout.visibility = View.VISIBLE
+  //                    binding.bigProfile.setImageBitmap(imagesBitmap)
+                          imageUri = outputFileResults.savedUri
+                          binding.bigProfile.setImageURI(imageUri)
+                          binding.btnRetake.isEnabled = true
+                      } else {
+                          base64Image = null
+                          CustomToast.showToast(context, "Kindly Again take a selfie Photo");
+                      }
+                      */
                 }
 
                 override fun onError(exception: ImageCaptureException) {
                     CustomToast.showToast(this@CheckInScreen, "Error capturing image")
                 }
-            }
-        )
+            })
     }
 
     private fun saveBase64ToFile(base64Image: String?, storageDir: File?) {
@@ -857,39 +853,29 @@ class CheckInScreen : AppCompatActivity() {
     }
 
     private fun checkLocationPermission(): Boolean {
-        return (ActivityCompat.checkSelfPermission(
+        return (ActivityCompat.checkSelfPermission(this,
+            Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
             this,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        )
-                == PackageManager.PERMISSION_GRANTED
-                && ActivityCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED)
+            Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
     }
 
     private fun requestLocationPermission() {
-        ActivityCompat.requestPermissions(
-            this, arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ), LOCATION_REQUEST_CODE
-        )
+        ActivityCompat.requestPermissions(this,
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+            LOCATION_REQUEST_CODE)
     }
 
     fun saveUserIntoShaPref() {
         val currentUserShiftList = ArrayList<CurrentUserShiftsDetails>()
-        val currentUserShift = CurrentUserShiftsDetails(
-            shiftSelect.toString(),
+        val currentUserShift = CurrentUserShiftsDetails(shiftSelect.toString(),
             siteSelect.toString(),
-            employeeId.toString(), asmtId.toString()
-        )
+            employeeId.toString(),
+            asmtId.toString())
 
         currentUserShiftList.add(currentUserShift)
-        SaveUsersInSharedPreference.saveCurrentUserShifts(
-            this@CheckInScreen,
-            currentUserShiftList, employeeId.toString()
-        )
+        SaveUsersInSharedPreference.saveCurrentUserShifts(this@CheckInScreen,
+            currentUserShiftList,
+            employeeId.toString())
     }
 
     override fun onBackPressed() {
@@ -909,10 +895,7 @@ class CheckInScreen : AppCompatActivity() {
     }
 
     fun getUniqueDeviceId(): String {
-        return Settings.Secure.getString(
-            this@CheckInScreen.contentResolver,
-            Settings.Secure.ANDROID_ID
-        )
+        return Settings.Secure.getString(this@CheckInScreen.contentResolver, Settings.Secure.ANDROID_ID)
     }
 
     private fun checkNotificationEnabled() {
@@ -952,4 +935,45 @@ class CheckInScreen : AppCompatActivity() {
     }
 
 
+    private fun matchFaces(faceCaptureResponse: FaceCaptureResponse,
+        userRegisteredBitmap: Bitmap,
+        callback: TaskCallback) {
+
+        executorService.execute {
+            if (faceCaptureResponse.image != null) {
+                currentImageBitmap = faceCaptureResponse.image!!.bitmap
+                isFaceMatched = false
+                base64Image = null
+                val imageList: MutableList<MatchFacesImage> = java.util.ArrayList()
+                imageList.add(MatchFacesImage(userRegisteredBitmap, faceCaptureResponse.image!!.imageType, true))
+                imageList.add(MatchFacesImage(currentImageBitmap, faceCaptureResponse.image!!.imageType, true))
+                val matchRequest = MatchFacesRequest(imageList)
+                isFaceMatched = false
+                FaceSDK.Instance().matchFaces(matchRequest) { matchFacesResponse: MatchFacesResponse ->
+                    val split =
+                        MatchFacesSimilarityThresholdSplit(matchFacesResponse.results,
+                            CommonClass.PHOTO_MATCHING_PERCENTAGE)
+                    if (!split.matchedFaces.isEmpty()) {
+                        similarity.set(split.matchedFaces[0].similarity)
+                    } else if (!split.unmatchedFaces.isEmpty()) {
+                        similarity.set(split.unmatchedFaces[0].similarity)
+                    }
+                    if (similarity.get() != null && similarity.get() > CommonClass.PHOTO_MATCHING_PERCENTAGE) {
+                        isFaceMatched = true
+                        //    CustomToast.showToast(context, "MATCHED!!! Similatity->$similarity")
+                    }
+                    callback.onTaskCompleted(isFaceMatched)
+                    CommonClass.sop(context, "val of similarity in background->$similarity")
+                }
+            } else {
+                CustomToast.showToast(context, "Unable to load image")
+                transparentProgressDialog.dismiss()
+            }
+        }
+    }
+}
+
+
+fun interface TaskCallback {
+    fun onTaskCompleted(isFaceMatched: Boolean)
 }

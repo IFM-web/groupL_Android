@@ -157,7 +157,7 @@ class MustersDate : AppCompatActivity() {
     }
 
     private fun highlightApplyDates(leaveRecords: List<AttendanceMusterResponse>) {
-        val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH)
         highlightedDates.clear()
         attendanceRecords.clear()
         // Clear previous decorators if needed

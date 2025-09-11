@@ -63,8 +63,9 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("EmpID") EmpID: String,
         @Field("PIN") PIN: String,
-        @Field("OSType") OSType:String,
-        @Field("FCMId") FCMId:String,): Call<VerifyOtpResponse>
+        @Field("OSType") OSType: String,
+        @Field("FCMId") FCMId: String,
+    ): Call<VerifyOtpResponse>
 
     @FormUrlEncoded
     @POST("LoginByEmpIDFCM")
@@ -72,8 +73,9 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("EmpID") EmpID: String,
         @Field("PIN") PIN: String,
-        @Field("OSType") OSType:String,
-        @Field("FCMId") FCMId:String,): Call<LoginByPINResponse>
+        @Field("OSType") OSType: String,
+        @Field("FCMId") FCMId: String,
+    ): Call<LoginByPINResponse>
 
     @FormUrlEncoded
     @POST("SendOTP")
@@ -88,9 +90,9 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("mobileNumber") mobileNumber: String,
         @Field("PIN") PIN: String,
-        @Field("OSType") OSType:String,
-        @Field("FCMId") FCMId:String,
-        ): Call<VerifyOtpResponse>
+        @Field("OSType") OSType: String,
+        @Field("FCMId") FCMId: String,
+    ): Call<VerifyOtpResponse>
 
 
     @FormUrlEncoded
@@ -99,9 +101,9 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("mobileNumber") mobileNumber: String,
         @Field("PIN") PIN: String,
-        @Field("OSType") OSType:String,
-        @Field("FCMId") FCMId:String,
-        ): Call<LoginByPINResponse>
+        @Field("OSType") OSType: String,
+        @Field("FCMId") FCMId: String,
+    ): Call<LoginByPINResponse>
 
     @FormUrlEncoded
     @POST("VerifyOTP")
@@ -141,7 +143,7 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("LocationAutoId") LocationAutoID: String,
         @Field("EmpID") EmpID: String,
-        @Field("EmpBase64")EmpBase64:String
+        @Field("EmpBase64") EmpBase64: String
 
     ): Call<ResponseBody>
 
@@ -216,6 +218,13 @@ interface ApiInterface {
     ): Call<ShiftWithTimeResponse>
 
     @FormUrlEncoded
+    @POST("GetEmployeeAttendanceDailyInternal")
+    fun getEmployeeAttendanceDailyInternal(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmployeeNumber") EmployeeNumber: String
+    ): Call<ShiftWithTimeResponse>
+
+    @FormUrlEncoded
     @POST("GetClientTourCode")
     fun getTourTasks(
         @Field("connectionKey") connectionKey: String,
@@ -278,7 +287,6 @@ interface ApiInterface {
     ): Call<DataTypeMaster>
 
 
-
     @FormUrlEncoded
     @POST("GetChecklistHeader")
     fun getChecklistHeader(
@@ -323,10 +331,6 @@ interface ApiInterface {
     ): Call<ImageAddingModel>*/
 
 
-
-
-
-
     @FormUrlEncoded
     @POST("GetSitesPost")
     fun getSitesPost(
@@ -361,7 +365,7 @@ interface ApiInterface {
         @Field("AsmtID") AsmtID: String,
         @Field("PostAutoID") PostAutoID: String,
         @Field("EmpNo") EmpNo: String,
-        @Field("GeoLocation")GeoLocation: String,
+        @Field("GeoLocation") GeoLocation: String,
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -431,30 +435,30 @@ interface ApiInterface {
         @Field("AsmtID") AsmtID: String,
         @Field("ClientSiteName") ClientSiteName: String,
         @Field("EmployeeID") EmployeeID: String,
-        @Field("EmployeeName")EmployeeName:String,
+        @Field("EmployeeName") EmployeeName: String,
         @Field("Designation") Designation: String,
         @Field("LocationAutoID") LocationAutoID: String,
         @Field("Date") Date: String,
         @Field("FromTime") FromTime: String,
         @Field("ToTime") ToTime: String,
         @Field("Remarks") Remarks: String,
-        @Field("ShiftCode")ShiftCode:String,
-        @Field("ShiftDetails")ShiftDetails:String
+        @Field("ShiftCode") ShiftCode: String,
+        @Field("ShiftDetails") ShiftDetails: String
     ): Call<JsonElement>
 
     @FormUrlEncoded
     @POST("InsertVisitChecklistSmartFMJson")
     fun insertVisitCkl(
         @Field("connectionKey") connectionKey: String,
-        @Field("Json")Json: String,
-       /* @Field("ClientCode") ClientCode: String,
-        @Field("Designation") Designation: String,
-        @Field("VisitType") VisitType: String,
-        @Field("VisitAutoID") VisitAutoID: String,
-        @Field("Remarks") Remarks: String,
-        @Field("empID") empID: String,
-        @Field("empName")empName:String,
-        @Field("asmtID") asmtID: String,*/
+        @Field("Json") Json: String,
+        /* @Field("ClientCode") ClientCode: String,
+         @Field("Designation") Designation: String,
+         @Field("VisitType") VisitType: String,
+         @Field("VisitAutoID") VisitAutoID: String,
+         @Field("Remarks") Remarks: String,
+         @Field("empID") empID: String,
+         @Field("empName")empName:String,
+         @Field("asmtID") asmtID: String,*/
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -466,11 +470,11 @@ interface ApiInterface {
         @Field("VisitType") VisitType: String,
         @Field("VisitAutoID") VisitAutoID: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
-        @Field("VisitChecklistImageBase64")VisitChecklistImageBase64:String,
+        @Field("empName") empName: String,
+        @Field("VisitChecklistImageBase64") VisitChecklistImageBase64: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -482,10 +486,10 @@ interface ApiInterface {
         @Field("VisitType") VisitType: String,
         @Field("VisitAutoID") VisitAutoID: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
+        @Field("empName") empName: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
     ): Call<ResponseBody>
 
     @FormUrlEncoded
@@ -496,10 +500,10 @@ interface ApiInterface {
         @Field("Designation") Designation: String,
         @Field("VisitType") VisitType: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
+        @Field("empName") empName: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
     ): Call<ResponseBody>
 
     @FormUrlEncoded
@@ -511,10 +515,10 @@ interface ApiInterface {
         @Field("VisitType") VisitType: String,
         @Field("Remarks") Remarks: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
+        @Field("empName") empName: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -526,18 +530,18 @@ interface ApiInterface {
         @Field("VisitType") VisitType: String,
         @Field("VisitAutoID") VisitAutoID: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
-        @Field("ClientName")ClientName:String,
-        @Field("ClientPhone")ClientPhone:String,
-        @Field("ClientEmail")ClientEmail:String,
-        @Field("ClientDesignation")ClientDesignation:String,
-        @Field("ClientRating")ClientRating:String,
-        @Field("ClientRemarks")ClientRemarks:String,
-        @Field("ClientSignImageBase64")ClientSignImageBase64:String,
-        @Field("EmpSignImageBase64")EmpSignImageBase64:String,
+        @Field("empName") empName: String,
+        @Field("ClientName") ClientName: String,
+        @Field("ClientPhone") ClientPhone: String,
+        @Field("ClientEmail") ClientEmail: String,
+        @Field("ClientDesignation") ClientDesignation: String,
+        @Field("ClientRating") ClientRating: String,
+        @Field("ClientRemarks") ClientRemarks: String,
+        @Field("ClientSignImageBase64") ClientSignImageBase64: String,
+        @Field("EmpSignImageBase64") EmpSignImageBase64: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -548,12 +552,12 @@ interface ApiInterface {
         @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
         @Field("ChecklistID") ChecklistID: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
-        @Field("EmpRemarks")EmpRemarks:String,
-        @Field("EmpSignImageBase64")EmpSignImageBase64:String,
+        @Field("empName") empName: String,
+        @Field("EmpRemarks") EmpRemarks: String,
+        @Field("EmpSignImageBase64") EmpSignImageBase64: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -569,20 +573,20 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("ClientCode") ClientCode: String,
         @Field("ChecklistID") ChecklistID: String,
-      //  @Field("asmtID") asmtID: String,
+        //  @Field("asmtID") asmtID: String,
     ): Call<List<CheckListFm>>
 
     @FormUrlEncoded
     @POST("InsertScheduledWorkChecklistSmartFMJson")
     fun insertSwCkl(
         @Field("connectionKey") connectionKey: String,
-        @Field("Json")Json: String,
-      /*  @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
-        @Field("ChecklistID") ChecklistID: String,
-        @Field("Remarks") Remarks: String,
-        @Field("empID") empID: String,
-        @Field("empName")empName:String,
-        @Field("asmtID") asmtID: String,*/
+        @Field("Json") Json: String,
+        /*  @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+          @Field("ChecklistID") ChecklistID: String,
+          @Field("Remarks") Remarks: String,
+          @Field("empID") empID: String,
+          @Field("empName")empName:String,
+          @Field("asmtID") asmtID: String,*/
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -593,11 +597,11 @@ interface ApiInterface {
         @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
         @Field("ChecklistID") ChecklistID: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
-        @Field("ChecklistImageBase64")ChecklistImageBase64:String,
+        @Field("empName") empName: String,
+        @Field("ChecklistImageBase64") ChecklistImageBase64: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
 
     ): Call<JsonElement>
 
@@ -609,24 +613,24 @@ interface ApiInterface {
         @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
         @Field("ChecklistID") ChecklistID: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
+        @Field("empName") empName: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String
     ): Call<ResponseBody>
 
     @FormUrlEncoded
     @POST("GetTicketType")
     fun getTicketType(
         @Field("connectionKey") connectionKey: String,
-        ):Call<List<TicketTypeResponse>>
+    ): Call<List<TicketTypeResponse>>
 
     @FormUrlEncoded
     @POST("GetTicketCategory")
     fun getTicketCategory(
         @Field("connectionKey") connectionKey: String,
-        @Field("TicketType")TicketType:String
-    ):Call<List<TicketCategoryResponse>>
+        @Field("TicketType") TicketType: String
+    ): Call<List<TicketCategoryResponse>>
 
     @FormUrlEncoded
     @POST("GenerateTicket")
@@ -636,29 +640,29 @@ interface ApiInterface {
         @Field("TicketCategory") TicketCategory: String,
         @Field("Description") Description: String,
         @Field("Priority") Priority: String,
-       // @Field("SignBase64")SignBase64:String,
+        // @Field("SignBase64")SignBase64:String,
         @Field("ClientCode") ClientCode: String,
         @Field("asmtID") asmtID: String,
-        @Field("LocationAutoid")LocationAutoid:String,
-        @Field("CompanyCode")CompanyCode:String,
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("CompanyCode") CompanyCode: String,
         @Field("empID") empID: String,
-        @Field("empName")empName:String,
-        @Field("ClientReprentativeName")ClientReprentativeName:String,
-        @Field("ClientReprentativeMobile")ClientReprentativeMobile:String,
-        @Field("ClientReprentativeEmail")ClientReprentativeEmail:String,
-        @Field("TicketImage1Base64")TicketImage1Base64:String,
-        @Field("TicketImage2Base64")TicketImage2Base64:String,
-        @Field("TicketImage3Base64")TicketImage3Base64:String,
+        @Field("empName") empName: String,
+        @Field("ClientReprentativeName") ClientReprentativeName: String,
+        @Field("ClientReprentativeMobile") ClientReprentativeMobile: String,
+        @Field("ClientReprentativeEmail") ClientReprentativeEmail: String,
+        @Field("TicketImage1Base64") TicketImage1Base64: String,
+        @Field("TicketImage2Base64") TicketImage2Base64: String,
+        @Field("TicketImage3Base64") TicketImage3Base64: String,
 
 
-    ): Call<JsonElement>
+        ): Call<JsonElement>
 
     @FormUrlEncoded
     @POST("InsertTicketImage")
     fun insertTicketImage(
         @Field("connectionKey") connectionKey: String,
-        @Field("Json")Json: String,
-        ): Call<JsonElement>
+        @Field("Json") Json: String,
+    ): Call<JsonElement>
 
     @FormUrlEncoded
     @POST("GetAssignedTicketList")
@@ -679,7 +683,7 @@ interface ApiInterface {
     fun closeTicket(
         @Field("connectionKey") connectionKey: String,
         @Field("TicketNo") TicketNo: String,
-        @Field("Observations")Observations:String,
+        @Field("Observations") Observations: String,
         @Field("Requirements") Requirements: String,
         @Field("ClientSignBase64") ClientSignBase64: String,
         @Field("SignBase64") SignBase64: String,
@@ -691,7 +695,7 @@ interface ApiInterface {
     fun closeMoveForQuotation(
         @Field("connectionKey") connectionKey: String,
         @Field("TicketNo") TicketNo: String,
-        @Field("Observations")Observations:String,
+        @Field("Observations") Observations: String,
         @Field("Requirements") Requirements: String,
         @Field("ClientSignBase64") ClientSignBase64: String,
         @Field("SignBase64") SignBase64: String,
@@ -717,66 +721,69 @@ interface ApiInterface {
     @Headers("Content-Type:application/json")
     @POST("createRunnerTrip")
     fun getRunnerTrip(
-        @Header("token")token:String,
-        @Body params: Map<String, String>):Call<JsonElement>
+        @Header("token") token: String,
+        @Body params: Map<String, String>): Call<JsonElement>
 
     @Headers("Content-Type:application/json")
     @POST("getRunnerTrips")
     fun runnungTrip(
-        @Header("token")token:String):Call<RunningTripResponse>
+        @Header("token") token: String): Call<RunningTripResponse>
+
     @Headers("Content-Type:application/json")
     @POST("getRunnerTripDetails")
     fun getTripDetails(
-        @Header("token")token:String,
-        @Body params: Map<String, Int>):Call<TripDetailsResponse>
+        @Header("token") token: String,
+        @Body params: Map<String, Int>): Call<TripDetailsResponse>
 
     @Headers("Content-Type:application/json")
     @POST("addRunnerTripExpense")
     fun runnerTripExpense(
-        @Header("token")token:String,
-        @Body params: Map<String, String>):Call<JsonElement>
+        @Header("token") token: String,
+        @Body params: Map<String, String>): Call<JsonElement>
+
     @Headers("Content-Type:application/json")
     @POST("getVehicleTypes")
     fun getVehicleTypes(
-        @Header("token")token:String,
-        @Body params: Map<String, String>):Call<VehicleTypeResponse>
+        @Header("token") token: String,
+        @Body params: Map<String, String>): Call<VehicleTypeResponse>
 
     @Headers("Content-Type:application/json")
     @POST("stopRunnerTrip")
     fun stopRunnerTrip(
-        @Header("token")token:String,
-        @Body params: Map<String, String>):Call<JsonElement>
+        @Header("token") token: String,
+        @Body params: Map<String, String>): Call<JsonElement>
 
     @Headers("Content-Type:application/json")
     @POST("addRunnerInSession")
     fun runnerInSession(
-       // @Header("token")token:String,
-        @Body params: Map<String, String>):Call<JsonElement>
+        // @Header("token")token:String,
+        @Body params: Map<String, String>): Call<JsonElement>
+
     @Headers("Content-Type:application/json")
     @POST("logoutRunner")
     fun logoutRunner(
-        @Header("token")token:String):Call<JsonElement>
+        @Header("token") token: String): Call<JsonElement>
 
     @Headers("Content-Type:application/json")
     @POST("updateRunnerTripLocation")
     fun updateTripLoc(
-        @Header("token")token:String,
-        @Body params: Map<String, String>):Call<JsonElement>
+        @Header("token") token: String,
+        @Body params: Map<String, String>): Call<JsonElement>
 
     @Headers("Content-Type:application/json")
     @POST("AuthToken/Generation")
     fun getAuthWebToken(
-        @Body params: Map<String, String>):Call<JsonElement>
+        @Body params: Map<String, String>): Call<JsonElement>
 
     @Headers("Content-Type:application/json")
     @POST("GetSalarySlip/EmpWise")
     fun getSalarySlip(
-        @Body params: Map<String, String>):Call<JsonElement>
+        @Body params: Map<String, String>): Call<JsonElement>
 
     @Headers("Content-Type:application/json")
     @POST("Letter/View")
     fun getAppointmentLetterSlip(
-        @Body params: Map<String, String>):Call<JsonElement>
+        @Body params: Map<String, String>): Call<JsonElement>
 
     @FormUrlEncoded
     @POST("GetAppointmentApproval")
@@ -806,9 +813,9 @@ interface ApiInterface {
     @POST("UpdateEmpUniformStatus")
     fun updateEmpUniformStatus(
         @Field("connectionKey") connectionKey: String,
-        @Field("LocationAutoID")LocationAutoID:String,
+        @Field("LocationAutoID") LocationAutoID: String,
         @Field("EmpID") EmpID: String,
-        @Field("EmpBase64")EmpBase64:String,
+        @Field("EmpBase64") EmpBase64: String,
         @Field("ItemName") ItemName: String,
     ): Call<JsonElement>
 
@@ -816,7 +823,24 @@ interface ApiInterface {
     @POST("InsertRnMChecklistJson")
     fun insertRnMChecklistJson(
         @Field("connectionKey") connectionKey: String,
-        @Field("Json")Json: String,
+        @Field("Json") Json: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("InsertEmployeeFace")
+    fun insertEmployeeFace(
+        @Field("connectionKey") connectionKey: String,
+        @Field("UserID") UserID: String,
+        @Field("LocationAutoID") LocationAutoID: String,
+        @Field("FaceArray") faceArray: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetEmployeeFaceArray")
+    fun getEmployeeFaceArray(
+        @Field("connectionKey") connectionKey: String,
+        @Field("UserID") UserID: String,
+        @Field("LocationAutoID") LocationAutoID: String,
     ): Call<JsonElement>
 
 }

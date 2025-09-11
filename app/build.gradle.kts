@@ -14,8 +14,8 @@ android {
         applicationId = "com.ifm360.grouplapp"
         minSdk = 24
         targetSdk = 34
-        versionCode = 11
-        versionName = "10.1"
+        versionCode = 12
+        versionName = "10.2"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -48,7 +48,7 @@ android {
         viewBinding = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.1"
+        kotlinCompilerExtensionVersion = "1.5.12"
     }
     packaging {
         resources {
@@ -130,6 +130,10 @@ dependencies {
     implementation ("com.github.prolificinteractive:material-calendarview:2.0.0")
     implementation("com.github.gcacace:signature-pad:1.3.1")
 
+    implementation("com.regula.face:api:6.4.3456@aar") {
+        isTransitive = true
+    }
+    implementation("com.regula.face.core:basic:6.4.843@aar")
 
 
 

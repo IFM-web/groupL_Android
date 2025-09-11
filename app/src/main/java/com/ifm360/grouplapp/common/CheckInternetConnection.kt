@@ -1,6 +1,7 @@
 package  com.ifm360.grouplapp.common
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
@@ -10,6 +11,7 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 class CheckInternetConnection {
 
@@ -24,6 +26,17 @@ class CheckInternetConnection {
             val activeNetworkInfo = connectivityManager.activeNetworkInfo
             return activeNetworkInfo?.isConnectedOrConnecting == true
         }
+    }
+
+    fun isCameraPermissionExistsAndRequest(activity: Activity?, isRequest: Boolean): Boolean {
+        var permissionExists = false
+        if (ContextCompat.checkSelfPermission(activity!!,
+                Manifest.permission.CAMERA) == PackageManager.PERMISSION_DENIED) {
+            if (isRequest) ActivityCompat.requestPermissions(activity!!, arrayOf(Manifest.permission.CAMERA), 1)
+        } else {
+            permissionExists = true
+        }
+        return permissionExists
     }
 
     fun GetLocation(ctx: Context): Location? {

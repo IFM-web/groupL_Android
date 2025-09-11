@@ -21,4 +21,11 @@
     <color name="a676767">#676767</color>
     <color name="blackShady">#ECECEC</color>
     <color name="logout_dialog_back">#F9E4BC</color>
+
+
+    <color name="appScreensBack">#DAD7D7</color>
+    <color name="transparent_green">#334caf50</color>
+    <color name="green">#00BFA0</color>
+    <color name="clientRed">#f71c13</color>
+    <color name="lowRed">#F8D5D4</color>
 </resources>
