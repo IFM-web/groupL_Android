@@ -128,8 +128,9 @@ class AttendRegularisation : AppCompatActivity() {
         }
 
         binding.navIcon.setOnClickListener {
-            startActivity(Intent(this@AttendRegularisation, Regularisation::class.java))
-            finish()
+            onBackPressed()
+            /*startActivity(Intent(this@AttendRegularisation, MainActivity::class.java))
+            finish()*/
         }
     }
     private fun showDatePickerDialog() {
@@ -158,8 +159,6 @@ class AttendRegularisation : AppCompatActivity() {
             set(Calendar.MONTH, month)
         }.time)
     }
-
-
 
     private fun fetchClientSites(locationAutoid: String, userId: String) {
         if (locationAutoid.isNotEmpty() && userId.isNotEmpty()) {
@@ -319,8 +318,7 @@ class AttendRegularisation : AppCompatActivity() {
 
 
         doneBtn.setOnClickListener {
-            startActivity(Intent(this@AttendRegularisation, Regularisation::class.java))
-            finish()
+           onBackPressed()
             dialog.dismiss()
         }
         /* crossDialog.setOnClickListener {
@@ -332,9 +330,9 @@ class AttendRegularisation : AppCompatActivity() {
     }
     override fun onBackPressed() {
         super.onBackPressed()
-        val intent = Intent(this@AttendRegularisation, Regularisation::class.java)
+       /* val intent = Intent(this@AttendRegularisation, MainActivity::class.java)
         startActivity(intent)
-        finish()
+        finish()*/
     }
 
 }

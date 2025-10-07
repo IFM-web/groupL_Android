@@ -110,11 +110,18 @@ class ProfileDetails : AppCompatActivity() {
                                 val empImage = jsonObject.optString("ImageBase64String")
                                 val uanNo = jsonObject.optString("UAN No.")
                                 val esicNo = jsonObject.optString("ESIC No.")
+                                val registeredImage = jsonObject.optString("FaceArray")
                                 if(empImage.isNotEmpty()){
                                     decodeBase64AndSetImage(empImage,binding.bigProfile)
                                     binding.addProfilePic.visibility = View.GONE
                                 } else {
                                     binding.addProfilePic.visibility = View.VISIBLE
+                                }
+                                if(registeredImage.isNotEmpty()){
+                                    decodeBase64AndSetImage(registeredImage,binding.registeredImage)
+                                } else {
+                                    binding.registeredImage.visibility = View.GONE
+                                    binding.regiImageTV.visibility = View.GONE
                                 }
 
 

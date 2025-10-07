@@ -6,18 +6,38 @@
         android:iconTint="@color/white"
         android:icon="@drawable/home_icon" />
 
-    <item
+    <!--<item
         android:id="@+id/navigation_musters"
         android:title="IFM"
         android:iconTint="@color/white"
-        android:icon="@drawable/muster_icon" />
-
+        android:icon="@drawable/muster_icon" />-->
 
     <item
+        android:id="@+id/navigation_leaves"
+        android:title="O.D"
+        android:iconTint="@color/white"
+        android:icon="@drawable/register" />
+
+
+   <!-- <item
         android:id="@+id/navigation_mydocs"
         android:title="My Task"
         android:iconTint="@color/white"
+        android:icon="@drawable/e_register_icon" />-->
+
+    <item
+        android:id="@+id/navigation_muster"
+        android:title="Muster"
+        android:iconTint="@color/white"
+        android:icon="@drawable/muster_icon" />
+
+    <item
+        android:id="@+id/navigation_attRegu"
+        android:title="Att.Regularisation"
+        android:iconTint="@color/white"
         android:icon="@drawable/e_register_icon" />
+
+
 
 
     <item
@@ -27,10 +47,10 @@
 
         android:icon="@drawable/menu_icon" />
 
-    <item
+   <!-- <item
         android:id="@+id/navigation_goCrew"
         android:title="Travel"
         android:iconTint="@color/white"
 
-        android:icon="@drawable/e_register_icon" />
+        android:icon="@drawable/e_register_icon" />-->
 </menu>

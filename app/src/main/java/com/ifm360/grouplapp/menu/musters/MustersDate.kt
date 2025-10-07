@@ -8,31 +8,19 @@ import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.CalendarView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.compose.ui.graphics.Color
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
-import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.UserObject
-import com.ifm360.grouplapp.databinding.ActivityEregisterBinding
 import com.ifm360.grouplapp.databinding.ActivityMustersDateBinding
 import com.ifm360.grouplapp.home.MainActivity
-import com.ifm360.grouplapp.menu.leaves.LeaveRecordAdapter
-import com.ifm360.grouplapp.menu.leaves.LeaveScreen
-import com.ifm360.grouplapp.modelclasses.LeaveRecordResponseItem
 import com.prolificinteractive.materialcalendarview.CalendarDay
-import com.prolificinteractive.materialcalendarview.CalendarMode
-import com.prolificinteractive.materialcalendarview.DayViewDecorator
-import com.prolificinteractive.materialcalendarview.DayViewFacade
 import com.prolificinteractive.materialcalendarview.MaterialCalendarView
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.util.Arrays
 import java.util.Calendar
 import java.util.Locale
 
@@ -77,6 +65,7 @@ class MustersDate : AppCompatActivity() {
             val year = selectedYear!!.toInt()
             val month = selectedMonth!!.toInt()
             calendarView.setCurrentDate(CalendarDay.from(year, month, 1))
+            binding.legendFlow.visibility = View.VISIBLE
         }
 
         binding.backIv.setOnClickListener {
@@ -180,6 +169,11 @@ class MustersDate : AppCompatActivity() {
                 val drawableResId = when (record.Status) {
                     "P" -> R.drawable.circle_green
                     "A" -> R.drawable.circle_red
+                    "L" -> R.drawable.circle_pink
+                    "HD" ->R.drawable.circle_purple
+                    "R" ->R.drawable.circle_white
+                    "H" ->R.drawable.circle_lime
+                    "OD" ->R.drawable.circle_blue
                     else -> continue
                 }
 
@@ -212,6 +206,12 @@ class MustersDate : AppCompatActivity() {
             val month = selectedMonth!!.toInt()
             calendarView.setCurrentDate(CalendarDay.from(year, month, 1))
         }
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        startActivity(Intent(this@MustersDate, MainActivity::class.java))
+        finish()
     }
 }
 

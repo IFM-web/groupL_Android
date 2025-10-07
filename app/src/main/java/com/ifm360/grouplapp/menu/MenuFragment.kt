@@ -22,11 +22,14 @@ import com.ifm360.grouplapp.databinding.FragmentMenuBinding
 import com.ifm360.grouplapp.menu.attendregular.Regularisation
 import com.ifm360.grouplapp.menu.eregister.ERegisterActivity
 import com.ifm360.grouplapp.menu.maintenance.MaintenanceActivity
+import com.ifm360.grouplapp.menu.material.MaterialHome
+import com.ifm360.grouplapp.menu.material.MaterialReqActivity
 import com.ifm360.grouplapp.menu.musters.MustersDate
 import com.ifm360.grouplapp.menu.profile.ProfileDetails
 import com.ifm360.grouplapp.menu.salary.AppoinmentLetter
 import com.ifm360.grouplapp.menu.salary.SalaryScreen
 import com.ifm360.grouplapp.menu.uniform.UniformActivity
+import com.ifm360.grouplapp.task.OldTaskFragment
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -141,6 +144,19 @@ class MenuFragment : Fragment() {
         binding.rnM.setOnClickListener{
             val intent = Intent(requireContext(), MaintenanceActivity::class.java)
             startActivity(intent)
+
+        }
+        binding.materialReq.setOnClickListener {
+            val intent = Intent(requireContext(), MaterialHome::class.java)
+            startActivity(intent)
+
+        }
+        binding.mytask.setOnClickListener {
+            val fragment = OldTaskFragment()
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.frameLayout_Main, fragment) // container where fragment should be placed
+                .addToBackStack(null) // so you can go back with back button
+                .commit()
 
         }
 

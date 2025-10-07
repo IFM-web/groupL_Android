@@ -54,6 +54,8 @@ class BackGroundService: Service(){
     var lati = ""
     var longi = ""
     private var locationAddress: String? = null
+    private var stopHandler: Handler? = null
+    private var stopRunnable: Runnable? = null
 
     override fun onBind(p0: Intent?): IBinder? {
         return null
@@ -77,6 +79,8 @@ class BackGroundService: Service(){
 
 
         handlerStart()
+        // Schedule auto-stop after 12 hours from check-in
+        scheduleAutoStop()
         startCustomForegroundService("")
         return START_STICKY
     }
@@ -129,6 +133,30 @@ class BackGroundService: Service(){
         fusedLocationClient?.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
     }
 
+    private fun scheduleAutoStop() {
+        val prefs = getSharedPreferences("EMPLOYEES", Context.MODE_PRIVATE)
+        val checkInTime = prefs.getLong("CHECK_IN_TIME", -1)
+
+        if (checkInTime != -1L) {
+            val twelveHoursMillis = 12 * 60 * 60 * 1000L
+            val currentTime = System.currentTimeMillis()
+            val timePassed = currentTime - checkInTime
+            val timeLeft = twelveHoursMillis - timePassed
+
+            if (timeLeft > 0) {
+                stopHandler = Handler(Looper.getMainLooper())
+                stopRunnable = Runnable {
+                    println("12 hours completed, stopping service")
+                    stopSelf()
+                }
+                stopHandler?.postDelayed(stopRunnable!!, timeLeft)
+            } else {
+                // Already exceeded → stop immediately
+                stopSelf()
+            }
+        }
+    }
+
     private fun runnerLocation() {
         mainHandler.post(object : Runnable {
             override fun run() {
@@ -172,6 +200,7 @@ class BackGroundService: Service(){
     override fun onDestroy() {
          super.onDestroy()
          stopMainHandler()
+        stopHandler?.removeCallbacks(stopRunnable!!) // cancel auto-stop timer
 
      }
 

@@ -8,20 +8,25 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
+import com.bumptech.glide.Glide
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -52,9 +57,11 @@ import com.ifm360.grouplapp.services.CoM
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.shared_preference.shared_preference_models.CurrentUserShiftsDetails
 import com.regula.facesdk.FaceSDK
+import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -148,6 +155,7 @@ class HomeFragment : Fragment() {
         empDesignation = currentUser?.designation
         val allUsers = SaveUsersInSharedPreference.getList(requireContext())
 
+
         binding.userName.text = currentUser?.userName
         binding.userId.text = empNumber
         binding.designation.text = currentUser?.designation
@@ -172,6 +180,7 @@ class HomeFragment : Fragment() {
         binding.btnLogout.setOnClickListener {
             SaveUsersInSharedPreference.checkAndRemoveOldCheckInTime(context)
             startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+
             Keys.InExist = true
             CoM.stopNewOrderServiceIfRunning(requireContext())
         }
@@ -187,6 +196,18 @@ class HomeFragment : Fragment() {
         locationIdList = ArrayList()
         currentShiftActualLiveData = MutableLiveData()
         currentShiftServerLiveData = MutableLiveData()
+
+        val imagePath = SaveUsersInSharedPreference.getProfileImagePath(requireContext())
+        if (!imagePath.isNullOrEmpty()) {
+            val file = File(imagePath)
+            if (file.exists()) {
+                val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+                binding.profilePic.setImageBitmap(bitmap)
+
+            }
+        }
+
+
 
         /* CoroutineScope(Dispatchers.IO).launch {
              getLastLocation()
@@ -253,9 +274,11 @@ class HomeFragment : Fragment() {
 
         binding.checkoutBtn.setOnClickListener {
             if (SaveUsersInSharedPreference.getUserRegisteredImage(context).trim() == "") {
+                println("ImageCheckOut ${SaveUsersInSharedPreference.getUserRegisteredImage(context).trim()}")
                 getImageArray();
             } else {
                 if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty() && postList.size == 1) {
+                    println("ImageCheckOut ${SaveUsersInSharedPreference.getUserRegisteredImage(context).trim()}")
                     val post = postList[0]
                     binding.checkoutBtn.isEnabled = false
                     binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
@@ -322,7 +345,9 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun getImageArray() {
+
+
+    /*private fun getImageArray() {
         retrofitInstance.getEmployeeFaceArray(
             "sams",
             UserObject.userId,
@@ -335,8 +360,7 @@ class HomeFragment : Fragment() {
                 ) {
                     if (response.isSuccessful) {
                         CommonClass.sop(context, "val of getImageArray Response->${response.body()}")
-                        SaveUsersInSharedPreference.setUserRegisteredImage(context,
-                            (if (response.body() != null) response.body().toString() else ""));
+                        SaveUsersInSharedPreference.setUserRegisteredImage(context, (if (response.body() != null) response.body().toString() else ""))
                     } else {
                         CustomToast.showToast(context, "Failed to get Image, Register First")
                     }
@@ -346,7 +370,34 @@ class HomeFragment : Fragment() {
                     CustomToast.showToast(context, "Failed to get Image, Register First")
                 }
             })
+    }*/
+    private fun getImageArray() {
+        retrofitInstance.getEmployeeFaceArray(
+            "sams",
+            UserObject.userId,
+            UserObject.locationAutoId
+        ).enqueue(object : Callback<ResponseBody> {
+            override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
+                if (response.isSuccessful && response.body() != null) {
+                    val base64 = response.body()!!.string()
+                    SaveUsersInSharedPreference.setUserRegisteredImage(context, base64)
+                  //  CommonClass.sop(context, "Got Base64 length=${base64.length}")
+                   CommonClass.sop(context, "val of getImageArray Response->${base64}")
+                 //   SaveUsersInSharedPreference.setUserRegisteredImage(context, (if (response.body() != null) response.body().toString() else ""))
+                } else {
+                    CustomToast.showToast(context, "Failed to get Image, Register First")
+                }
+            }
+
+            override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
+                CustomToast.showToast(context, "Failed to get Image, Register First")
+            }
+        })
+
     }
+
+
+
 
     private fun sendImageArray(imageString: String) {
         retrofitInstance.insertEmployeeFace(
@@ -1610,7 +1661,7 @@ class HomeFragment : Fragment() {
                                     requireContext(),
                                     response.body()?.get(0)!!.MessageString
                                 )
-                                if (CommonClass.isDemo) {
+                               /* if (CommonClass.isDemo) {
                                     ShiftDetailsObject.post = postId
                                     val intent = Intent(requireContext(), CheckInScreen::class.java)
                                     intent.putExtra("INOUTStatus", "IN")
@@ -1622,7 +1673,7 @@ class HomeFragment : Fragment() {
                                     intent.putExtra("postAutoId", postId)
                                     CoM.savePreference(context, "postAutoId", postId)
                                     startActivity(intent)
-                                }
+                                }*/
                             }
                         } else {
                             CustomToast.showToast(requireContext(),

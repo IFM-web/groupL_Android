@@ -4,5 +4,6 @@ data class GeoMappedResponseItem(
     val AsmtId: String,
     val ClientCode: String,
     val ClientSiteName: String,
-    val MessageID: String
+    val MessageID: String,
+    val CompanyCode:String
 )

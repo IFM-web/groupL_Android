@@ -204,6 +204,7 @@ class SignUpWithoutMobile : AppCompatActivity() {
     }
 
     private fun loginByEmployeeId(connectionKey: String, empId: String, pin: String) {
+        SaveUsersInSharedPreference.clearProfileImagePath(this@SignUpWithoutMobile)
         retrofitInstance.loginByemployeeId(connectionKey, empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignUpWithoutMobile)!!)
             .enqueue(object : Callback<LoginByPINResponse?> {
                 override fun onResponse(
@@ -225,7 +226,7 @@ class SignUpWithoutMobile : AppCompatActivity() {
                             val sessionID = response.body()?.get(0)?.UserSessionID.toString()
                             val runnerUserId = response.body()?.get(0)?.dex_runner_username.toString()
                             if(isRunner == "True"){
-                                callRunnerSession(runnerUserId,sessionID)
+                            //    callRunnerSession(runnerUserId,sessionID)
                                 SaveUsersInSharedPreference.addUserIfNotExists(
                                     this@SignUpWithoutMobile,
                                     user,
@@ -237,6 +238,10 @@ class SignUpWithoutMobile : AppCompatActivity() {
                                     this@SignUpWithoutMobile,
                                     companyCode
                                 )
+                                val empImageBase64 = response.body()?.get(0)?.ImageBase64String ?: ""
+                                if (empImageBase64.isNotEmpty()) {
+                                    SaveUsersInSharedPreference.saveProfileImage(this@SignUpWithoutMobile, empImageBase64)
+                                }
 
                                 val intent =
                                     Intent(this@SignUpWithoutMobile, DashBoardScreen::class.java)
@@ -260,6 +265,10 @@ class SignUpWithoutMobile : AppCompatActivity() {
                                     this@SignUpWithoutMobile,
                                     companyCode
                                 )
+                                val empImageBase64 = response.body()?.get(0)?.ImageBase64String ?: ""
+                                if (empImageBase64.isNotEmpty()) {
+                                    SaveUsersInSharedPreference.saveProfileImage(this@SignUpWithoutMobile, empImageBase64)
+                                }
 
                                 val intent =
                                     Intent(this@SignUpWithoutMobile, DashBoardScreen::class.java)

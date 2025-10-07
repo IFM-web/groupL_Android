@@ -17,7 +17,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintBottom_toTopOf="@id/frameLayout_Main"
-            android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginTop="6dp"
             android:background="@color/appScreensBack"

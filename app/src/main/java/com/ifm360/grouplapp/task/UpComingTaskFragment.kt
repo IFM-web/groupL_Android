@@ -47,7 +47,7 @@ class UpComingTaskFragment(private var siteSelect:String,private var upcomingLis
         }else{
             CustomToast.showToast(requireContext(),"No Checklist Found")
             tasksAdapter.updateList(emptyList())
-            startActivity(Intent(requireContext(), MainActivity::class.java))
+          //  startActivity(Intent(requireContext(), MainActivity::class.java))
 
 
         }

@@ -70,17 +70,21 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/top_icons_CL">
 
-                <ImageView
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/profile_pic"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:scaleType="centerCrop"
                     android:layout_marginStart="4dp"
                     android:layout_marginEnd="10dp"
-                    android:src="@drawable/profile_icon"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@id/user_LL"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:shapeAppearanceOverlay="@style/CircleImageView"
+                    android:src="@drawable/profile_user"/>
+
+
 
                 <LinearLayout
                     android:id="@+id/user_LL"
@@ -203,7 +207,8 @@
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:orientation="horizontal"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
                             android:layout_marginTop="16dp"
                             android:padding="2dp"
                             android:weightSum="3">
@@ -211,8 +216,8 @@
 
                             <TextView
                                 android:id="@+id/previous_Task"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
                                 android:fontFamily="@font/roboto"
                                 android:gravity="center"
                                 android:padding="10dp"
@@ -226,7 +231,7 @@
 
                             <TextView
                                 android:id="@+id/todo_Task"
-                                android:layout_width="match_parent"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/roboto"
                                 android:gravity="center"
@@ -241,7 +246,7 @@
 
                             <TextView
                                 android:id="@+id/upComing_Task"
-                                android:layout_width="match_parent"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/roboto"
                                 android:gravity="center"
@@ -250,7 +255,7 @@
                                 android:text="Upcoming Task"
                                 android:textColor="@color/taskButton"
                                 android:background="@drawable/task_buttons_back_white"
-                                android:textSize="12sp"
+                                android:textSize="14sp"
                                 android:layout_weight="1"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -266,6 +271,7 @@
                 android:id="@+id/task_FrameLayout"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                android:background="@color/appScreensBack"
                 app:layout_constraintTop_toBottomOf="@id/Selection_CL"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"

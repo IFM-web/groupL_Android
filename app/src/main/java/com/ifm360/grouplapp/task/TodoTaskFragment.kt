@@ -42,14 +42,14 @@ class TodoTaskFragment(private var siteSelect:String,private var todoLists:Array
 
             for (i in 0 until todoLists.size) {
                 var count = 1
-                mList.add(TaskModel(count, todoLists[i].TourDesc.toString(), currentDate, "TODO"))
+                mList.add(TaskModel(todoLists[i].TourAutoID!!.toInt(), todoLists[i].TourDesc.toString(), currentDate, "TODO"))
                 count++
             }
             tasksAdapter.updateList(mList)
         }else{
             CustomToast.showToast(requireContext(),"No Checklist Found")
             tasksAdapter.updateList(emptyList())
-            startActivity(Intent(requireContext(), MainActivity::class.java))
+           // startActivity(Intent(requireContext(), MainActivity::class.java))
 
         }
    return binding.root

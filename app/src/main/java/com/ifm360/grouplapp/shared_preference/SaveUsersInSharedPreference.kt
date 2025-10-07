@@ -2,6 +2,9 @@ package com.ifm360.grouplapp.shared_preference
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
@@ -9,6 +12,8 @@ import com.google.gson.reflect.TypeToken
 import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListModel
 import com.ifm360.grouplapp.shared_preference.shared_preference_models.CheckOutModel
 import com.ifm360.grouplapp.shared_preference.shared_preference_models.CurrentUserShiftsDetails
+import java.io.File
+import java.io.FileOutputStream
 import java.lang.reflect.Type
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -30,6 +35,7 @@ class SaveUsersInSharedPreference {
         private const val KEY_CHECK_IN_DATE = "KEY_CHECK_IN_DATE"
         private const val KEY_Client_CODE = "ClientCode"
         private const val USER_REGISTERED_IMAGE = "UserImageBase64"
+        private const val KEY_PROFILE_IMAGE_PATH = "profile_image_path"
 
 
         private fun saveList(context: Context, myList: List<UserListModel>) {
@@ -416,6 +422,48 @@ class SaveUsersInSharedPreference {
                 return preferences.getString(USER_REGISTERED_IMAGE, "")!!
             else return ""
         }
+
+        fun saveProfileImage(context: Context, base64String: String) {
+            try {
+                val imageBytes = Base64.decode(base64String, Base64.DEFAULT)
+                val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+
+                // Save bitmap to internal storage
+                val file = File(context.filesDir, "profile_image.png")
+                FileOutputStream(file).use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                }
+
+                // Save file path in SharedPreferences
+                val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                prefs.edit().putString(KEY_PROFILE_IMAGE_PATH, file.absolutePath).apply()
+
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        fun getProfileImagePath(context: Context): String? {
+            val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            return prefs.getString(KEY_PROFILE_IMAGE_PATH, null)
+        }
+        fun clearProfileImagePath(context: Context) {
+            val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            val path = prefs.getString(KEY_PROFILE_IMAGE_PATH, null)
+
+            // Delete old file if it exists
+            if (path != null) {
+                val file = File(path)
+                if (file.exists()) {
+                    file.delete()
+                }
+            }
+
+            // Clear only this key from SharedPreferences
+            prefs.edit().remove(KEY_PROFILE_IMAGE_PATH).apply()
+        }
+
+
 
 
     }

@@ -28,5 +28,9 @@ class Regularisation : AppCompatActivity() {
         }
     }
 
+    override fun onBackPressed() {
+        super.onBackPressed()
+    }
+
 
 }

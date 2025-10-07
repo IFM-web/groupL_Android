@@ -298,7 +298,7 @@ class CheckListForHousekeeping : AppCompatActivity(), CheckListAdapter.Clicked {
     }
 
     override fun onBackPressed() {
-        val intent = Intent(this@CheckListForHousekeeping, MainActivity::class.java)
+        val intent = Intent(this@CheckListForHousekeeping, TaskProfileScreen::class.java)
         intent.putExtra("mPIN", pin)
         intent.putExtra("empName", empName)
         intent.putExtra("empId", empId)

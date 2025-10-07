@@ -48,7 +48,7 @@ class LeaveScreen : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
-        startActivity(Intent(this@LeaveScreen, MainActivity::class.java))
+       // startActivity(Intent(this@LeaveScreen, MainActivity::class.java))
         super.onBackPressed()
     }
 

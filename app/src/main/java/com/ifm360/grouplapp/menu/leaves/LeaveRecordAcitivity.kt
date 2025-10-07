@@ -92,8 +92,7 @@ class LeaveRecordAcitivity : AppCompatActivity() {
 
         }
         binding.backIv.setOnClickListener {
-            startActivity(Intent(this@LeaveRecordAcitivity, LeaveScreen::class.java))
-            finish()
+            onBackPressed()
 
         }
 
@@ -151,7 +150,7 @@ class LeaveRecordAcitivity : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
-        startActivity(Intent(this@LeaveRecordAcitivity, LeaveScreen::class.java))
+     //   startActivity(Intent(this@LeaveRecordAcitivity, LeaveScreen::class.java))
         super.onBackPressed()
     }
 }

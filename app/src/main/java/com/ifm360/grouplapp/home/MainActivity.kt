@@ -16,6 +16,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -32,7 +33,11 @@ import com.ifm360.grouplapp.common.UtilModel
 import com.ifm360.grouplapp.databinding.MainActivityBinding
 import com.ifm360.grouplapp.ifm.MyTaskFragment
 import com.ifm360.grouplapp.menu.MenuFragment
+import com.ifm360.grouplapp.menu.attendregular.AttenRegulFragment
+import com.ifm360.grouplapp.menu.attendregular.AttendRegularisation
 import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
+import com.ifm360.grouplapp.menu.leaves.LeaveFragment
+import com.ifm360.grouplapp.menu.musters.MustersDate
 import com.ifm360.grouplapp.menu.runner.dashBoard.RunnerDashboard
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.task.OldTaskFragment
@@ -47,6 +52,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var oldTaskFragment: OldTaskFragment
     private lateinit var menuFragment: MenuFragment
     private lateinit var runnerFragment:RunnerDashboard
+    private lateinit var leaveFragment: LeaveFragment
+    private lateinit var attenRegulFragment:AttenRegulFragment
 
     private var otp: String? = null
     private var otpFromLogin: String? = null
@@ -103,6 +110,8 @@ class MainActivity : AppCompatActivity() {
         myTaskFragment = createTaskFragment()
         oldTaskFragment = createOldTaskFragment()
         runnerFragment = createRunnerDashBoardFragment()
+        leaveFragment = createLeaveFragment()
+        attenRegulFragment = createAttenRegulFragment()
 
 
 
@@ -113,7 +122,20 @@ class MainActivity : AppCompatActivity() {
                     addFragment(homeFragment)
                     true
                 }
-                R.id.navigation_musters -> {
+                R.id.navigation_leaves -> {
+                    addFragment(leaveFragment)
+                    true
+                }
+                R.id.navigation_muster -> {
+                    val intent = Intent(this@MainActivity, MustersDate::class.java)
+                    startActivity(intent)
+                    true
+                }
+                R.id.navigation_attRegu -> {
+                  addFragment(attenRegulFragment)
+                    true
+                }
+                /*R.id.navigation_musters -> {
                     if(SaveUsersInSharedPreference.getCompanyCode(this@MainActivity)== "v19" || SaveUsersInSharedPreference.getCompanyCode(this@MainActivity) == "GroupL-InternalN"){
                         addFragment(myTaskFragment)
                         true
@@ -122,21 +144,21 @@ class MainActivity : AppCompatActivity() {
                         false
                     }
 
-                }
-                R.id.navigation_mydocs -> {
+                }*/
+               /* R.id.navigation_mydocs -> {
                     ///if(SaveUsersInSharedPreference.getCompanyCode(this@MainActivity) != "GroupL-InternalN"){
                         addFragment(oldTaskFragment)
                         true
 
-                   /* } else {
+                   *//* } else {
                         false
-                    }*/
-                }
+                    }*//*
+                }*/
                 R.id.navigation_menu -> {
                     addFragment(menuFragment)
                     true
                 }
-                R.id.navigation_goCrew-> {
+               /* R.id.navigation_goCrew-> {
                     if(CommonClass.checkLogin(this@MainActivity)){
                         addFragment(runnerFragment)
                         true
@@ -144,7 +166,7 @@ class MainActivity : AppCompatActivity() {
                         false
                     }
 
-                }
+                }*/
                 else -> false
             }
         }
@@ -214,6 +236,25 @@ class MainActivity : AppCompatActivity() {
             else -> RunnerDashboard.newInstance(UserObject.userPin, UserObject.userId)
         }
     }
+    private fun createLeaveFragment(): LeaveFragment {
+        return when {
+            otp != null -> LeaveFragment.newInstance(otp.toString(), empNumber.toString())
+            otpFromLogin != null -> LeaveFragment.newInstance(otpFromLogin.toString(), empNumber.toString())
+            otpFromsignUp != null -> LeaveFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
+            pinFromSignin != null -> LeaveFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
+            else -> LeaveFragment.newInstance(UserObject.userPin, UserObject.userId)
+        }
+    }
+
+    private fun createAttenRegulFragment(): AttenRegulFragment {
+        return when {
+            otp != null -> AttenRegulFragment.newInstance(otp.toString(), empNumber.toString())
+            otpFromLogin != null -> AttenRegulFragment.newInstance(otpFromLogin.toString(), empNumber.toString())
+            otpFromsignUp != null ->AttenRegulFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
+            pinFromSignin != null ->AttenRegulFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
+            else -> AttenRegulFragment.newInstance(UserObject.userPin, UserObject.userId)
+        }
+    }
 
     private fun addFragment(fragment: Fragment) {
         Handler().post {
@@ -243,7 +284,7 @@ class MainActivity : AppCompatActivity() {
                 dialogBuilder.show()
             }
 
-            is MyTaskFragment, is ERegisterFragment, is MenuFragment ,is RunnerDashboard -> {
+            is MyTaskFragment, is ERegisterFragment, is MenuFragment ,is RunnerDashboard , is AttenRegulFragment , is LeaveFragment-> {
                 addFragment(homeFragment)
                 binding.bottomNavigation.selectedItemId = R.id.navigation_home
             }

@@ -215,7 +215,7 @@ class LeaveReasonScreen : AppCompatActivity(), DatePickerDialog.OnDateSetListene
     }
 
     override fun onBackPressed() {
-        startActivity(Intent(this@LeaveReasonScreen, LeaveScreen::class.java))
         super.onBackPressed()
     }
+
 }

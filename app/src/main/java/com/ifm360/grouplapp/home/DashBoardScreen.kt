@@ -1,9 +1,13 @@
 package com.ifm360.grouplapp.home
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.widget.Toast
@@ -34,6 +38,8 @@ import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.io.File
+import java.io.FileOutputStream
 
 class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterface {
     private lateinit var binding: ActivityDashBoardScreenBinding
@@ -42,8 +48,6 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
     private lateinit var retrofitInstance:ApiInterface
     private lateinit var addAccountAdapter: AddAccountAdapter
     private lateinit var retrofitInstance2:ApiInterface
-
-
     private var mobileNumber: String? = null
     private var empNumber: String? = null
     private var empName: String? = null
@@ -227,6 +231,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
     }
 
     private fun loginUser(pin:String,empId:String){
+        SaveUsersInSharedPreference.clearProfileImagePath(this@DashBoardScreen)
         transparentProgressDialog.show()
         retrofitInstance.loginByemployeeId("sams",empId,pin,
             CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@DashBoardScreen)!!).enqueue(object : Callback<LoginByPINResponse?> {
@@ -250,7 +255,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                         val sessionID = response.body()?.get(0)?.UserSessionID.toString()
                         val runnerUserId = response.body()?.get(0)?.dex_runner_username.toString()
                         if(isRunner == "True") {
-                            callRunnerSession(runnerUserId,sessionID)
+                          //  callRunnerSession(runnerUserId,sessionID)
 
                             SaveUsersInSharedPreference.updateUser(this@DashBoardScreen, usersList)
 
@@ -259,6 +264,10 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                                 this@DashBoardScreen,
                                 companyCode
                             )
+                            val empImageBase64 = response.body()?.get(0)?.ImageBase64String ?: ""
+                            if (empImageBase64.isNotEmpty()) {
+                                SaveUsersInSharedPreference.saveProfileImage(this@DashBoardScreen, empImageBase64)
+                            }
                             val intent = Intent(this@DashBoardScreen, MainActivity::class.java)
                             intent.putExtra("empId", empNumber)
                             intent.putExtra("mPIN", pin)
@@ -278,6 +287,11 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                                 this@DashBoardScreen,
                                 companyCode
                             )
+                            val empImageBase64 = response.body()?.get(0)?.ImageBase64String ?: ""
+                            if (empImageBase64.isNotEmpty()) {
+                                SaveUsersInSharedPreference.saveProfileImage(this@DashBoardScreen, empImageBase64)
+                               // SaveUsersInSharedPreference.saveProfileImage(this@DashBoardScreen, empImageBase64)
+                            }
                             val intent = Intent(this@DashBoardScreen, MainActivity::class.java)
                             intent.putExtra("empId", empNumber)
                             intent.putExtra("mPIN", pin)
@@ -309,6 +323,9 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
             }
         })
     }
+
+
+
 
     private fun callRunnerSession(userName:String,sessionToken:String) {
         // Cm.savePreference(this,"startKm",binding!!.km.text.toString())

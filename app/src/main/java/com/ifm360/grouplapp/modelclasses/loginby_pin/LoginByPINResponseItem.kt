@@ -18,6 +18,8 @@ data class LoginByPINResponseItem(
    var CompanyCode:String = "",
    var Isrunnner:String = "",
    var dex_runner_username:String = "",
-   var UserSessionID:String = ""
+   var UserSessionID:String = "",
+   var EmpImage:String = "",
+   var ImageBase64String:String = ""
 
 )

@@ -9,6 +9,9 @@ import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
 import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
 import com.ifm360.grouplapp.ifm.visits.CheckListFm
 import com.ifm360.grouplapp.menu.attendregular.AttendRegulStatusListResponse
+import com.ifm360.grouplapp.menu.material.response.MaterialNameResponse
+import com.ifm360.grouplapp.menu.material.response.MaterialPriceResponse
+import com.ifm360.grouplapp.menu.material.response.MaterialUnitResponse
 import com.ifm360.grouplapp.menu.musters.AttendanceMusterResponse
 import com.ifm360.grouplapp.modelclasses.LeaveRecordResponseItem
 import com.ifm360.grouplapp.modelclasses.attendance_response.AttendanceResponse
@@ -447,6 +450,25 @@ interface ApiInterface {
     ): Call<JsonElement>
 
     @FormUrlEncoded
+    @POST("OutDuty")
+    fun applyForOutDuty(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("AsmtID") AsmtID: String,
+        @Field("ClientSiteName") ClientSiteName: String,
+        @Field("EmployeeID") EmployeeID: String,
+        @Field("EmployeeName") EmployeeName: String,
+        @Field("Designation") Designation: String,
+        @Field("LocationAutoID") LocationAutoID: String,
+        @Field("Date") Date: String,
+        @Field("FromTime") FromTime: String,
+        @Field("ToTime") ToTime: String,
+        @Field("Remarks") Remarks: String,
+        @Field("ShiftCode") ShiftCode: String,
+        @Field("ShiftDetails") ShiftDetails: String
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
     @POST("InsertVisitChecklistSmartFMJson")
     fun insertVisitCkl(
         @Field("connectionKey") connectionKey: String,
@@ -841,6 +863,40 @@ interface ApiInterface {
         @Field("connectionKey") connectionKey: String,
         @Field("UserID") UserID: String,
         @Field("LocationAutoID") LocationAutoID: String,
+    ): Call<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("GetMaterialName")
+    fun getMaterialName(
+        @Field("connectionKey") connectionKey: String,
+    ): Call<List<MaterialNameResponse>>
+
+    @FormUrlEncoded
+    @POST("GetMaterialPrice")
+    fun getMaterialPrice(
+        @Field("connectionKey") connectionKey: String,
+        @Field("MaterialID") MaterialID: String,
+    ): Call<List<MaterialPriceResponse>>
+
+    @FormUrlEncoded
+    @POST("GetMaterialUnit")
+    fun getMaterialUnit(
+        @Field("connectionKey") connectionKey: String,
+    ): Call<List<MaterialUnitResponse>>
+
+    @FormUrlEncoded
+    @POST("GetMaterialBudget")
+    fun getMaterialBudget(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("SiteID") SiteID: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("InsertMaterialRequisition")
+    fun insertMaterialRequisition(
+        @Field("connectionKey") connectionKey: String,
+        @Field("Json") Json: String,
     ): Call<JsonElement>
 
 }

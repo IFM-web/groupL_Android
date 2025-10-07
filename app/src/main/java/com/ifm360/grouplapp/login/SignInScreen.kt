@@ -89,6 +89,7 @@ class SignInScreen : AppCompatActivity() {
     }
 
     private fun loginByEmployeeId(empId: String, pin: String) {
+        SaveUsersInSharedPreference.clearProfileImagePath(this)
         transparentProgressDialog.show()
         retrofitInstance.loginByemployeeId("sams", empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignInScreen)!!)
             .enqueue(object : Callback<LoginByPINResponse?> {
@@ -123,6 +124,10 @@ class SignInScreen : AppCompatActivity() {
                                     this@SignInScreen,
                                     companyCode
                                 )
+                                val empImageBase64 = response.body()?.get(0)?.ImageBase64String ?: ""
+                                if (empImageBase64.isNotEmpty()) {
+                                    SaveUsersInSharedPreference.saveProfileImage(this@SignInScreen, empImageBase64)
+                                }
 
                                 val intent = Intent(this@SignInScreen, MainActivity::class.java)
                                 intent.putExtra("pinFromSignin", pin)
@@ -146,6 +151,10 @@ class SignInScreen : AppCompatActivity() {
                                     this@SignInScreen,
                                     companyCode
                                 )
+                                val empImageBase64 = response.body()?.get(0)?.ImageBase64String ?: ""
+                                if (empImageBase64.isNotEmpty()) {
+                                    SaveUsersInSharedPreference.saveProfileImage(this@SignInScreen, empImageBase64)
+                                }
 
                                 val intent = Intent(this@SignInScreen, MainActivity::class.java)
                                 intent.putExtra("pinFromSignin", pin)

@@ -95,9 +95,9 @@ class LeaveStatusActivity : AppCompatActivity() {
 
         }
         binding.backIv.setOnClickListener {
-            startActivity(Intent(this@LeaveStatusActivity, LeaveScreen::class.java))
-            finish()
-
+           // startActivity(Intent(this@LeaveStatusActivity, LeaveScreen::class.java))
+           // finish()
+            onBackPressed()
         }
 
     }
@@ -191,7 +191,7 @@ class LeaveStatusActivity : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
-        startActivity(Intent(this@LeaveStatusActivity, LeaveScreen::class.java))
+        //startActivity(Intent(this@LeaveStatusActivity, LeaveScreen::class.java))
         super.onBackPressed()
     }
 }

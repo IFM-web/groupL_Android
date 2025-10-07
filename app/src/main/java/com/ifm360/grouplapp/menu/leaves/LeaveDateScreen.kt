@@ -18,6 +18,7 @@ import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.databinding.ActivityLeaveDateScreenBinding
 import com.google.gson.JsonElement
+import com.ifm360.grouplapp.home.MainActivity
 import com.prolificinteractive.materialcalendarview.CalendarDay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -149,7 +150,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
 
 
         doneBtn.setOnClickListener {
-            startActivity(Intent(this@LeaveDateScreen, LeaveScreen::class.java))
+            startActivity(Intent(this@LeaveDateScreen, MainActivity::class.java))
             finish()
             dialog.dismiss()
         }
@@ -169,7 +170,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
 
     }
     override fun onBackPressed() {
-        startActivity(Intent(this@LeaveDateScreen, LeaveReasonScreen::class.java))
+       // startActivity(Intent(this@LeaveDateScreen, LeaveReasonScreen::class.java))
         super.onBackPressed()
     }
 

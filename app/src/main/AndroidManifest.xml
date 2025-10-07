@@ -4,7 +4,7 @@
 
     <uses-sdk
         android:minSdkVersion="24"
-        android:targetSdkVersion="34"
+        android:targetSdkVersion="36"
         tools:ignore="GradleOverrides" />
 
     <uses-feature
@@ -53,6 +53,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.IFMApp"
         tools:targetApi="31">
+        <activity
+            android:name=".menu.material.MaterialHome"
+            android:exported="false" />
+        <activity
+            android:name=".menu.material.MaterialReqActivity"
+            android:exported="false" />
         <activity
             android:name=".menu.maintenance.valueAddedServices.LuxLevel"
             android:exported="false" />

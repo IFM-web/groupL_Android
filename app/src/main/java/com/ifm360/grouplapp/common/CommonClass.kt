@@ -147,7 +147,7 @@ object CommonClass {
             if (ctx != null) {
                 val pInfo: PackageInfo =
                     ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-                version = pInfo.versionName
+                version = pInfo.versionName.toString()
             }
         } catch (e: Exception) {
             e.printStackTrace()

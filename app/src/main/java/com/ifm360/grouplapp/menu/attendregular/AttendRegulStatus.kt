@@ -96,8 +96,7 @@ class AttendRegulStatus : AppCompatActivity() {
 
         }
         binding.backIv.setOnClickListener {
-            startActivity(Intent(this@AttendRegulStatus,Regularisation::class.java))
-            finish()
+            onBackPressed()
 
         }
     }
@@ -154,9 +153,7 @@ class AttendRegulStatus : AppCompatActivity() {
 
     override fun onBackPressed() {
         super.onBackPressed()
-        val intent = Intent(this@AttendRegulStatus, Regularisation::class.java)
-        startActivity(intent)
-        finish()
+
     }
 
 

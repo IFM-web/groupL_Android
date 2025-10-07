@@ -121,7 +121,7 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                                 val sessionID = response.body()?.get(0)?.UserSessionID.toString()
                                 val runnerUserId = response.body()?.get(0)?.dex_runner_username.toString()
                                 if(isRunner == "True"){
-                                    callRunnerSession(runnerUserId,sessionID)
+                                //    callRunnerSession(runnerUserId,sessionID)
                                     SaveUsersInSharedPreference.addUserIfNotExists(
                                         this@LoginByPinMobileScreen,
                                         usersList,

@@ -1,6 +1,7 @@
 package com.ifm360.grouplapp.task
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -25,6 +26,7 @@ import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -56,6 +58,16 @@ class TaskProfileScreen : AppCompatActivity() {
         siteNamesList = ArrayList()
 
         Log.d("TAGGGGGGGG", "onCreate: task profile screen...............$empId")
+
+        val imagePath = SaveUsersInSharedPreference.getProfileImagePath(this@TaskProfileScreen)
+        if (!imagePath.isNullOrEmpty()) {
+            val file = File(imagePath)
+            if (file.exists()) {
+                val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+                binding.profilePic.setImageBitmap(bitmap)
+
+            }
+        }
 
 
     }
@@ -273,18 +285,26 @@ class TaskProfileScreen : AppCompatActivity() {
                         binding.progressBar.visibility = View.GONE
                     } else {
                         CustomToast.showToast(this@TaskProfileScreen, "No Checklist Found For This Site")
+                        binding.progressBar.visibility = View.GONE
+
                     }
                 } else {
                     previousTaskLists.clear()
                     todoTaskList.clear()
                     upComingTaskList.clear()
-                    addFragment(TodoTaskFragment(siteSelect.toString(), todoTaskList))
+                  //  addFragment(TodoTaskFragment(siteSelect.toString(), todoTaskList))
+                    CustomToast.showToast(this@TaskProfileScreen, "No Checklist Found For This Site")
+                    binding.progressBar.visibility = View.GONE
+
+
 
                 }
             }
 
             override fun onFailure(call: Call<TaskApiResponse?>, t: Throwable) {
                 CustomToast.showToast(this@TaskProfileScreen, t.localizedMessage)
+                binding.progressBar.visibility = View.GONE
+
             }
         })
     }
