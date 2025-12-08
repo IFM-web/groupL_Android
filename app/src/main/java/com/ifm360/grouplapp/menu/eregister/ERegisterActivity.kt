@@ -26,7 +26,6 @@ import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.databinding.ActivityAttendRegulStatusBinding
 import com.ifm360.grouplapp.databinding.ActivityEregisterBinding
-import com.ifm360.grouplapp.databinding.ActivityRegularisationBinding
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GeoMappedResponse
 import com.ifm360.grouplapp.modelclasses.verifymobile.VerifyOtpResponse

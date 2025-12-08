@@ -25,6 +25,7 @@ import com.ifm360.grouplapp.databinding.ActivityScheduleTaskScreenBinding
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.GlobalLocation
 import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.ifm.IfmActivity
 import okhttp3.ResponseBody
 import org.json.JSONArray
 import org.json.JSONException
@@ -67,7 +68,7 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
         }*/
 
         binding.navIcon.setOnClickListener {
-            val intent = Intent(this@ScheduleTaskScreen, MainActivity::class.java)
+            val intent = Intent(this@ScheduleTaskScreen, IfmActivity::class.java)
             startActivity(intent)
             finish()
         }
@@ -103,7 +104,7 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
                                 // Check if the response contains the "No Site available" message
                                 if (clientSites.isNotEmpty() && clientSites[0].MessageID == "0") {
                                     CustomToast.showToast(this@ScheduleTaskScreen,"No Site available within the current location !!")
-                                    startActivity(Intent(this@ScheduleTaskScreen, MainActivity::class.java))
+                                    startActivity(Intent(this@ScheduleTaskScreen, IfmActivity::class.java))
                                     finish()
 
                                 } else {
@@ -111,14 +112,14 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
                                 }
                             } ?: run {
                                 Toast.makeText(this@ScheduleTaskScreen, "Response is empty", Toast.LENGTH_SHORT).show()
-                                startActivity(Intent(this@ScheduleTaskScreen, MainActivity::class.java))
+                                startActivity(Intent(this@ScheduleTaskScreen, IfmActivity::class.java))
                                 finish()
                             }
                         } else {
                             binding.progressBar.visibility = View.GONE
                             Toast.makeText(this@ScheduleTaskScreen, "Failed to fetch client sites", Toast.LENGTH_SHORT).show()
                             Log.e("AttendRegularisation", "Failed to fetch client sites: ${response.code()}")
-                            startActivity(Intent(this@ScheduleTaskScreen, MainActivity::class.java))
+                            startActivity(Intent(this@ScheduleTaskScreen, IfmActivity::class.java))
                             finish()
                         }
                     }
@@ -251,7 +252,7 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
 
 
     override fun onBackPressed() {
-        val intent = Intent(this@ScheduleTaskScreen, MainActivity::class.java)
+        val intent = Intent(this@ScheduleTaskScreen, IfmActivity::class.java)
         startActivity(intent)
         finish()
         super.onBackPressed()

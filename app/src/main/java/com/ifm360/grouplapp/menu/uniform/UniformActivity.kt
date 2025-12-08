@@ -67,7 +67,7 @@ class UniformActivity : AppCompatActivity() {
                             val checkListResponseItems = Gson().fromJson(jsonArray, Array<UniformItems>::class.java).toList()
                             checkListItems.clear()
                             checkListItems.addAll(checkListResponseItems)
-                            uniformAdapter = UniformAdapter(checkListItems) { item, position ->
+                            uniformAdapter = UniformAdapter(this@UniformActivity,checkListItems) { item, position ->
                                 selectedItem = item
                                 selectedPosition = position
                                 dispatchTakePictureIntent()
@@ -128,7 +128,8 @@ class UniformActivity : AppCompatActivity() {
             UserObject.locationAutoId,
             UserObject.userId,
             imageString,
-            selectedItem!!.UniformItem
+            selectedItem!!.UniformItem,
+            selectedItem!!.Quantity.toString()
         )
             .enqueue(object : Callback<JsonElement?> {
                 override fun onResponse(

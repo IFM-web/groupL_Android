@@ -138,4 +138,10 @@
     <string name="alert">Alert</string>
     <string name="areYouSure">Are your sure you want to end your Trip?</string>
     <string name="okay">Okay</string>
+    <string-array name="quantity_array">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
 </resources>

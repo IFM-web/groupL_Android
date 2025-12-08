@@ -17,6 +17,7 @@ import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.databinding.ActivityTicketBinding
 import com.ifm360.grouplapp.home.DashBoardScreen
 import com.ifm360.grouplapp.home.MainActivity
+import com.ifm360.grouplapp.ifm.IfmActivity
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -52,7 +53,7 @@ class TicketActivity : AppCompatActivity() {
         }
 
         binding.navIcon.setOnClickListener {
-            startActivity(Intent(this@TicketActivity, MainActivity::class.java))
+            startActivity(Intent(this@TicketActivity, IfmActivity::class.java))
             finish()
         }
 

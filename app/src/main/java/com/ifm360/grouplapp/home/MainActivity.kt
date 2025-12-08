@@ -37,6 +37,7 @@ import com.ifm360.grouplapp.menu.attendregular.AttenRegulFragment
 import com.ifm360.grouplapp.menu.attendregular.AttendRegularisation
 import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
 import com.ifm360.grouplapp.menu.leaves.LeaveFragment
+import com.ifm360.grouplapp.menu.musters.MusterFragment
 import com.ifm360.grouplapp.menu.musters.MustersDate
 import com.ifm360.grouplapp.menu.runner.dashBoard.RunnerDashboard
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
@@ -52,8 +53,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var oldTaskFragment: OldTaskFragment
     private lateinit var menuFragment: MenuFragment
     private lateinit var runnerFragment:RunnerDashboard
-    private lateinit var leaveFragment: LeaveFragment
+    private lateinit var onDutyFragment: OnDutyFragment
     private lateinit var attenRegulFragment:AttenRegulFragment
+    private lateinit var musterFragment: MusterFragment
 
     private var otp: String? = null
     private var otpFromLogin: String? = null
@@ -110,8 +112,9 @@ class MainActivity : AppCompatActivity() {
         myTaskFragment = createTaskFragment()
         oldTaskFragment = createOldTaskFragment()
         runnerFragment = createRunnerDashBoardFragment()
-        leaveFragment = createLeaveFragment()
+        onDutyFragment = createOnDutyFragment()
         attenRegulFragment = createAttenRegulFragment()
+        musterFragment = createMusterFragment()
 
 
 
@@ -123,12 +126,13 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.navigation_leaves -> {
-                    addFragment(leaveFragment)
+                    addFragment(onDutyFragment)
                     true
                 }
                 R.id.navigation_muster -> {
-                    val intent = Intent(this@MainActivity, MustersDate::class.java)
-                    startActivity(intent)
+                    addFragment(musterFragment)
+                   /* val intent = Intent(this@MainActivity, MustersDate::class.java)
+                    startActivity(intent)*/
                     true
                 }
                 R.id.navigation_attRegu -> {
@@ -236,13 +240,13 @@ class MainActivity : AppCompatActivity() {
             else -> RunnerDashboard.newInstance(UserObject.userPin, UserObject.userId)
         }
     }
-    private fun createLeaveFragment(): LeaveFragment {
+    private fun createOnDutyFragment(): OnDutyFragment {
         return when {
-            otp != null -> LeaveFragment.newInstance(otp.toString(), empNumber.toString())
-            otpFromLogin != null -> LeaveFragment.newInstance(otpFromLogin.toString(), empNumber.toString())
-            otpFromsignUp != null -> LeaveFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
-            pinFromSignin != null -> LeaveFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
-            else -> LeaveFragment.newInstance(UserObject.userPin, UserObject.userId)
+            otp != null -> OnDutyFragment.newInstance(otp.toString(), empNumber.toString())
+            otpFromLogin != null -> OnDutyFragment.newInstance(otpFromLogin.toString(), empNumber.toString())
+            otpFromsignUp != null -> OnDutyFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
+            pinFromSignin != null -> OnDutyFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
+            else -> OnDutyFragment.newInstance(UserObject.userPin, UserObject.userId)
         }
     }
 
@@ -253,6 +257,15 @@ class MainActivity : AppCompatActivity() {
             otpFromsignUp != null ->AttenRegulFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
             pinFromSignin != null ->AttenRegulFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
             else -> AttenRegulFragment.newInstance(UserObject.userPin, UserObject.userId)
+        }
+    }
+    private fun createMusterFragment(): MusterFragment {
+        return when {
+            otp != null -> MusterFragment.newInstance(otp.toString(), empNumber.toString())
+            otpFromLogin != null -> MusterFragment.newInstance(otpFromLogin.toString(), empNumber.toString())
+            otpFromsignUp != null ->MusterFragment.newInstance(otpFromsignUp.toString(), empNumber.toString())
+            pinFromSignin != null ->MusterFragment.newInstance(pinFromSignin.toString(), empNumber.toString())
+            else -> MusterFragment.newInstance(UserObject.userPin, UserObject.userId)
         }
     }
 
@@ -284,7 +297,7 @@ class MainActivity : AppCompatActivity() {
                 dialogBuilder.show()
             }
 
-            is MyTaskFragment, is ERegisterFragment, is MenuFragment ,is RunnerDashboard , is AttenRegulFragment , is LeaveFragment-> {
+            is MyTaskFragment, is ERegisterFragment, is MenuFragment ,is RunnerDashboard , is AttenRegulFragment,is MusterFragment , is OnDutyFragment-> {
                 addFragment(homeFragment)
                 binding.bottomNavigation.selectedItemId = R.id.navigation_home
             }

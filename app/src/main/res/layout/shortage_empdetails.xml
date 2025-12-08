@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_margin="10dp"
+    android:background="@drawable/task_buttons_back_white"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/serialNo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/circle_round"
+            android:backgroundTint="@color/blue_task"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/roboto"
+            android:padding="10dp"
+            android:text="01"
+            android:textColor="@color/white"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/rllout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="5dp"
+            android:padding="3dp"
+
+            android:orientation="vertical">
+
+
+            <TextView
+                android:id="@+id/empName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Employee Name : Mayank Gupta"
+                android:fontFamily="@font/roboto"
+                android:textColor="@color/black"
+                android:textSize="15sp" />
+
+
+            <TextView
+                android:id="@+id/empId"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Employee No : "
+                android:fontFamily="@font/roboto"
+
+                android:textColor="@color/black"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto"
+                android:text="Status :"
+                android:textColor="@color/black"
+                android:textSize="15sp"  />
+
+
+
+        </LinearLayout>
+
+
+
+
+
+    </LinearLayout>
+
+
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="10dp"
+        android:background="#DAD8D8"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:paddingStart="5dp"
+        android:paddingTop="5dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Duty Details :"
+            android:textColor="@color/black"
+            android:textSize="18dp" />
+
+
+
+
+        <TextView
+            android:id="@+id/dateTvR"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Date : "
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/shift"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Shift : "
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+
+        <TextView
+            android:id="@+id/inTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="In Time :"
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+
+        <TextView
+            android:id="@+id/outTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Out Time : "
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+
+
+        <TextView
+            android:id="@+id/workingHours"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Working Hours : "
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="10dp"
+        android:background="#DAD8D8"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"/>
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:paddingStart="5dp"
+        android:paddingTop="5dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/requestorName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Employee Mapping Details :"
+            android:textColor="@color/black"
+            android:textSize="18dp" />
+
+
+        <TextView
+            android:id="@+id/companyName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Company :"
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/region"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Region : "
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/branch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Branch : "
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/customerNameTv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Customer Name : "
+            android:fontFamily="@font/roboto"
+            android:textColor="@color/a676767"
+            android:textSize="15sp"/>
+
+
+
+
+
+        <TextView
+            android:id="@+id/siteName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto"
+            android:text="Site Name : "
+            android:layout_marginBottom="5dp"
+            android:textColor="@color/a676767"
+            android:textSize="15sp" />
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -19,13 +19,18 @@ import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.apiinterface.RetrofitInstanceC
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.databinding.FragmentMenuBinding
-import com.ifm360.grouplapp.menu.attendregular.Regularisation
+import com.ifm360.grouplapp.ifm.IfmActivity
 import com.ifm360.grouplapp.menu.eregister.ERegisterActivity
 import com.ifm360.grouplapp.menu.maintenance.MaintenanceActivity
 import com.ifm360.grouplapp.menu.material.MaterialHome
 import com.ifm360.grouplapp.menu.material.MaterialReqActivity
 import com.ifm360.grouplapp.menu.musters.MustersDate
 import com.ifm360.grouplapp.menu.profile.ProfileDetails
+import com.ifm360.grouplapp.menu.report.ShortageDashboardActivity
+import com.ifm360.grouplapp.menu.resgination.ApplyResignationActivity
+import com.ifm360.grouplapp.menu.resgination.ReginationUpdateActivity
+import com.ifm360.grouplapp.menu.resgination.ResgRequestActivity
+import com.ifm360.grouplapp.menu.resgination.ResginationActivity
 import com.ifm360.grouplapp.menu.salary.AppoinmentLetter
 import com.ifm360.grouplapp.menu.salary.SalaryScreen
 import com.ifm360.grouplapp.menu.uniform.UniformActivity
@@ -85,6 +90,18 @@ class MenuFragment : Fragment() {
                 designation = user.designation
             }
         }
+        if(SaveUsersInSharedPreference.getCompanyCode(requireContext())== "MMPL" || SaveUsersInSharedPreference.getCompanyCode(requireContext()) == "GroupL-InternalN"){
+            binding.rnM.visibility = View.VISIBLE
+            binding.ifm.visibility = View.VISIBLE
+            binding.rsignRequestll.visibility = View.VISIBLE
+            binding.shortageDb.visibility = View.VISIBLE
+
+        } else {
+            binding.rnM.visibility = View.GONE
+            binding.ifm.visibility = View.GONE
+            binding.rsignRequestll.visibility = View.GONE
+            binding.shortageDb.visibility = View.GONE
+        }
 
         binding.leavesBtm.setOnClickListener {
             val intent = Intent(requireContext(), LeaveScreen::class.java)
@@ -93,27 +110,19 @@ class MenuFragment : Fragment() {
             startActivity(intent)
         }
 
-        binding.attendaceRegulM.setOnClickListener {
-            val intent = Intent(requireContext(), Regularisation::class.java)
-            intent.putExtra("mPIN", pin)
-            intent.putExtra("empName", username)
-            startActivity(intent)
-        }
+        binding.ifm.setOnClickListener {
+            if(SaveUsersInSharedPreference.getCompanyCode(requireContext())== "MMPL" || SaveUsersInSharedPreference.getCompanyCode(requireContext()) == "GroupL-InternalN"){
+                val intent = Intent(requireContext(), IfmActivity::class.java)
+                intent.putExtra("mPIN", pin)
+                intent.putExtra("empName", username)
+                startActivity(intent)
 
-        binding.eRegister.setOnClickListener {
-            val intent = Intent(requireContext(), ERegisterActivity::class.java)
-            intent.putExtra("mPIN", pin)
-            intent.putExtra("empName", username)
-            startActivity(intent)
+            } else {
+                CustomToast.showToast(requireContext(),"Not Allowed For This Company")
+            }
 
         }
-        binding.musters.setOnClickListener {
-            val intent = Intent(requireContext(), MustersDate::class.java)
-            intent.putExtra("mPIN", pin)
-            intent.putExtra("empName", username)
-            startActivity(intent)
 
-        }
         binding.eSalary.setOnClickListener {
             if(SaveUsersInSharedPreference.getClientCode(requireContext()) == "GL00120") {
                 CustomToast.showToast(requireContext(),"Not Available")
@@ -140,10 +149,30 @@ class MenuFragment : Fragment() {
             startActivity(intent)
 
         }
+        binding.rsignll.setOnClickListener {
+            val intent = Intent(requireContext(), ApplyResignationActivity::class.java)
+            startActivity(intent)
+
+        }
+        binding.rsignRequestll.setOnClickListener {
+            val intent = Intent(requireContext(), ReginationUpdateActivity::class.java)
+            startActivity(intent)
+
+        }
+
 
         binding.rnM.setOnClickListener{
-            val intent = Intent(requireContext(), MaintenanceActivity::class.java)
-            startActivity(intent)
+            if(SaveUsersInSharedPreference.getCompanyCode(requireContext())== "MMPL" || SaveUsersInSharedPreference.getCompanyCode(requireContext()) == "GroupL-InternalN")
+            {
+                val intent = Intent(requireContext(), MaintenanceActivity::class.java)
+                startActivity(intent)
+
+            } else {
+                CustomToast.showToast(requireContext(),"Not Allowed For This Company")
+
+            }
+
+
 
         }
         binding.materialReq.setOnClickListener {
@@ -151,6 +180,13 @@ class MenuFragment : Fragment() {
             startActivity(intent)
 
         }
+        binding.shortageDb.setOnClickListener {
+            val intent = Intent(requireContext(), ShortageDashboardActivity::class.java)
+            startActivity(intent)
+
+        }
+
+
         binding.mytask.setOnClickListener {
             val fragment = OldTaskFragment()
             parentFragmentManager.beginTransaction()

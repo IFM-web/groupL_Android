@@ -1,6 +1,6 @@
 package com.ifm360.grouplapp.task
 
-import ViewPhotoHouseKeepingAdapter
+
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.util.Base64
@@ -23,6 +23,7 @@ import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.ifm360.grouplapp.task.ViewPhotoHouseKeepingAdapter
 
 class ViewHouseKeepingPhoto : AppCompatActivity() {
     private var siteSelect: String? = null

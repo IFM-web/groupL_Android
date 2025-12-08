@@ -1,6 +1,6 @@
 package com.ifm360.grouplapp.task
 
-import CheckListAdapter
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +13,7 @@ import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.databinding.ActivityCheckListForSecurityBinding
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
+import com.ifm360.grouplapp.task.CheckListAdapter
 
 class CheckListForSecurity : AppCompatActivity(), CheckListAdapter.Clicked {
     private lateinit var binding: ActivityCheckListForSecurityBinding

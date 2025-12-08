@@ -23,6 +23,7 @@ import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.databinding.ActivityQuestionListBinding
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.ifm.IfmActivity
 import okhttp3.ResponseBody
 import org.json.JSONArray
 import org.json.JSONException
@@ -138,7 +139,7 @@ class QuestionListActivity : AppCompatActivity() {
 
         }
         binding.navIcon.setOnClickListener {
-            startActivity(Intent(this@QuestionListActivity, MainActivity::class.java))
+            startActivity(Intent(this@QuestionListActivity, IfmActivity::class.java))
             finish()
         }
     }
@@ -476,7 +477,7 @@ class QuestionListActivity : AppCompatActivity() {
 
     override fun onBackPressed() {
         super.onBackPressed()
-        startActivity(Intent(this@QuestionListActivity, MainActivity::class.java))
+        startActivity(Intent(this@QuestionListActivity, IfmActivity::class.java))
         finish()
     }
 }

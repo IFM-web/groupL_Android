@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
     android:background="@color/appScreensBack"
-    tools:context=".menu.attendregular.Regularisation">
-
+    android:layout_height="match_parent"
+    tools:context=".menu.resgination.ApplyResignationActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/leavetxt_CL"
@@ -40,7 +39,7 @@
             android:fontFamily="@font/roboto"
             android:gravity="center"
             android:padding="6dp"
-            android:text="Attendance Regularisation"
+            android:text="Resignation"
             android:textColor="@color/black"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -50,8 +49,6 @@
             app:layout_constraintBottom_toBottomOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -81,7 +78,7 @@
 
 
                 <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/attendRegul"
+                    android:id="@+id/applyResignation"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
@@ -100,7 +97,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/roboto"
                         android:lineHeight="18sp"
-                        android:text="Request for Attendance Regularisation "
+                        android:text="Request for Resgination "
                         android:textColor="@color/black"
 
                         android:textSize="15sp"
@@ -123,7 +120,7 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/attendanceRegulStatus"
+                    android:id="@+id/resginStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
@@ -142,7 +139,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/roboto"
                         android:lineHeight="18sp"
-                        android:text="Attendance Regularisation Status"
+                        android:text="Resignation Request Status"
                         android:textColor="@color/black"
 
                         android:textSize="15sp"

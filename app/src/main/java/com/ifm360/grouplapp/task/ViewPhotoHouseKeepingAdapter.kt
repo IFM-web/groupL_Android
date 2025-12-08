@@ -1,3 +1,4 @@
+package com.ifm360.grouplapp.task
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap

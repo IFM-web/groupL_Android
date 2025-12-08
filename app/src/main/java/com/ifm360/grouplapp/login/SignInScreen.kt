@@ -20,6 +20,7 @@ import com.ifm360.grouplapp.modelclasses.loginby_pin.LoginByPINResponse
 import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListModel
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.CommonClass
+import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.services.CoM
 import org.json.JSONObject
 import retrofit2.Call
@@ -168,14 +169,17 @@ class SignInScreen : AppCompatActivity() {
                             }
 
                         } else {
-                            CommonClass.tryMessageStringOrCommonErrorMsg(this@SignInScreen,
+                            /*CommonClass.tryMessageStringOrCommonErrorMsg(this@SignInScreen,
                                 response.body()?.get(0)?.MessageString, defaultMsg = null)
-                            binding.progressBar.visibility = View.GONE
+                            binding.progressBar.visibility = View.GONE*/
+                            CustomToast.showToast(this@SignInScreen, "Invalid login details !!")
                         }
                     } else {
-                        CommonClass.tryMessageStringOrCommonErrorMsg(this@SignInScreen,
+                        /*CommonClass.tryMessageStringOrCommonErrorMsg(this@SignInScreen,
                             response.body()?.get(0)?.MessageString, defaultMsg = null)
-                        binding.progressBar.visibility = View.GONE
+                        binding.progressBar.visibility = View.GONE*/
+                        CustomToast.showToast(this@SignInScreen, "Invalid login details !!")
+
 
                     }
                     transparentProgressDialog.dismiss()

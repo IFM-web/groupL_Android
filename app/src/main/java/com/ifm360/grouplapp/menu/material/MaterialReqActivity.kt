@@ -73,6 +73,8 @@ class MaterialReqActivity : AppCompatActivity() {
         selectedAssmtId = intent.getStringExtra("asmtID").toString()
       //  selectedLocationId = intent.getStringExtra("locationId").toString()
         selectedCompanyCode = intent.getStringExtra("companyCode").toString()
+
+        println("clientCodeM $selctedClientCode, asmtID $selectedAssmtId, companyCode $selectedCompanyCode")
         getBudgetValue()
 
         // Quantity spinner
@@ -293,7 +295,7 @@ class MaterialReqActivity : AppCompatActivity() {
         retrofitInstance.getMaterialBudget(
             "sams",
             selctedClientCode,
-            selectedLocationId,
+            selectedAssmtId,
         )
             .enqueue(object : Callback<JsonElement?> {
                 override fun onResponse(

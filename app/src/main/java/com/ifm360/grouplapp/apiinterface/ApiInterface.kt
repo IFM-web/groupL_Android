@@ -13,6 +13,8 @@ import com.ifm360.grouplapp.menu.material.response.MaterialNameResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialPriceResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialUnitResponse
 import com.ifm360.grouplapp.menu.musters.AttendanceMusterResponse
+import com.ifm360.grouplapp.menu.resgination.ResgnRecordsResponse
+import com.ifm360.grouplapp.menu.resgination.ResignationDetailsList
 import com.ifm360.grouplapp.modelclasses.LeaveRecordResponseItem
 import com.ifm360.grouplapp.modelclasses.attendance_response.AttendanceResponse
 import com.ifm360.grouplapp.modelclasses.daily_attendance_model.DailyAttendanceModel
@@ -740,6 +742,16 @@ interface ApiInterface {
         @Field("Month") Month: String,
     ): Call<List<AttendRegulStatusListResponse>>
 
+    @FormUrlEncoded
+    @POST("OutDutyStatus")
+    fun getOutDutyStatus(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmployeeID") EmployeeID: String,
+        @Field("LocationAutoId") LocationAutoId: String,
+        @Field("Year") Year: String,
+        @Field("Month") Month: String,
+    ): Call<List<AttendRegulStatusListResponse>>
+
     @Headers("Content-Type:application/json")
     @POST("createRunnerTrip")
     fun getRunnerTrip(
@@ -839,6 +851,7 @@ interface ApiInterface {
         @Field("EmpID") EmpID: String,
         @Field("EmpBase64") EmpBase64: String,
         @Field("ItemName") ItemName: String,
+        @Field("Quantity") Quantity:String
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -897,6 +910,95 @@ interface ApiInterface {
     fun insertMaterialRequisition(
         @Field("connectionKey") connectionKey: String,
         @Field("Json") Json: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetResignationReason")
+    fun getResignationReason(
+        @Field("connectionKey") connectionKey: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("ApplyResignation")
+    fun applyResignation(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoID") LocationAutoID: String,
+        @Field("EmpID") EmpID: String,
+        @Field("EmpSign64") EmpSign64: String,
+        @Field("Reason") Reason:String,
+        @Field("PropsedLastDate") PropsedLastDate:String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetResignationStatus")
+    fun getResignationStatus(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpID") EmployeeID: String,
+        @Field("LocationAutoId") LocationAutoId: String,
+    ): Call<List<ResgnRecordsResponse>>
+
+    @FormUrlEncoded
+    @POST("GetResignationDetailsIncharge")
+    fun getResignationDetails(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpID") EmployeeID: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("AcceptResignation")
+    fun acceptResignation(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ResignationID") ResignationID: String,
+        @Field("LastDate") LastDate: String,
+        @Field("Remarks") Remarks: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("RejectResignation")
+    fun rejectResignation(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ResignationID") ResignationID: String,
+        @Field("Remarks") Remarks: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetShortageReportDashboard")
+    fun getShortageReportDashboard(
+        @Field("connectionKey") connectionKey: String,
+        @Field("Date") Date: String,
+        @Field("empID") empID: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetShortageReportDetails")
+    fun getShortageReportDetails(
+        @Field("connectionKey") connectionKey: String,
+        @Field("Date") Date: String,
+        @Field("empID") empID: String,
+        @Field("Status") Status: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetResignationLetterDetails")
+    fun getResignationLetterDetails(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ID") ID: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetResignationApproval")
+    fun getResignationApproval(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoId") LocationAutoId: String,
+        @Field("EmpID") EmpID: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("InsertResignationApproval")
+    fun insertResignationApproval(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoId") LocationAutoId: String,
+        @Field("EmpID") EmpID: String,
     ): Call<JsonElement>
 
 }

@@ -186,8 +186,7 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                                 }
                             } else {
                                 CustomToast.showToast(
-                                    this@LoginByPinMobileScreen,
-                                    response.body()?.get(0)?.MessageString.toString()
+                                    this@LoginByPinMobileScreen,"Invalid login details !!"
                                 )
                                 binding.employeeMobileEdt.isClickable = true
                                 binding.employeepinEdt.isClickable = true

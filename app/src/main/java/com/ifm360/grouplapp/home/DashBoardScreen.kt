@@ -126,7 +126,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
             }
 
             override fun onOTPComplete(otp: String) {
-                val userList = SaveUsersInSharedPreference.getList(this@DashBoardScreen)
+             ///   val userList = SaveUsersInSharedPreference.getList(this@DashBoardScreen)
         //        println("val of otp ${otp}")
               ///  for (mUser in userList) {
               ///      if (mUser.pin == otp && mUser.userName == empName) {
@@ -306,14 +306,14 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                         otpTextView.setOTP("")
                         response.body()?.get(0)?.MessageString?.let {
                             CustomToast.showToast(this@DashBoardScreen,
-                                it
+                                "Please enter correct PIN"
                             )
                            // SaveUsersInSharedPreference.removeUserByPin(this@DashBoardScreen,empId)
 
                         }
                     }
                 }else{
-                    CustomToast.showToast(this@DashBoardScreen,"Response Failed")
+                    CustomToast.showToast(this@DashBoardScreen,"Please enter correct PIN")
                 }
                 transparentProgressDialog.dismiss()
             }

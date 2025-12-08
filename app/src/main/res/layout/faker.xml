@@ -272,7 +272,7 @@
                     android:padding="20dp">
 
                     <ImageView
-                        android:id="@+id/addAccount_"
+                        android:id="@+id/addAccountOne"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/addaccount_back"

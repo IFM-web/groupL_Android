@@ -1,6 +1,6 @@
 package com.ifm360.grouplapp.task
 
-import CheckListAdapter
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -40,6 +40,7 @@ import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.ifm360.grouplapp.task.CheckListAdapter
 
 class CheckListForHousekeeping : AppCompatActivity(), CheckListAdapter.Clicked {
     private var CAMERA_PERMISSION_REQUEST_CODE = 111

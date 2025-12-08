@@ -15,8 +15,8 @@ android {
         applicationId = "com.ifm360.grouplapp"
         minSdk = 24
         targetSdk = 34
-        versionCode = 12
-        versionName = "10.2"
+        versionCode = 13
+        versionName = "10.3"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -38,12 +38,14 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
+
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
+
     buildFeatures {
         compose = true
         dataBinding = true
@@ -140,6 +142,9 @@ dependencies {
         isTransitive = true
     }
     implementation("com.regula.face.core:basic:6.4.843@aar")
+
+    //pdf downloads
+    implementation ("com.itextpdf:itextg:5.5.10")
 
 
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools" >
 
     <uses-sdk
         android:minSdkVersion="24"
@@ -52,7 +52,37 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.IFMApp"
-        tools:targetApi="31">
+        tools:targetApi="31" >
+        <activity
+            android:name=".onDuty.ApplyForOnDuty"
+            android:exported="false" />
+        <activity
+            android:name=".onDuty.OnDutyStatus"
+            android:exported="false" />
+        <activity
+            android:name=".menu.resgination.ResignationLetterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.report.ShortageReportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.report.ShortageDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.resgination.ReginationUpdateActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.resgination.ApplyResignationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.resgination.ResgRequestActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu.resgination.ResginationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ifm.IfmActivity"
+            android:exported="false" />
         <activity
             android:name=".menu.material.MaterialHome"
             android:exported="false" />
@@ -309,7 +339,7 @@
         <activity
             android:name=".login.LauncherScreen"
             android:exported="true"
-            android:theme="@style/Theme.IFMApp">
+            android:theme="@style/Theme.IFMApp" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -320,7 +350,7 @@
         <receiver
             android:name=".services.BroadCasting"
             android:enabled="true"
-            android:exported="true">
+            android:exported="true" >
             <intent-filter>
                 <action android:name="restartservice" />
             </intent-filter>
@@ -340,7 +370,7 @@
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.ifm360.grouplapp.provider"
             android:exported="false"
-            android:grantUriPermissions="true">
+            android:grantUriPermissions="true" >
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />

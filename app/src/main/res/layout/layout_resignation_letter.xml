@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Date: [DD/MM/YYYY]"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="To,"
+            android:textSize="16sp"
+            android:paddingBottom="4dp" />
+
+        <TextView
+            android:id="@+id/tvEmployeeDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="[Employee Name]\nEmployee ID: [Employee ID]\nDesignation: [Employee’s Designation]\nDepartment: [Department Name]"
+            android:textSize="16sp"
+            android:paddingBottom="16dp" />
+
+        <TextView
+            android:id="@+id/empName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dear [Employee Name],"
+            android:textSize="16sp"
+            android:paddingBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="This is to acknowledge the receipt of your resignation letter dated [Date of Resignation Application]. Your resignation has been accepted, and your last working day will be [Last Working Day / Date of Duty], as per the notice period and mutual agreement.\n\nWe would like to take this opportunity to thank you for your contributions during your tenure with the organization. Please ensure that all handover formalities, documentation, and clearance processes are completed before your final working day.\n\nWe wish you the very best in your future endeavors and continued success in your professional journey."
+            android:textSize="16sp"
+            android:paddingBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvAuthority"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Best regards,\n[Approving Authority Name]"
+            android:textSize="16sp"
+            android:paddingTop="16dp" />
+
+        </LinearLayout>
+</ScrollView>
+
+
