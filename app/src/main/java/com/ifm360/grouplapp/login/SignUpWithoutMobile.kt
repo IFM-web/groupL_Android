@@ -220,6 +220,9 @@ class SignUpWithoutMobile : AppCompatActivity() {
                                 empId,
                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                 response.body()?.get(0)?.Designation.toString(),
+                                response.body()?.get(0)?.CompanyDesc.toString(),
+                                response.body()?.get(0)?.ClientName.toString(),
+
 
                             )
                             val isRunner = response.body()?.get(0)?.Isrunnner.toString()

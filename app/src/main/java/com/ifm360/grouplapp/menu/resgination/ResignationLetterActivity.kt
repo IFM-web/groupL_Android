@@ -25,16 +25,20 @@ import java.util.Date
 import java.util.Locale
 import android.Manifest
 import android.app.Activity
+import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
+import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.itextpdf.text.Chunk
 import com.itextpdf.text.Document
 import com.itextpdf.text.Element
 import com.itextpdf.text.Font
+import com.itextpdf.text.Image
 import com.itextpdf.text.Paragraph
 import com.itextpdf.text.pdf.PdfWriter
 import java.io.ByteArrayOutputStream
@@ -119,27 +123,47 @@ class ResignationLetterActivity : AppCompatActivity() {
                                 currentDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
 
                                 val letterContent = """
-                                Date: $currentDate
+                                Date: $resignationDate
 
-                                To,
+                                To
                                 $employeeName
-                                Employee ID: $employeeId
-                                Designation: $designation
-                                Department: $departmentName
+                                Employee Code: $employeeId
+
+                                Subject: Acceptance of Resignation
 
                                 Dear $employeeName,
 
-                                This is to acknowledge the receipt of your resignation letter dated $resignationDate.Your resignation has been accepted,and your last working day will be $proposeDate, as per the notice period and mutual agreement.
+                                This is to acknowledge receipt of your resignation letter dated $resignationDate, submitted from your position as $designation deployed at ${UserObject.clientName} through ${trimHelpfulPeople(UserObject.companyName)}.
 
-                                We would like to take this opportunity to thank you for your contributions during your tenure with the organization. Please ensure that all handover formalities,documentation,and clearance processes are completed before your final working day.
+                                Your resignation is accepted, subject to the following conditions:
 
-                                We wish you the very best in your future endeavors and continued success in your professional journey.
+                                1. Notice Period Compliance:
+                                Your last working day shall be $proposeDate, subject to completing the full notice period. Any shortfall will be recovered as notice pay.
 
-                                Best regards,
-                                $managerName
-                            """.trimIndent()
+                                2. Mandatory Handover:
+                                You are required to complete full handover of responsibilities, documents and company/client property. Non-compliance will lead to deduction from Full & Final Settlement as per policy.
+
+                                3. Clearance Requirements:
+                                Full & Final Settlement will be processed only after receiving:
+                                  • Client site clearance  
+                                  • Asset & ID verification  
+                                  • Attendance & timesheet confirmation  
+                                  • No-dues approval from HR/Operations/Finance  
+
+                                4. Statutory Deductions:
+                                All statutory deductions will be applied as per law. Any recoverable amount will be adjusted against your dues.
+
+                                5. Release of Company:
+                                Post your relieving date, the company and its client will stand absolved from any further claims except statutory dues legally payable.
+
+                                You are advised to adhere to all company policies during the notice period.
+
+                                Regards,
+                                """.trimIndent()
 
                                 binding.tvLetter.text = letterContent
+                                binding.tvhead.text = trimHelpfulPeople(UserObject.companyName)
+
                             }
                         } else {
                             CustomToast.showToast(this@ResignationLetterActivity, "No data found")
@@ -163,6 +187,7 @@ class ResignationLetterActivity : AppCompatActivity() {
 
         retrofitInstance.getResignationApproval("sams", UserObject.locationAutoId, UserObject.userId)
             .enqueue(object : Callback<JsonElement?> {
+                @RequiresApi(Build.VERSION_CODES.Q)
                 override fun onResponse(
                     call: Call<JsonElement?>,
                     response: Response<JsonElement?>
@@ -263,151 +288,192 @@ class ResignationLetterActivity : AppCompatActivity() {
         startActivity(intent)
 
     }
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun generateResignationLetterPDF() {
-        if (binding.tvLetter.text.isEmpty()) {
-            CustomToast.showToast(this, "Letter content is empty")
-            return
-        }
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                101
-            )
-            return
-        }
 
         try {
-            val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            if (!downloadsDir.exists()) downloadsDir.mkdirs()
-
-            val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
             val fileName = "Resignation_Acceptance_Letter_$employeeId.pdf"
-            val file = File(downloadsDir, fileName)
+
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+
+            val uri = contentResolver.insert(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                values
+            ) ?: throw Exception("Cannot create file")
+
+            val outputStream = contentResolver.openOutputStream(uri)
+                ?: throw Exception("Cannot open output stream")
+
 
             val document = Document()
-            PdfWriter.getInstance(document, FileOutputStream(file))
+            PdfWriter.getInstance(document, outputStream)
+
+            // *** IMPORTANT: REDUCE MARGINS TO FIT ONE PAGE ***
+            document.setMargins(25f, 25f, 25f, 25f)
+
             document.open()
 
-            // --- Company logo (optional) ---
+
+
+            // -------------------------------------------------------------------
+            // Fonts
+            val titleFont = Font(Font.FontFamily.TIMES_ROMAN, 15f, Font.BOLD)
+            val boldFont = Font(Font.FontFamily.TIMES_ROMAN, 12f, Font.BOLD)
+            val normalFont = Font(Font.FontFamily.TIMES_ROMAN, 12f, Font.NORMAL)
+
             try {
                 val bmp = BitmapFactory.decodeResource(resources, R.drawable.ifm360)
                 val stream = ByteArrayOutputStream()
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, stream)
                 val imageBytes = stream.toByteArray()
+
                 val logo = com.itextpdf.text.Image.getInstance(imageBytes)
-                logo.scaleAbsolute(60f, 60f)
-                logo.alignment = com.itextpdf.text.Image.ALIGN_LEFT
+                logo.scaleAbsolute(60f, 50f)      // smaller so it doesn't push content
+                logo.alignment = Image.ALIGN_LEFT
+
                 document.add(logo)
+                document.add(Paragraph("", normalFont)) // small spacing
             } catch (e: Exception) {
                 e.printStackTrace()
             }
 
-            document.add(Paragraph("\n"))
-
-            // --- Fonts & styles ---
-            val titleFont = Font(Font.FontFamily.TIMES_ROMAN, 16f, Font.BOLD or Font.UNDERLINE)
-            val normalFont = Font(Font.FontFamily.TIMES_ROMAN, 12f, Font.NORMAL)
-            val boldFont = Font(Font.FontFamily.TIMES_ROMAN, 12f, Font.BOLD)
-            val lineSpacing = 14f
-
-            // --- Title ---
+            // -------------------------------------------------------------------
+            // Title
             val title = Paragraph("Resignation Acceptance Letter", titleFont)
             title.alignment = Element.ALIGN_CENTER
             document.add(title)
-            document.add(Paragraph("\n"))
+            document.add(Paragraph("", normalFont))   // minimal spacing
 
-            // --- Date ---
-            val dateParagraph = Paragraph()
-            dateParagraph.add(Chunk("Date: ", normalFont))
-            dateParagraph.add(Chunk(currentDate, boldFont))
-            dateParagraph.alignment = Element.ALIGN_LEFT
-            document.add(dateParagraph)
-            document.add(Paragraph("\n"))
+            // -------------------------------------------------------------------
+            // Date
+            document.add(Paragraph("\n", normalFont)) // small spacing
+            document.add(Paragraph("Date: $resignationDate\n\n", normalFont))
 
-            // --- Employee details ---
-            val toParagraph = Paragraph()
-            toParagraph.add(Chunk("To,\n", normalFont))
-            toParagraph.add(Chunk("$employeeName\n", boldFont))
-            toParagraph.add(Chunk("Employee ID: ", normalFont))
-            toParagraph.add(Chunk("$employeeId\n", boldFont))
-            toParagraph.add(Chunk("Designation: ", normalFont))
-            toParagraph.add(Chunk("$designation\n", boldFont))
-            toParagraph.add(Chunk("Department: ", normalFont))
-            toParagraph.add(Chunk("$departmentName\n\n", boldFont))
-            document.add(toParagraph)
+            // -------------------------------------------------------------------
+            // To Section
+            val toPara = Paragraph()
+            toPara.add(Chunk("To\n", normalFont))
+            toPara.add(Chunk("$employeeName\n", boldFont))
+            toPara.add(Chunk("Employee Code: ", normalFont))
+            toPara.add(Chunk("$employeeId\n\n", boldFont))
+            document.add(toPara)
 
-            // --- Greeting ---
-            val dearParagraph = Paragraph()
-            dearParagraph.add(Chunk("Dear ", normalFont))
-            dearParagraph.add(Chunk("$employeeName,\n\n", boldFont))
-            document.add(dearParagraph)
+            // -------------------------------------------------------------------
+            // Subject
+            val subject = Paragraph("Subject: ", normalFont)
+            subject.add(Chunk("Acceptance of Resignation\n\n", boldFont))
+            document.add(subject)
 
-            // --- Main content ---
-            val bodyParagraph = Paragraph()
-            bodyParagraph.add(Chunk("This is to acknowledge the receipt of your resignation letter dated ", normalFont))
-            bodyParagraph.add(Chunk(resignationDate, boldFont))
-            bodyParagraph.add(Chunk(". Your resignation has been accepted, and your last working day will be ", normalFont))
-            bodyParagraph.add(Chunk(proposeDate, boldFont))
-            bodyParagraph.add(Chunk(", as per the notice period and mutual agreement.\n\n", normalFont))
+            // -------------------------------------------------------------------
+            // Greeting
+            val paragraph = Paragraph()
+            paragraph.add(Chunk("Dear ", normalFont))
+            paragraph.add(Chunk("$employeeName,\n", boldFont))
 
-            bodyParagraph.add(Chunk("We would like to take this opportunity to thank you for your contributions during your tenure with the organization. Please ensure that all handover formalities, documentation, and clearance processes are completed before your final working day.\n\n", normalFont))
-            bodyParagraph.add(Chunk("We wish you the very best in your future endeavors and continued success in your professional journey.\n\n", normalFont))
-            bodyParagraph.alignment = Element.ALIGN_JUSTIFIED
-            document.add(bodyParagraph)
+            document.add(paragraph)
 
-            // --- Closing ---
+            // -------------------------------------------------------------------
+            // Main Body (Cleaned + Optimized Spacing)
+            val body = Paragraph()
+            body.alignment = Element.ALIGN_JUSTIFIED
+
+            body.add(Chunk("This is to acknowledge receipt of your resignation letter dated ", normalFont))
+            body.add(Chunk(resignationDate, boldFont))
+            body.add(Chunk(", submitted from your position as ", normalFont))
+            body.add(Chunk(designation, boldFont))
+            body.add(Chunk(" deployed at ", normalFont))
+            body.add(Chunk(UserObject.clientName, boldFont))
+            body.add(Chunk(" through ", normalFont))
+            body.add(Chunk("${trimHelpfulPeople(UserObject.companyName)}.\n\n",boldFont))
+
+            body.add(Chunk("Your resignation is accepted, subject to the following conditions:\n", boldFont))
+
+            // 1
+            body.add(Chunk("1. Notice Period Compliance:\n", boldFont))
+            val para = Paragraph().apply {
+                add(Chunk("Your last working day shall be ", normalFont))
+                add(Chunk(proposeDate, boldFont))   // BOLD DATE
+                add(Chunk(", subject to completing the full notice period. Any shortfall will be recovered as notice pay.\n\n", normalFont))
+            }
+
+            body.add(para)
+
+            // 2
+            body.add(Chunk("2. Mandatory Handover:\n", boldFont))
+            body.add(Chunk("You must complete handover of responsibilities, documents and company/client property. Non-compliance will lead to deductions from Full & Final Settlement.\n\n", normalFont))
+
+            // 3
+            body.add(Chunk("3. Clearance Requirements:\n", boldFont))
+            body.add(Chunk("Full & Final Settlement will be processed only after:\n", normalFont))
+            body.add(Chunk("• Client site clearance\n", normalFont))
+            body.add(Chunk("• Asset & ID verification\n", normalFont))
+            body.add(Chunk("• Attendance & timesheet confirmation\n", normalFont))
+            body.add(Chunk("• No-dues approvals\n\n", normalFont))
+
+            // 4
+            body.add(Chunk("4. Statutory Deductions:\n", boldFont))
+            body.add(Chunk("All statutory deductions will be applied as per law. Any recoverable amount will be adjusted from dues.\n\n", normalFont))
+
+            // 5
+            body.add(Chunk("5. Release of Company:\n", boldFont))
+            body.add(Chunk("After relieving, the company and its client stand absolved of all claims except statutory dues.\n\n", normalFont))
+
+            body.add(Chunk("You are advised to follow all company policies during the notice period.\n\n", normalFont))
+
+
+
+            document.add(body)
+
+            // -------------------------------------------------------------------
+// Closing Section
             val closing = Paragraph()
-            closing.add(Chunk("Best regards,\n", normalFont))
-            closing.add(Chunk(managerName, boldFont))
-            // Add some spacing after manager name
-            closing.add(Chunk("\n\n\n", normalFont))
+            closing.add(Chunk("Regards,\n", normalFont))
+            closing.add(Chunk("" + "\n", boldFont))  // Manager name
             document.add(closing)
 
-            // --- Signature image (below 'Best regards,') ---
+// -------------------------------------------------------------------
+// Signature BELOW manager name
             try {
-                val signatureBitmap = BitmapFactory.decodeResource(resources, R.drawable.signature_image) // your signature file
-                val signatureStream = ByteArrayOutputStream()
-                signatureBitmap.compress(Bitmap.CompressFormat.PNG, 100, signatureStream)
-                val signatureBytes = signatureStream.toByteArray()
-                val signatureImage = com.itextpdf.text.Image.getInstance(signatureBytes)
-                signatureImage.scaleAbsolute(90f, 40f) // adjust size as needed
-                signatureImage.alignment = Element.ALIGN_LEFT
-                document.add(signatureImage)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-            // --- HR Head text below signature ---
-            val hrHead = Paragraph()
-           // hrHead.add(Chunk("\n")) // optional extra space
-            hrHead.add(Chunk("HR Head", boldFont))
-            hrHead.alignment = Element.ALIGN_LEFT
-            document.add(hrHead)
+                val sigBitmap = BitmapFactory.decodeResource(resources, R.drawable.signature_image)
+                val sigStream = ByteArrayOutputStream()
+                sigBitmap.compress(Bitmap.CompressFormat.PNG, 100, sigStream)
+                val sigBytes = sigStream.toByteArray()
+                val sigImage = com.itextpdf.text.Image.getInstance(sigBytes)
+
+                sigImage.scaleAbsolute(80f, 30f) // adjust size
+                sigImage.alignment = Image.ALIGN_LEFT
+
+                document.add(sigImage)  // signature added here
+            } catch (_: Exception) {}
+
+// -------------------------------------------------------------------
+// Company Name BELOW signature
+            val companyPara = Paragraph()
+            companyPara.add(Chunk("\n${trimHelpfulPeople(UserObject.companyName)}\n", boldFont))
+            document.add(companyPara)
+
+
 
             document.close()
 
             CustomToast.showToast(this, "PDF saved in Downloads as $fileName")
-
-            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            dm.addCompletedDownload(
-                fileName,
-                "Resignation Letter",
-                true,
-                "application/pdf",
-                file.absolutePath,
-                file.length(),
-                true
-            )
 
         } catch (e: Exception) {
             e.printStackTrace()
             CustomToast.showToast(this, "Error creating PDF: ${e.message}")
         }
     }
+
+    fun trimHelpfulPeople(input: String): String {
+        return input.replace(Regex("\\s*-\\s*Helpful People", RegexOption.IGNORE_CASE), "")
+            .trim()
+    }
+
+
 
 
 

@@ -4,20 +4,31 @@ import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import androidx.databinding.DataBindingUtil
+import androidx.lifecycle.lifecycleScope
+import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
+import com.ifm360.grouplapp.apiinterface.ApiInterface
+import com.ifm360.grouplapp.apiinterface.RetrofitInstance
+import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.databinding.ActivityLeaveScreen2Binding
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.menu.attendregular.AttendRegularisation
+import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class LeaveScreen : AppCompatActivity() {
-
     private lateinit var binding: ActivityLeaveScreen2Binding
+    private lateinit var retrofitInstance: ApiInterface
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //    setContentView(R.layout.activity_leave_screen2)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_leave_screen2)
+        retrofitInstance = RetrofitInstance.apiInstance
 
         Log.d("TAGGGGGGG", "onResume: this is user details ${UserObject.userNames} ${UserObject.userId} ${UserObject.designation} ${UserObject.userPin}")
 
@@ -44,7 +55,41 @@ class LeaveScreen : AppCompatActivity() {
             startActivity(intent)
 
         }
+        leaveBalance()
 
+    }
+
+    private fun leaveBalance() {
+
+        binding.progressBarLr.visibility = View.VISIBLE
+
+        lifecycleScope.launch {
+            try {
+
+                val result = retrofitInstance.getLeaveBalance(
+                    "sams",
+                    UserObject.userId,
+                    UserObject.locationAutoId
+                )
+
+                binding.progressBarLr.visibility = View.GONE
+
+                val jsonArray = result.asJsonArray
+                val obj = jsonArray[0].asJsonObject
+
+                val elBalance = obj.get("Available EL Balance").asString
+                val clBalance = obj.get("Available CL Balance").asString
+                val totalBalance = obj.get("Total Leave Balance").asString
+
+                binding.tvELBalance.text = "Available EL Balance: $elBalance"
+                binding.tvCLBalance.text = "Available CL Balance: $clBalance"
+                binding.tvTotalBalance.text = "Total Leave Balance: $totalBalance"
+
+            } catch (e: Exception) {
+                binding.progressBarLr.visibility = View.GONE
+                CustomToast.showToast(this@LeaveScreen, "Failure: ${e.message}")
+            }
+        }
     }
 
     override fun onBackPressed() {

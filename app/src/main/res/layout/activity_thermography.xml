@@ -43,7 +43,9 @@
 
         </RelativeLayout>
     </LinearLayout>
+
     <ScrollView
+        android:id="@+id/scrollView4"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_above="@+id/submit"
@@ -81,8 +83,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1."
                         android:padding="3dp"
+                        android:text="1."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -108,7 +110,6 @@
                     android:id="@+id/valueOne"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -116,6 +117,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -133,7 +135,6 @@
                     android:id="@+id/commentOne"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -141,6 +142,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -157,10 +159,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoOne"
                         android:layout_width="match_parent"
@@ -178,16 +181,15 @@
                         android:id="@+id/viewPhotoOne"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -212,8 +214,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="2."
                         android:padding="3dp"
+                        android:text="2."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -239,7 +241,6 @@
                     android:id="@+id/valueTwo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -247,6 +248,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -264,7 +266,6 @@
                     android:id="@+id/commentTwo"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -272,6 +273,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -288,10 +290,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoTwo"
                         android:layout_width="match_parent"
@@ -309,16 +312,15 @@
                         android:id="@+id/viewPhotoTwo"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -343,8 +345,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="3."
                         android:padding="3dp"
+                        android:text="3."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -370,7 +372,6 @@
                     android:id="@+id/valueThree"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -378,6 +379,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -395,7 +397,6 @@
                     android:id="@+id/commentThree"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -403,6 +404,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -419,10 +421,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoThree"
                         android:layout_width="match_parent"
@@ -440,16 +443,15 @@
                         android:id="@+id/viewPhotoThree"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -474,8 +476,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="4."
                         android:padding="3dp"
+                        android:text="4."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -501,7 +503,6 @@
                     android:id="@+id/valueFour"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -509,6 +510,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -526,7 +528,6 @@
                     android:id="@+id/commentFour"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -534,6 +535,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -550,10 +552,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoFour"
                         android:layout_width="match_parent"
@@ -571,16 +574,15 @@
                         android:id="@+id/viewPhotoFour"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -605,8 +607,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="5."
                         android:padding="3dp"
+                        android:text="5."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -632,7 +634,6 @@
                     android:id="@+id/valueFive"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -640,6 +641,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -657,7 +659,6 @@
                     android:id="@+id/commentFive"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -665,6 +666,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -681,10 +683,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoFive"
                         android:layout_width="match_parent"
@@ -702,16 +705,15 @@
                         android:id="@+id/viewPhotoFive"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -736,8 +738,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="6."
                         android:padding="3dp"
+                        android:text="6."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -763,7 +765,6 @@
                     android:id="@+id/valueSix"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -771,6 +772,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -788,7 +790,6 @@
                     android:id="@+id/commentSix"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -796,6 +797,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -812,10 +814,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoSix"
                         android:layout_width="match_parent"
@@ -833,16 +836,15 @@
                         android:id="@+id/viewPhotoSix"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -867,8 +869,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="7."
                         android:padding="3dp"
+                        android:text="7."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -894,7 +896,6 @@
                     android:id="@+id/valueSeven"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -902,6 +903,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -919,7 +921,6 @@
                     android:id="@+id/commentSeven"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -927,6 +928,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -943,10 +945,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoSeven"
                         android:layout_width="match_parent"
@@ -964,16 +967,15 @@
                         android:id="@+id/viewPhotoSeven"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -998,8 +1000,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="8."
                         android:padding="3dp"
+                        android:text="8."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -1025,7 +1027,6 @@
                     android:id="@+id/valueEight"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1033,6 +1034,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1050,7 +1052,6 @@
                     android:id="@+id/commentEight"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1058,6 +1059,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1074,10 +1076,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoEight"
                         android:layout_width="match_parent"
@@ -1095,16 +1098,15 @@
                         android:id="@+id/viewPhotoEight"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -1129,8 +1131,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="9."
                         android:padding="3dp"
+                        android:text="9."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -1156,7 +1158,6 @@
                     android:id="@+id/valueNine"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1164,6 +1165,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1181,7 +1183,6 @@
                     android:id="@+id/commentNine"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1189,6 +1190,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1205,10 +1207,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoNine"
                         android:layout_width="match_parent"
@@ -1226,16 +1229,15 @@
                         android:id="@+id/viewPhotoNine"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -1260,8 +1262,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="10."
                         android:padding="3dp"
+                        android:text="10."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -1287,7 +1289,6 @@
                     android:id="@+id/valueTen"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1295,6 +1296,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1312,7 +1314,6 @@
                     android:id="@+id/commentTen"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1320,6 +1321,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1336,10 +1338,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoTen"
                         android:layout_width="match_parent"
@@ -1357,16 +1360,15 @@
                         android:id="@+id/viewPhotoTen"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -1391,8 +1393,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="11."
                         android:padding="3dp"
+                        android:text="11."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -1418,7 +1420,6 @@
                     android:id="@+id/valueEleven"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1426,6 +1427,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1443,7 +1445,6 @@
                     android:id="@+id/commentEleven"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1451,6 +1452,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1467,10 +1469,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoEleven"
                         android:layout_width="match_parent"
@@ -1488,16 +1491,15 @@
                         android:id="@+id/viewPhotoEleven"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -1522,8 +1524,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="12."
                         android:padding="3dp"
+                        android:text="12."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -1549,7 +1551,6 @@
                     android:id="@+id/valueTweleve"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1557,6 +1558,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1574,7 +1576,6 @@
                     android:id="@+id/commentTwelve"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1582,6 +1583,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1598,10 +1600,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoTweleve"
                         android:layout_width="match_parent"
@@ -1619,16 +1622,15 @@
                         android:id="@+id/viewPhotoTweleve"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
@@ -1653,8 +1655,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="13."
                         android:padding="3dp"
+                        android:text="13."
                         android:textColor="@color/blue_task"
                         android:textSize="16sp"
                         android:textStyle="bold">
@@ -1680,7 +1682,6 @@
                     android:id="@+id/valueThirteen"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1688,6 +1689,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Temperature Value"
+                    android:inputType="numberDecimal"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1705,7 +1707,6 @@
                     android:id="@+id/commentThirteen"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
-                    android:inputType="text"
                     android:layout_marginStart="5dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
@@ -1713,6 +1714,7 @@
                     android:fontFamily="@font/roboto"
                     android:gravity="start"
                     android:hint="Enter Remarks"
+                    android:inputType="text"
                     android:maxLength="200"
                     android:minHeight="40dp"
                     android:paddingStart="6dp"
@@ -1729,10 +1731,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:layout_marginStart="5dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginTop="10dp">
+                    android:orientation="vertical">
+
                     <TextView
                         android:id="@+id/addPhotoThirteen"
                         android:layout_width="match_parent"
@@ -1750,22 +1753,20 @@
                         android:id="@+id/viewPhotoThirteen"
                         android:layout_width="match_parent"
                         android:layout_height="300dp"
-                        android:layout_marginTop="10dp"
                         android:layout_gravity="center"
-                        android:visibility="gone"
+                        android:layout_marginTop="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/image_view_icon"
                         android:gravity="center"
                         android:text="View Photo"
                         android:textColor="@color/white"
-                        android:textSize="16sp" />
-
+                        android:textSize="16sp"
+                        android:visibility="gone" />
 
 
                 </LinearLayout>
 
             </LinearLayout>
-
 
 
         </LinearLayout>
@@ -1797,5 +1798,17 @@
 
 
     </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+    </ProgressBar>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

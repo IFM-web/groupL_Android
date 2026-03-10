@@ -5,8 +5,11 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
 import android.view.View
@@ -14,6 +17,7 @@ import android.widget.RadioButton
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.ApiInterface
@@ -33,6 +37,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class PreferredLounge : AppCompatActivity() {
     private lateinit var binding: ActivityPreferredLoungeBinding
@@ -51,6 +59,7 @@ class PreferredLounge : AppCompatActivity() {
     var radioSeven = ""
     var imageBase64 = ""
     var newCheckList: ArrayList<RnMData> = ArrayList<RnMData>()
+    private lateinit var photoUri: Uri
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_preferred_lounge)
@@ -246,44 +255,63 @@ class PreferredLounge : AppCompatActivity() {
     }
 
     private fun dispatchTakePictureIntent() {
-        // Implement the logic to dispatch the camera intent
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            val takePictureIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-            startActivityForResult(takePictureIntent, CheckListSwTask.REQUEST_IMAGE_CAPTURE)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            != PackageManager.PERMISSION_GRANTED) {
 
-        } else {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA),
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.CAMERA),
                 CheckListSwTask.REQUEST_CAMERA_PERMISSION
             )
+            return
         }
-    }
 
+        val photoFile = createImageFile()
+
+        photoUri = FileProvider.getUriForFile(
+            this,
+            "${packageName}.provider",
+            photoFile
+        )
+
+        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+            putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+
+        startActivityForResult(intent, CheckListSwTask.REQUEST_IMAGE_CAPTURE)
+    }
+    private fun createImageFile(): File {
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ENGLISH).format(Date())
+        val storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+        return File.createTempFile("IMG_$timeStamp", ".jpg", storageDir)
+    }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == CheckListSwTask.REQUEST_CAMERA_PERMISSION && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             dispatchTakePictureIntent()
         }
     }
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == CheckListSwTask.REQUEST_IMAGE_CAPTURE && resultCode == Activity.RESULT_OK) {
-            val imageBitmap = data?.extras?.get("data") as Bitmap
+
+        if (requestCode == CheckListSwTask.REQUEST_IMAGE_CAPTURE &&
+            resultCode == Activity.RESULT_OK) {
+
+            val bitmap = BitmapFactory.decodeStream(
+                contentResolver.openInputStream(photoUri)
+            )
+
             binding.viewPhoto.visibility = View.VISIBLE
+            binding.viewPhoto.setImageBitmap(bitmap)
 
-            imageBitmap?.let {
-                binding.viewPhoto.setImageBitmap(it)
-            }
-
-
+            // Convert to Base64 (HIGH QUALITY)
             val baos = ByteArrayOutputStream()
-            imageBitmap.compress(Bitmap.CompressFormat.JPEG, 100, baos)
-            val imageBytes = baos.toByteArray()
-            val base64String = Base64.encodeToString(imageBytes, Base64.DEFAULT)
-            println("base64 $base64String")
-            imageBase64 = base64String
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, baos)
+            imageBase64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
         }
     }
+
     override fun onBackPressed() {
         super.onBackPressed()
         val intent = Intent(this@PreferredLounge, MainRepairListActivity::class.java)

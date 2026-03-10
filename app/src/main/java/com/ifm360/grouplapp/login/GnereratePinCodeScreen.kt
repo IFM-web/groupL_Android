@@ -105,7 +105,9 @@ binding.progressBar.visibility = View.GONE
                                                 binding.edtEnterPinCode.text.toString().trim(),
                                                 response.body()?.get(0)?.EmpNumber.toString(),
                                                 response.body()?.get(0)?.LocationAutoID.toString(),
-                                                response.body()?.get(0)?.Designation.toString()
+                                                response.body()?.get(0)?.Designation.toString(),
+                                                response.body()?.get(0)?.CompanyDesc.toString(),
+                                                response.body()?.get(0)?.ClientName.toString(),
                                             )
 
                                             SaveUsersInSharedPreference.addUserIfNotExists(

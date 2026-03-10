@@ -5,6 +5,8 @@ data class UserListModel(
     var pin: String,
     var empId: String,
     var LocationAutoId: String,
-    var designation:String
+    var designation:String,
+    var companyName:String,
+    var clientCode:String
 
 )

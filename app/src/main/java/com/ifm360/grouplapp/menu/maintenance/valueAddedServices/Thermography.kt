@@ -5,14 +5,18 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
 import android.view.View
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.ApiInterface
@@ -34,6 +38,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class Thermography : AppCompatActivity() {
     private lateinit var binding: ActivityThermographyBinding
@@ -46,6 +54,8 @@ class Thermography : AppCompatActivity() {
     private val imageBase64List = MutableList<String?>(13) { null }
     private var currentPhotoIndex = -1
     var newCheckList: ArrayList<RnMData> = ArrayList<RnMData>()
+    private lateinit var photoUri: Uri
+    private lateinit var currentPhotoPath: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -211,17 +221,36 @@ class Thermography : AppCompatActivity() {
         currentPhotoIndex = index
         dispatchTakePictureIntent()
     }
-
     private fun dispatchTakePictureIntent() {
-        // Implement the logic to dispatch the camera intent
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            == PackageManager.PERMISSION_GRANTED
+        ) {
             val takePictureIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+
+            val photoFile = createImageFile()
+            photoUri = FileProvider.getUriForFile(
+                this,
+                "${packageName}.provider",
+                photoFile
+            )
+
+            takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
             startActivityForResult(takePictureIntent, CheckListSwTask.REQUEST_IMAGE_CAPTURE)
 
         } else {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA),
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.CAMERA),
                 CheckListSwTask.REQUEST_CAMERA_PERMISSION
             )
+        }
+    }
+
+    private fun createImageFile(): File {
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+        return File.createTempFile("IMG_$timeStamp", ".jpg", storageDir).apply {
+            currentPhotoPath = absolutePath
         }
     }
 
@@ -234,8 +263,9 @@ class Thermography : AppCompatActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == CheckListSwTask.REQUEST_IMAGE_CAPTURE && resultCode == Activity.RESULT_OK) {
-            val imageBitmap = data?.extras?.get("data") as Bitmap
+        if (requestCode == CheckListSwTask.REQUEST_IMAGE_CAPTURE && resultCode == Activity.RESULT_OK && currentPhotoIndex != -1) {
+          ///  val imageBitmap = data?.extras?.get("data") as Bitmap
+            val imageBitmap = BitmapFactory.decodeFile(currentPhotoPath)
 
             // Set bitmap to correct ImageView
             when (currentPhotoIndex) {
@@ -257,23 +287,36 @@ class Thermography : AppCompatActivity() {
             }
 
             // Convert and store Base64
-            val baos = ByteArrayOutputStream()
+            /*val baos = ByteArrayOutputStream()
             imageBitmap.compress(Bitmap.CompressFormat.JPEG, 100, baos)
             val imageBytes = baos.toByteArray()
             val base64String = Base64.encodeToString(imageBytes, Base64.DEFAULT)
 
             imageBase64List[currentPhotoIndex] = base64String
-            println("Captured image #$currentPhotoIndex as base64: $base64String")
+            println("Captured image #$currentPhotoIndex as base64: $base64String")*/
+
+            imageBase64List[currentPhotoIndex] = convertBitmapToBase64(imageBitmap)
+
+            currentPhotoIndex = -1
         }
+    }
+    private fun convertBitmapToBase64(bitmap: Bitmap): String {
+        val scaledBitmap = Bitmap.createScaledBitmap(bitmap, 1024, 1024, true)
+
+        val baos = ByteArrayOutputStream()
+        scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos)
+        val imageBytes = baos.toByteArray()
+
+        return Base64.encodeToString(imageBytes, Base64.NO_WRAP)
     }
 
     private fun sendRnMCheckList(json: String?) {
-       // binding..visibility = View.VISIBLE
+        binding.progressBar.visibility = View.VISIBLE
         retrofitInstance.insertRnMChecklistJson("sams", json!!).enqueue(object :
             Callback<JsonElement?> {
             override fun onResponse(call: Call<JsonElement?>, response: Response<JsonElement?>) {
                 if (response.isSuccessful) {
-                  //  binding.progressBar.visibility = View.GONE
+                    binding.progressBar.visibility = View.GONE
                     Toast.makeText(this@Thermography, "Checklist Submitted Successfully !!",Toast.LENGTH_SHORT).show()
 
                     val intent = Intent(this@Thermography, ValueAddedServicesList::class.java)
@@ -287,13 +330,13 @@ class Thermography : AppCompatActivity() {
 
                 } else {
                     CustomToast.showToast(this@Thermography, "Response Unsuccessful")
-                  //  binding.progressBar.visibility = View.GONE
+                    binding.progressBar.visibility = View.GONE
                 }
             }
 
             override fun onFailure(call: Call<JsonElement?>, t: Throwable) {
                 CustomToast.showToast(this@Thermography, "Failure")
-              //  binding.progressBar.visibility = View.GONE
+                binding.progressBar.visibility = View.GONE
             }
         })
     }

@@ -15,6 +15,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.ApiInterface
@@ -24,6 +27,8 @@ import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.databinding.ActivityApplyForOnDutyBinding
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GeoMappedResponse
 import com.ifm360.grouplapp.modelclasses.shiftwithtime_model.ShiftWithTimeResponse
+import com.ifm360.grouplapp.services.CoM
+import com.ifm360.grouplapp.services.HalfHourlyWorker
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -31,6 +36,7 @@ import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class ApplyForOnDuty : AppCompatActivity() {
     lateinit var binding: ActivityApplyForOnDutyBinding
@@ -62,6 +68,7 @@ class ApplyForOnDuty : AppCompatActivity() {
         fetchClientSites(UserObject.locationAutoId, UserObject.userId)
     }
     private fun setupViews() {
+
 
         clientSitesAdapter = ArrayAdapter(this@ApplyForOnDuty, android.R.layout.simple_spinner_item, clientSitesList)
         clientSitesAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
@@ -333,4 +340,7 @@ class ApplyForOnDuty : AppCompatActivity() {
         /* val intent = Intent(this@AttendRegularisation, MainActivity::class.java)
          startActivity(intent)
          finish()*/
-    }}
+    }
+
+
+}

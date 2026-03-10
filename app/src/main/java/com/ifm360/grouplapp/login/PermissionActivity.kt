@@ -6,9 +6,11 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.provider.Settings
 import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -19,6 +21,8 @@ class PermissionActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPermissionBinding
     var ctx: Context? = null
     var askPermission = false
+    private var navigatedToSettings = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //setContentView(R.layout.activity_permission)
@@ -43,7 +47,7 @@ class PermissionActivity : AppCompatActivity() {
 
     }
 
-    private fun checkPermission() {
+    /*private fun checkPermission() {
         if (ContextCompat.checkSelfPermission(
                 this@PermissionActivity,
                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -69,7 +73,33 @@ class PermissionActivity : AppCompatActivity() {
             // Fine Location Permission is not granted so ask for permission
             askForLocationPermission()
         }
+    }*/
+
+    private fun checkPermission() {
+
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askForLocationPermission()
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                askPermissionForBackgroundUsage()
+                return
+            }
+        }
+
+        proceedToLogin()
     }
+
 
     private fun askForLocationPermission() {
         if (ActivityCompat.shouldShowRequestPermissionRationale(
@@ -101,7 +131,7 @@ class PermissionActivity : AppCompatActivity() {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
+    /*@RequiresApi(Build.VERSION_CODES.Q)
     private fun askPermissionForBackgroundUsage() {
         if (ActivityCompat.shouldShowRequestPermissionRationale(
                 this@PermissionActivity,
@@ -130,7 +160,51 @@ class PermissionActivity : AppCompatActivity() {
                 BACKGROUND_LOCATION_PERMISSION_CODE
             )
         }
+    }*/
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun askPermissionForBackgroundUsage() {
+
+        AlertDialog.Builder(this)
+            .setTitle("Allow Background Location")
+            .setMessage(
+                "To enable background location, go to Settings → Permissions → Location → Allow all the time"
+            )
+            .setPositiveButton("Open Settings") { _, _ ->
+                navigatedToSettings = true
+                openAppSettings()
+            }
+            .setNegativeButton("Not now") { _, _ ->
+                showLimitedAccessScreen()
+            }
+            .setCancelable(false)
+            .show()
     }
+    private fun openAppSettings() {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", packageName, null)
+        )
+        startActivity(intent)
+    }
+    private fun showLimitedAccessScreen() {
+        AlertDialog.Builder(this)
+            .setTitle("Permission Not Granted")
+            .setMessage(
+                "Background location is required for full functionality. You can continue with limited access or enable it later from settings."
+            )
+            .setPositiveButton("Continue") { _, _ ->
+                proceedToLogin()
+            }
+            .setNegativeButton("Exit") { _, _ ->
+                finish()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+
+
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -188,5 +262,22 @@ class PermissionActivity : AppCompatActivity() {
         private const val PERMISSION_REQUEST_CODE = 123
         private const val BACKGROUND_LOCATION_PERMISSION_CODE = 121
         private const val LOCATION_PERMISSION_CODE = 120
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (navigatedToSettings) {
+            navigatedToSettings = false
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                proceedToLogin()
+            } else {
+                showLimitedAccessScreen()
+            }
+        }
     }
 }

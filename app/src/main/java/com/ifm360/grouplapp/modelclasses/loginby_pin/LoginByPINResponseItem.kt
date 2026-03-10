@@ -16,10 +16,14 @@ data class LoginByPINResponseItem(
    var pin:String="",
    var mobileNumber:String="",
    var CompanyCode:String = "",
+   var ClientName:String = "",
+   var CompanyDesc:String = "",
    var Isrunnner:String = "",
    var dex_runner_username:String = "",
    var UserSessionID:String = "",
    var EmpImage:String = "",
    var ImageBase64String:String = ""
+
+
 
 )

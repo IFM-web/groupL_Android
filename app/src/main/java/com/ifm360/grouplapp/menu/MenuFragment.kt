@@ -33,6 +33,7 @@ import com.ifm360.grouplapp.menu.resgination.ResgRequestActivity
 import com.ifm360.grouplapp.menu.resgination.ResginationActivity
 import com.ifm360.grouplapp.menu.salary.AppoinmentLetter
 import com.ifm360.grouplapp.menu.salary.SalaryScreen
+import com.ifm360.grouplapp.menu.tour.GetTour
 import com.ifm360.grouplapp.menu.uniform.UniformActivity
 import com.ifm360.grouplapp.task.OldTaskFragment
 import org.json.JSONObject
@@ -47,6 +48,7 @@ class MenuFragment : Fragment() {
     private var empNumber: String? = null
     private var username: String? = null
     private var designation: String? = null
+    private var companyCode:String? = null
     private lateinit var retrofitInstance: ApiInterface
 
     companion object {
@@ -54,12 +56,13 @@ class MenuFragment : Fragment() {
         private const val ARG_USER_NAME = "userName"
         private const val ARG_EMP_NUMBER = "empNumber"
 
-        fun newInstance(pin: String, userName: String, empNumber: String): MenuFragment {
+        fun newInstance(pin: String, userName: String, empNumber: String,companyCode:String): MenuFragment {
             val fragment = MenuFragment()
             val args = Bundle()
             args.putString(ARG_PIN, pin)
             args.putString(ARG_USER_NAME, userName)
             args.putString(ARG_EMP_NUMBER, empNumber)
+            args.putString("companyCode", companyCode)
             fragment.arguments = args
             return fragment
         }
@@ -71,6 +74,7 @@ class MenuFragment : Fragment() {
             pin = it.getString(ARG_PIN)
             userName = it.getString(ARG_USER_NAME)
             empNumber = it.getString(ARG_EMP_NUMBER)
+            companyCode = it.getString("companyCode")
         }
     }
 
@@ -134,6 +138,14 @@ class MenuFragment : Fragment() {
 
             }
 
+
+        }
+        binding.tourLL.setOnClickListener {
+            val intent = Intent(requireContext(), GetTour::class.java)
+            intent.putExtra("mPIN", pin)
+            intent.putExtra("empName", username)
+            intent.putExtra("companyCode",companyCode)
+            startActivity(intent)
 
         }
         binding.eAppointmentLetter.setOnClickListener {

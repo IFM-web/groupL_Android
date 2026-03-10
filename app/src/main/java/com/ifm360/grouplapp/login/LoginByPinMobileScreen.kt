@@ -113,7 +113,9 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                                         userPin,
                                         response.body()!![0].EmpNumber,
                                         response.body()?.get(0)?.LocationAutoID.toString(),
-                                        response.body()?.get(0)?.Designation.toString()
+                                        response.body()?.get(0)?.Designation.toString(),
+                                        response.body()?.get(0)?.CompanyDesc.toString(),
+                                        response.body()?.get(0)?.ClientName.toString(),
 
                                     )
 
@@ -145,6 +147,7 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                                         "empName",
                                         response.body()?.get(0)!!.EmpName.toString()
                                     )
+                                    intent.putExtra("companyCode",response.body()?.get(0)?.CompanyCode.toString())
                                     startActivity(intent)
                                     binding.progressBar.visibility = View.GONE
 
@@ -175,6 +178,8 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                                         "empName",
                                         response.body()?.get(0)!!.EmpName.toString()
                                     )
+                                    intent.putExtra("companyCode",response.body()?.get(0)?.CompanyCode.toString())
+
                                     startActivity(intent)
                                     binding.progressBar.visibility = View.GONE
 

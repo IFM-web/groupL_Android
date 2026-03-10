@@ -33,6 +33,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
+import androidx.work.WorkManager
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -607,6 +608,7 @@ class CheckInScreen : AppCompatActivity() {
                                 Log.d("TAGGGGGGGGG", "insertAttendance: data delete from checkin successfully")
                                 SaveUsersInSharedPreference.clearAsmtId(this@CheckInScreen)
                                 CoM.stopNewOrderServiceIfRunning(this@CheckInScreen)
+                                WorkManager.getInstance(applicationContext).cancelUniqueWork("HALF_HOUR_WORK")
                                 CoM.stopTickBroadCast(this@CheckInScreen)
                                 CoM.clearAllPrefs(this@CheckInScreen)
                             }
@@ -642,7 +644,7 @@ class CheckInScreen : AppCompatActivity() {
                         response.body()?.get(0)?.MessageString,
                         defaultMsg = null)
                     transparentProgressDialog.dismiss()
-                    val delayMillis = 5000L
+                   /* val delayMillis = 5000L
                     Handler().postDelayed({
                         finish()
                         val intent = Intent(this@CheckInScreen, MainActivity::class.java)
@@ -650,7 +652,7 @@ class CheckInScreen : AppCompatActivity() {
                         //   intent.putExtra("mPIN", mOTP)
                         //    intent.putExtra("empName", mUserName)
                         startActivity(intent)
-                    }, delayMillis)
+                    }, delayMillis)*/
                 }
             }
 

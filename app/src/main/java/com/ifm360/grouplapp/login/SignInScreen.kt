@@ -47,7 +47,7 @@ class SignInScreen : AppCompatActivity() {
         binding.btnContinue.isEnabled = false
 
         binding.btnContinue.setOnClickListener {
-            binding.progressBar.visibility = View.VISIBLE
+          ///  binding.progressBar.visibility = View.VISIBLE
 
             binding.employeepinEdt.isClickable = false
             binding.employeeidEdt.isClickable = false
@@ -107,13 +107,15 @@ class SignInScreen : AppCompatActivity() {
                                 empId,
                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                 response.body()?.get(0)?.Designation.toString(),
+                                response.body()?.get(0)?.CompanyDesc.toString(),
+                                response.body()?.get(0)?.ClientName.toString(),
 
                             )
                             val isRunner = response.body()?.get(0)?.Isrunnner.toString()
                             val sessionID = response.body()?.get(0)?.UserSessionID.toString()
                             val runnerUserId = response.body()?.get(0)?.dex_runner_username.toString()
                             if(isRunner == "True"){
-                                callRunnerSession(runnerUserId,sessionID)
+                               /// callRunnerSession(runnerUserId,sessionID)
                                 SaveUsersInSharedPreference.addUserIfNotExists(
                                     this@SignInScreen,
                                     user,
@@ -134,7 +136,7 @@ class SignInScreen : AppCompatActivity() {
                                 intent.putExtra("pinFromSignin", pin)
                                 intent.putExtra("empId", response.body()?.get(0)?.EmpNumber)
                                 intent.putExtra("empName", response.body()?.get(0)?.EmpName)
-                                intent.putExtra("companycode", companyCode)
+                                intent.putExtra("companyCode", companyCode)
                                 startActivity(intent)
                                 binding.progressBar.visibility = View.GONE
 
@@ -161,7 +163,7 @@ class SignInScreen : AppCompatActivity() {
                                 intent.putExtra("pinFromSignin", pin)
                                 intent.putExtra("empId", response.body()?.get(0)?.EmpNumber)
                                 intent.putExtra("empName", response.body()?.get(0)?.EmpName)
-                                intent.putExtra("companycode", companyCode)
+                                intent.putExtra("companyCode", companyCode)
                                 startActivity(intent)
                                 binding.progressBar.visibility = View.GONE
 

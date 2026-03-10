@@ -1,7 +1,10 @@
 package com.ifm360.grouplapp.services
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -16,7 +19,11 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.annotation.RequiresPermission
 import androidx.core.app.ActivityCompat
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
 import com.ifm360.grouplapp.modelclasses.verifymobile.VerifyOtpResponse
@@ -78,10 +85,15 @@ class BackGroundService: Service(){
 
 
 
+
         handlerStart()
         // Schedule auto-stop after 12 hours from check-in
         scheduleAutoStop()
         startCustomForegroundService("")
+
+        //START HALF-HOURLY WORKER HERE
+        startHalfHourlyWorker()
+
         return START_STICKY
     }
 
@@ -99,7 +111,7 @@ class BackGroundService: Service(){
 
         if(CommonClass.checkLogin(this@BackGroundService)){
             println("RunnerLocation")
-            runnerLocation()
+          ////  runnerLocation()
         } else {
             ifmLocation()
         }
@@ -298,6 +310,22 @@ class BackGroundService: Service(){
         }
     }
 
+    private fun startHalfHourlyWorker() {
+
+        val request = OneTimeWorkRequestBuilder<HalfHourlyWorker>()
+            .addTag("HALF_HOUR")
+            .build()
+
+        WorkManager.getInstance(applicationContext)
+            .enqueueUniqueWork(
+                "HALF_HOUR_WORK",
+                ExistingWorkPolicy.REPLACE,
+                request
+            )
+    }
+
+
+
 
     private fun checkOutOfRange(latitude: String,longitude:String) {
         Log.d("SITE", "checkPostWithSite: ${ShiftDetailsObject.siteSElect}")
@@ -390,6 +418,10 @@ class BackGroundService: Service(){
             }
         )
     }
+
+
+
+
 
 
 

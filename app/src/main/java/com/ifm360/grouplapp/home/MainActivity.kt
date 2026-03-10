@@ -99,7 +99,7 @@ class MainActivity : AppCompatActivity() {
         empNumber = intent.getStringExtra("empId")
         mOTP = intent.getStringExtra("mOTP")
         userName = intent.getStringExtra("empName")
-        companyCode = intent.getStringExtra("companycode")
+        companyCode = intent.getStringExtra("companyCode")
 
         println("CompanyCode $companyCode")
 
@@ -201,11 +201,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun createMenuFragment(): MenuFragment {
         return when {
-            otp != null -> MenuFragment.newInstance(otp.toString(), userName.toString(), empNumber.toString())
-            otpFromLogin != null -> MenuFragment.newInstance(otpFromLogin.toString(), userName.toString(), empNumber.toString())
-            otpFromsignUp != null -> MenuFragment.newInstance(otpFromsignUp.toString(), userName.toString(), empNumber.toString())
-            pinFromSignin != null -> MenuFragment.newInstance(pinFromSignin.toString(), userName.toString(), empNumber.toString())
-            else -> MenuFragment.newInstance(UserObject.userPin, userName.toString(), UserObject.userId)
+            otp != null -> MenuFragment.newInstance(otp.toString(), userName.toString(), empNumber.toString(),companyCode.toString())
+            otpFromLogin != null -> MenuFragment.newInstance(otpFromLogin.toString(), userName.toString(), empNumber.toString(),companyCode.toString())
+            otpFromsignUp != null -> MenuFragment.newInstance(otpFromsignUp.toString(), userName.toString(), empNumber.toString(),companyCode.toString())
+            pinFromSignin != null -> MenuFragment.newInstance(pinFromSignin.toString(), userName.toString(), empNumber.toString(),companyCode.toString())
+            else -> MenuFragment.newInstance(UserObject.userPin, userName.toString(), UserObject.userId,companyCode.toString())
         }
     }
 

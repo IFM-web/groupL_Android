@@ -15,8 +15,8 @@ android {
         applicationId = "com.ifm360.grouplapp"
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "10.3"
+        versionCode = 15
+        versionName = "15"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

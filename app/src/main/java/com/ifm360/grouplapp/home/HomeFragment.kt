@@ -150,6 +150,8 @@ class HomeFragment : Fragment() {
         UserObject.userPin = currentUser?.pin.toString()
         UserObject.designation = currentUser?.designation.toString()
         UserObject.locationAutoId = currentUser?.LocationAutoId.toString()
+        UserObject.companyName = currentUser?.companyName.toString()
+        UserObject.clientName = currentUser?.clientCode.toString()
 
         empNumber = currentUser?.empId.toString()
         empDesignation = currentUser?.designation
@@ -632,6 +634,7 @@ class HomeFragment : Fragment() {
                         if (selectedItem != null) {
                             currentShiftActualLiveData.postValue(selectedItem.toString())
                             shiftSelect = selectedItem.toString()
+                            UserObject.shiftCode = shiftSelect!!
                             // Check the selected shift to freeze spinners if needed
                             val selectedShift = inOutTimeList.find { it.shift == shiftSelect }
                             selectedShift?.let {
@@ -1588,6 +1591,8 @@ class HomeFragment : Fragment() {
     }
 
     fun getPosts(locationAutoid: String, siteSelect: String, asmtId: String) {
+        UserObject.asmtId = asmtId
+        UserObject.clientCode = siteSelect
         binding.progressBar.visibility = View.VISIBLE
         retrofitInstance.getSitesPost("sams", locationAutoid, siteSelect, asmtId)
             .enqueue(object : Callback<PostModel?> {

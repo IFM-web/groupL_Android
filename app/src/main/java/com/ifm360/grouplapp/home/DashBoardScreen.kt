@@ -1,6 +1,7 @@
 package com.ifm360.grouplapp.home
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -225,6 +226,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
         }
     }
 
+
     override fun onBackPressed() {
         super.onBackPressed()
         startActivity(Intent(this@DashBoardScreen, RegistrationScreen::class.java))
@@ -250,6 +252,9 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                                 response.body()!![0].EmpNumber,
                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                 response.body()?.get(0)?.Designation.toString(),
+                                response.body()?.get(0)?.CompanyDesc.toString(),
+                                response.body()?.get(0)?.ClientName.toString()
+
                                 )
                         val isRunner = response.body()?.get(0)?.Isrunnner.toString()
                         val sessionID = response.body()?.get(0)?.UserSessionID.toString()
@@ -273,7 +278,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                             intent.putExtra("mPIN", pin)
                             intent.putExtra("mobileNumber", mobileNumber)
                             intent.putExtra("empName", empName)
-                            intent.putExtra("companycode", companyCode)
+                            intent.putExtra("companyCode", companyCode)
                             startActivity(intent)
 
                         } else{
@@ -297,7 +302,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                             intent.putExtra("mPIN", pin)
                             intent.putExtra("mobileNumber", mobileNumber)
                             intent.putExtra("empName", empName)
-                            intent.putExtra("companycode", companyCode)
+                            intent.putExtra("companyCode", companyCode)
                             startActivity(intent)
 
                         }

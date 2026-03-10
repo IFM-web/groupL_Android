@@ -34,6 +34,7 @@ import com.ifm360.grouplapp.task.DataTypeMaster
 import com.ifm360.grouplapp.task.ImageAddingModel
 import okhttp3.ResponseBody
 import retrofit2.Call
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -357,6 +358,20 @@ interface ApiInterface {
         @Field("AsmtID") AsmtID: String,
         @Field("PostAutoID") PostAutoID: String,
     ): Call<VerifyOtpResponse>
+
+    @FormUrlEncoded
+    @POST("InsertEmpLocationHalfHourly")
+    fun insertEmpLocationHalfHourly(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoID") LocationAutoID: String,
+        @Field("Latitude") Latitude: String,
+        @Field("Longitude") Longitude: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("AsmtID") AsmtID: String,
+        @Field("PostAutoID") PostAutoID: String,
+        @Field("EmpNo") EmpNo: String,
+        @Field("GeoLocation") GeoLocation: String,
+    ): Call<JsonElement>
 
 
     @FormUrlEncoded
@@ -733,6 +748,14 @@ interface ApiInterface {
     ): Call<JsonElement>
 
     @FormUrlEncoded
+    @POST("GetEmpLeaveBalance")
+    suspend fun getLeaveBalance(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmployeeID") EmployeeID: String,
+        @Field("LocationAutoId") LocationAutoId: String,
+    ): JsonElement
+
+    @FormUrlEncoded
     @POST("AttendanceRegularizationStatus")
     fun getAttRegulStatus(
         @Field("connectionKey") connectionKey: String,
@@ -930,6 +953,20 @@ interface ApiInterface {
     ): Call<JsonElement>
 
     @FormUrlEncoded
+    @POST("ApplyResignationUpdated")
+    fun applyForResignation(
+        @Field("connectionKey") connectionKey: String,
+        @Field("LocationAutoID") LocationAutoID: String,
+        @Field("EmpName") EmpName: String,
+        @Field("EmpID") EmpID: String,
+        @Field("Designation") Designation:String,
+        @Field("ResignationDate") ResignationDate: String,
+        @Field("PropsedLastDate") PropsedLastDate: String,
+        @Field("ClientName") ClientName:String,
+        @Field("CompanyName") CompanyName:String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
     @POST("GetResignationStatus")
     fun getResignationStatus(
         @Field("connectionKey") connectionKey: String,
@@ -942,6 +979,14 @@ interface ApiInterface {
     fun getResignationDetails(
         @Field("connectionKey") connectionKey: String,
         @Field("EmpID") EmployeeID: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetAppliedResignationDetails")
+    fun getAppliedResignationDetails(
+        @Field("connectionKey") connectionKey: String,
+        @Field("EmpID") EmployeeID: String,
+        @Field("LocationAutoId") LocationAutoId: String,
     ): Call<JsonElement>
 
     @FormUrlEncoded
@@ -1000,6 +1045,31 @@ interface ApiInterface {
         @Field("LocationAutoId") LocationAutoId: String,
         @Field("EmpID") EmpID: String,
     ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("GetTourDetails")
+    suspend fun getTourLists(
+        @Field("connectionKey") connectionKey: String,
+        @Field("CompanyCode") CompanyCode: String,
+        @Field("ShiftCode") ShiftCode: String,
+    ): JsonElement
+
+    @FormUrlEncoded
+    @POST("InsertGTSDetails")
+    suspend fun insertTour(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("AsmtID") AsmtID: String,
+        @Field("CompanyCode") CompanyCode: String,
+        @Field("LocationAutoid") LocationAutoid: String,
+        @Field("ShiftCode") ShiftCode: String,
+        @Field("EmpID") EmpID: String,
+        @Field("Routename") Routename: String,
+        @Field("RouteDesc") RouteDesc: String,
+        @Field("SelfieBase64") SelfieBase64: String,
+        @Field("LocationPhotoBase64") LocationPhotoBase64: String,
+        @Field("remarks") remarks: String,
+        ): JsonElement
 
 }
 
