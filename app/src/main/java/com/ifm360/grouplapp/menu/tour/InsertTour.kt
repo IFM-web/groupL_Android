@@ -43,6 +43,7 @@ class InsertTour : AppCompatActivity() {
     private var companyCode = ""
     private var tourDes = ""
     private var routeName = ""
+    private var shiftCode = ""
     private lateinit var retrofitInstance: ApiInterface
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +68,10 @@ class InsertTour : AppCompatActivity() {
         routeName = intent.getStringExtra("routeName").toString()
         tourDes = intent.getStringExtra("routeDes").toString()
         companyCode = intent.getStringExtra("companyCode").toString()
+        shiftCode = intent.getStringExtra("shiftCode").toString()
+        println("shiftCode$shiftCode")
+        println("shiftCode$routeName")
+        println("shiftCode$tourDes")
         binding.btnTourImage.setOnClickListener {
             checkCameraPermission(TOUR_IMAGE)
         }
@@ -207,7 +212,7 @@ class InsertTour : AppCompatActivity() {
                     UserObject.asmtId,
                     companyCode,
                     UserObject.locationAutoId,
-                    UserObject.shiftCode,
+                    shiftCode,
                     UserObject.userId,
                     routeName,
                     tourDes,

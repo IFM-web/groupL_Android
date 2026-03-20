@@ -410,7 +410,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/roboto"
                     android:gravity="center"
-                    android:text="GT"
+                    android:text="GTS"
                     android:textColor="@color/black"
                     android:textSize="12sp" />
 

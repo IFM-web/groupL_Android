@@ -1152,7 +1152,7 @@ class HomeFragment : Fragment() {
 
 
                         } else {
-                            val dialogBuilder = AlertDialog.Builder(requireContext())
+                            /*val dialogBuilder = AlertDialog.Builder(requireContext())
                             dialogBuilder.setTitle("GroupL")
                             dialogBuilder.setMessage("Employee Site mapping not exists!!")
                             dialogBuilder.show()
@@ -1160,7 +1160,9 @@ class HomeFragment : Fragment() {
                             val delayMillis = 600L
                             Handler().postDelayed({
                                 startActivity(Intent(requireContext(), DashBoardScreen::class.java))
-                            }, delayMillis)
+                            }, delayMillis)*/
+                            CustomToast.showToast(requireContext(), "Shifts Not Found")
+                            startActivity(Intent(requireContext(), DashBoardScreen::class.java))
                         }
 
                     } else {
@@ -1220,7 +1222,7 @@ class HomeFragment : Fragment() {
 
                         // shiftList.clear()
                     } else {
-                        val dialogBuilder = AlertDialog.Builder(requireContext())
+                        /*val dialogBuilder = AlertDialog.Builder(requireContext())
                         dialogBuilder.setTitle("GroupL")
                         dialogBuilder.setMessage("Employee Site mapping not exists!!")
                         dialogBuilder.show()
@@ -1228,7 +1230,10 @@ class HomeFragment : Fragment() {
                         val delayMillis = 600L
                         Handler().postDelayed({
                             startActivity(Intent(requireContext(), DashBoardScreen::class.java))
-                        }, delayMillis)
+                        }, delayMillis)*/
+                        CustomToast.showToast(requireContext(), "Shifts Not Found")
+                        startActivity(Intent(requireContext(), DashBoardScreen::class.java))
+                        binding.progressBar.visibility = View.GONE
                     }
 
                 } else {
