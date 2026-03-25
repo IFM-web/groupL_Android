@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
@@ -17,6 +18,195 @@ import androidx.core.content.ContextCompat
 import com.ifm360.grouplapp.databinding.ActivityPermissionBinding
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 
+
+class PermissionActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityPermissionBinding
+    private var navigatedToSettings = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityPermissionBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.continueTv.setOnClickListener {
+            startPermissionFlow()
+        }
+
+        binding.cancelTv.setOnClickListener {
+            finish()
+        }
+    }
+
+    // 🔥 MAIN FLOW
+    private fun startPermissionFlow() {
+        when {
+            !isLocationGranted() -> askForLocationPermission()
+            !isBackgroundLocationGranted() -> askPermissionForBackgroundUsage()
+            !isBatteryOptimizationDisabled() -> requestBatteryOptimizationIfNeeded()
+            else -> {
+                showAutoStartDialogIfNeeded()  // 🔥 ADD THIS
+
+            }
+        }
+    }
+
+    // ✅ LOCATION
+    private fun isLocationGranted(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun askForLocationPermission() {
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+            LOCATION_PERMISSION_CODE
+        )
+    }
+
+    // ✅ BACKGROUND LOCATION
+    private fun isBackgroundLocationGranted(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        } else true
+    }
+
+    private fun askPermissionForBackgroundUsage() {
+        AlertDialog.Builder(this)
+            .setTitle("Allow Background Location")
+            .setMessage("Select 'Allow all the time' for proper tracking")
+            .setPositiveButton("Open Settings") { _, _ ->
+                navigatedToSettings = true
+                openAppSettings()
+            }
+            .setNegativeButton("Skip") { _, _ ->
+                proceedToLogin()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun openAppSettings() {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", packageName, null)
+        )
+        startActivity(intent)
+    }
+
+    // ✅ BATTERY
+    private fun isBatteryOptimizationDisabled(): Boolean {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pm.isIgnoringBatteryOptimizations(packageName)
+        } else true
+    }
+
+    private fun requestBatteryOptimizationIfNeeded() {
+
+        val prefs = getSharedPreferences("APP_PREF", MODE_PRIVATE)
+        val alreadyAsked = prefs.getBoolean("BATTERY_ASKED", false)
+
+        if (alreadyAsked) {
+            showAutoStartDialogIfNeeded()
+            return
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Allow Background Running")
+            .setMessage("Disable battery optimization for better tracking")
+            .setPositiveButton("Allow") { _, _ ->
+                navigatedToSettings = true
+
+                val intent = Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+                )
+                intent.data = Uri.parse("package:$packageName")
+                startActivity(intent)
+
+                prefs.edit().putBoolean("BATTERY_ASKED", true).apply()
+            }
+            .setNegativeButton("Skip") { _, _ ->
+                prefs.edit().putBoolean("BATTERY_ASKED", true).apply()
+                proceedToLogin()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    // ✅ RESULT
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == LOCATION_PERMISSION_CODE) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startPermissionFlow()
+            }
+        }
+    }
+
+    // ✅ FINAL
+    private fun proceedToLogin() {
+        SaveUsersInSharedPreference.savePermissionId(this, "1")
+
+        startActivity(Intent(this, RegistrationScreen::class.java))
+        finish()
+    }
+
+    companion object {
+        private const val LOCATION_PERMISSION_CODE = 120
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        if (navigatedToSettings) {
+            navigatedToSettings = false
+            startPermissionFlow()
+        }
+    }
+    private fun showAutoStartDialogIfNeeded() {
+
+        val prefs = getSharedPreferences("APP_PREF", MODE_PRIVATE)
+        val alreadyAsked = prefs.getBoolean("AUTO_START_ASKED", false)
+
+        if (alreadyAsked) {
+            proceedToLogin()   // ✅ go directly if already asked
+            return
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Enable Auto Start")
+            .setMessage("Please allow auto-start to ensure tracking works properly in background.")
+            .setPositiveButton("Enable") { _, _ ->
+
+                AutoStartHelper.openAutoStartSettings(this)
+
+                prefs.edit().putBoolean("AUTO_START_ASKED", true).apply()
+
+                proceedToLogin()   // ✅ move here
+            }
+            .setNegativeButton("Skip") { _, _ ->
+
+                prefs.edit().putBoolean("AUTO_START_ASKED", true).apply()
+
+                proceedToLogin()   // ✅ move here
+            }
+            .setCancelable(false)
+            .show()
+    }
+}
+/*
 class PermissionActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPermissionBinding
     var ctx: Context? = null
@@ -47,7 +237,8 @@ class PermissionActivity : AppCompatActivity() {
 
     }
 
-    /*private fun checkPermission() {
+    */
+/*private fun checkPermission() {
         if (ContextCompat.checkSelfPermission(
                 this@PermissionActivity,
                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -73,7 +264,8 @@ class PermissionActivity : AppCompatActivity() {
             // Fine Location Permission is not granted so ask for permission
             askForLocationPermission()
         }
-    }*/
+    }*//*
+
 
     private fun checkPermission() {
 
@@ -131,7 +323,8 @@ class PermissionActivity : AppCompatActivity() {
         }
     }
 
-    /*@RequiresApi(Build.VERSION_CODES.Q)
+    */
+/*@RequiresApi(Build.VERSION_CODES.Q)
     private fun askPermissionForBackgroundUsage() {
         if (ActivityCompat.shouldShowRequestPermissionRationale(
                 this@PermissionActivity,
@@ -160,7 +353,8 @@ class PermissionActivity : AppCompatActivity() {
                 BACKGROUND_LOCATION_PERMISSION_CODE
             )
         }
-    }*/
+    }*//*
+
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun askPermissionForBackgroundUsage() {
@@ -280,4 +474,4 @@ class PermissionActivity : AppCompatActivity() {
             }
         }
     }
-}
+}*/

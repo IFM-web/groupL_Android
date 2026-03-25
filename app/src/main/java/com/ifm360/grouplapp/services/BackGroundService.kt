@@ -169,19 +169,7 @@ class BackGroundService: Service(){
         }
     }
 
-    private fun runnerLocation() {
-        mainHandler.post(object : Runnable {
-            override fun run() {
-                if (lastLocation != null) {
-                    val latitude = lastLocation!!.latitude
-                    val longitude = lastLocation!!.longitude
-                    sendLocationUpdates(latitude.toString(), longitude.toString())
-                }
-                // Schedule to run again every 1 minutes
-                mainHandler.postDelayed(this, 60000)
-            }
-        })
-    }
+
 
     private fun ifmLocation() {
         mainHandler.post(object : Runnable {
@@ -363,67 +351,5 @@ class BackGroundService: Service(){
 
 
     }
-
-    private fun sendLocationUpdates(latitude:String, longitude:String) {
-        // binding!!.employeeCheckinRcv.visibility = View.GONE
-        //  binding!!.checkInProgress.visibility = View.VISIBLE
-        val params: MutableMap<String, String> = HashMap()
-        params.put("tripId",CommonClass.getPreference(this@BackGroundService,"runningTripId"))
-        params.put("latitude",latitude)
-        params.put("longitude",longitude)
-        println("locationUpdateParams $params")
-        // println("old locations ${Cm.getPreference(this@BackGroundService,"oldLat")} long ${Cm.getPreference(this@BackGroundService,"oldLong")}")
-
-        retrofitInstanceB.updateTripLoc(CommonClass.getPreference(this,"token"),params).enqueue(
-            object : Callback<JsonElement> {
-                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
-                    try {
-                        if (response.isSuccessful)
-                        {
-
-                            val res = response.body()
-                            val jsResult = JSONObject(response.body().toString())
-                            val jaData = jsResult.getJSONArray("data")
-                            println("runnerLocation$res")
-                            // binding!!.checkInProgress.visibility = View.VISIBLE
-                            //Cm.savePreference(this@BackGroundService,"oldLat",latitude)
-                            //Cm.savePreference(this@BackGroundService,"oldLong",longitude)
-                            //Toast.makeText(this@BackGroundService,"location ${latitude} ${longitude} ${Cm.getPreference(this@BackGroundService,"runningTripId")}",Toast.LENGTH_SHORT).show()
-
-                        }
-                        else{
-                            // binding!!.checkInProgress.visibility = View.GONE
-                            if (!response.isSuccessful){
-                                try {
-                                    val jsonobject = JSONObject(response.errorBody()!!.string())
-                                    val message= jsonobject.getString("message")
-                                    Toast.makeText(applicationContext,message, Toast.LENGTH_LONG).show()
-                                    println("ddddddddd $jsonobject")
-
-                                }catch (e: Exception)
-                                {
-                                    println("Error")
-                                }
-                            }
-                        }
-                    }catch (e: Exception){
-                        println("Error")
-                    }
-                    //  binding!!.checkInProgress.visibility = View.GONE
-                }
-
-                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
-                    //  binding!!.checkInProgress.visibility = View.GONE
-                }
-            }
-        )
-    }
-
-
-
-
-
-
-
 
 }

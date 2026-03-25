@@ -531,7 +531,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        CoM.addAutoStartup(context)
+      ////  CoM.addAutoStartup(context)
 
         Log.d("GLOBAL", "home: ${GlobalLocation.location}")
         binding.progressBar.visibility = View.VISIBLE
