@@ -6,7 +6,11 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Base64
 import android.view.View
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.ifm.visits.ViewImagesAdapter
 import com.ifm360.grouplapp.apiinterface.ApiInterface
@@ -32,9 +36,15 @@ class SwCkPhotView : AppCompatActivity() {
     var companyCode = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
        // setContentView(R.layout.activity_sw_ck_phot_view)
         binding = ActivitySwCkPhotViewBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
         retrofitInstance = RetrofitInstance.apiInstance
         checkListId = intent.getStringExtra("checkListId").toString()
         clientCode = intent.getStringExtra("clientCode").toString()

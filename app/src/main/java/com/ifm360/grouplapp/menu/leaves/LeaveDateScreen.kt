@@ -7,7 +7,10 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Button
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import com.ifm360.grouplapp.common.TransparentProgressDialog
@@ -50,7 +53,20 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         binding = DataBindingUtil.setContentView(this, R.layout.activity_leave_date_screen)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.leavetxtCL) { view, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+
+            view.setPadding(
+                view.paddingLeft,
+                statusBar.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
         // Default fragment
         calendar = Calendar.getInstance()
         leaveType = intent.getStringExtra("leave").toString()

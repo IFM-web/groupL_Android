@@ -13,6 +13,7 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
@@ -23,10 +24,14 @@ import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import com.bumptech.glide.Glide
+import com.google.android.datatransport.runtime.scheduling.persistence.EventStoreModule_PackageNameFactory.packageName
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -105,6 +110,8 @@ class HomeFragment : Fragment() {
     private var isSiteAttendanceExist: Boolean = false
     private lateinit var mFusedLocationClient: FusedLocationProviderClient
     private val LOCATION_PERMISSION_REQUEST_CODE = 1
+    private lateinit var notificationManager: NotificationManagerCompat
+
 
 
     companion object {
@@ -125,6 +132,7 @@ class HomeFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         arguments?.let {
             otp = it.getString(ARG_OTP)
             empNumber = it.getString(ARG_EMP_NUMBER)
@@ -137,10 +145,13 @@ class HomeFragment : Fragment() {
         this.context = context
     }
 
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_home, container, false)
         currentUser = SaveUsersInSharedPreference.getUserByPin(requireContext(), otp!!, userName!!)
         locationAutoId = currentUser?.LocationAutoId.toString()
@@ -156,6 +167,7 @@ class HomeFragment : Fragment() {
         empNumber = currentUser?.empId.toString()
         empDesignation = currentUser?.designation
         val allUsers = SaveUsersInSharedPreference.getList(requireContext())
+        notificationManager = NotificationManagerCompat.from(requireContext())
 
 
         binding.userName.text = currentUser?.userName
@@ -319,7 +331,41 @@ class HomeFragment : Fragment() {
                 }
             }
         }
+        checkNotificationEnabled()
+
+
         return binding.root
+    }
+
+    private fun checkNotificationEnabled() {
+        val areNotificationsEnabled = notificationManager.areNotificationsEnabled()
+
+        if (areNotificationsEnabled) {
+            // Notifications are allowed for your app
+            //Toast.makeText(this,"Notification Enabled",Toast.LENGTH_SHORT).show()
+            println("Notification Enabled")
+        } else {
+            // Notifications are not allowed for your app
+
+            val builder = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            builder.setCancelable(false)
+
+            builder.setTitle("Notification")
+            builder.setMessage("Please Enable Notification For GroupL")
+
+            builder.setPositiveButton("Ok") { dialog, which ->
+                try {
+                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, packageName(requireContext()))
+                    startActivity(intent)
+                } catch (exception: java.lang.Exception) {
+                    exception.message
+                }
+            }
+            builder.show()
+
+        }
+
     }
 
     private fun startFaceCaptureActivity() {

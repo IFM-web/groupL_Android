@@ -12,8 +12,11 @@ import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.gson.JsonElement
@@ -61,8 +64,21 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_dash_board_screen)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_dash_board_screen)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topIconsCL) { view, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+
+            view.setPadding(
+                view.paddingLeft,
+                statusBar.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
         transparentProgressDialog = TransparentProgressDialog(this, R.drawable.loader, "")
         transparentProgressDialog.dismiss()
         retrofitInstance2 = RetrofitInstanceB.apiInstance

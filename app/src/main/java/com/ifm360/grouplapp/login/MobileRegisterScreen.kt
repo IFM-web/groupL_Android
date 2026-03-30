@@ -14,8 +14,11 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
@@ -50,9 +53,23 @@ class MobileRegisterScreen : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         // setContentView(R.layout.activity_mobile_register_screen)
         retrofitInstance = RetrofitInstance.apiInstance
         binding = DataBindingUtil.setContentView(this, R.layout.activity_mobile_register_screen)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topIconsCL) { view, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+
+            view.setPadding(
+                view.paddingLeft,
+                statusBar.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
         binding.resentOtp.visibility = View.GONE
         binding.otpSectionLL.visibility = View.GONE
         binding.progressBar.visibility = View.GONE

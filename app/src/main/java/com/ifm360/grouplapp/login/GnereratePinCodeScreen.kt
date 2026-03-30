@@ -7,7 +7,10 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.MutableLiveData
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
@@ -33,9 +36,23 @@ class GnereratePinCodeScreen : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         //setContentView(R.layout.activity_enter_pin_code_screen)
 
         binding = DataBindingUtil.setContentView(this, R.layout.activity_gnererate_pin_code_screen)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topIconsCL) { view, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+
+            view.setPadding(
+                view.paddingLeft,
+                statusBar.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
         edtPincodeLiveData = MutableLiveData()
         retrofitInstance = RetrofitInstance.apiInstance
         CommonClass.get_device_token(this@GnereratePinCodeScreen,true)

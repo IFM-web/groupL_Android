@@ -7,7 +7,10 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.messaging.FirebaseMessaging
@@ -23,6 +26,7 @@ import com.ifm360.grouplapp.modelclasses.loginby_pin.LoginByPINResponse
 import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListModel
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.CustomToast
+import com.ifm360.grouplapp.databinding.ActivityIfmBinding
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -36,9 +40,16 @@ class LoginByPinMobileScreen : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_login_by_pin_mobile_screen)
+        enableEdgeToEdge()
+        binding = ActivityLoginByPinMobileScreenBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_login_by_pin_mobile_screen)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
         retrofitInstance = RetrofitInstance.apiInstance
         retrofitInstance2 = RetrofitInstanceB.apiInstance
         binding.progressBar.visibility = View.GONE

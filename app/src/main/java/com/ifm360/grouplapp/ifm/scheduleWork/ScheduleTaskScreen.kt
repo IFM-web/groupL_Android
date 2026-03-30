@@ -11,7 +11,10 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.gson.Gson
@@ -51,8 +54,21 @@ class ScheduleTaskScreen : AppCompatActivity() , OnTaskItemClick {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         //setContentView(R.layout.activity_task_profile_screen)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_schedule_task_screen)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topIconsCL) { view, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+
+            view.setPadding(
+                view.paddingLeft,
+                statusBar.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
         empId = intent.getStringExtra("empId")
         asmtId = intent.getStringExtra("asmtID").toString()
 

@@ -11,6 +11,9 @@ import android.text.TextWatcher
 import android.text.style.UnderlineSpan
 import android.view.View
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
@@ -39,8 +42,21 @@ class SignUpWithoutMobile : AppCompatActivity() {
     private lateinit var retrofitInstance2:ApiInterface
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         //setContentView(R.layout.activity_sign_up_without_mobile)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_sign_up_without_mobile)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topIconsCL) { view, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+
+            view.setPadding(
+                view.paddingLeft,
+                statusBar.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
         retrofitInstance = RetrofitInstance.apiInstance
         retrofitInstance2 = RetrofitInstanceB.apiInstance
         CommonClass.get_device_token(this@SignUpWithoutMobile,true)

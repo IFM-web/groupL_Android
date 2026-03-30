@@ -10,7 +10,10 @@ import android.widget.ArrayAdapter
 import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.apiinterface.ApiInterface
@@ -33,9 +36,15 @@ class TicketActivity : AppCompatActivity() {
     private var asmtId = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
        // setContentView(R.layout.activity_ticket)
         binding = ActivityTicketBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
         retrofitInstance = RetrofitInstance.apiInstance
         clientCode = intent.getStringExtra("clientCode").toString()
         asmtId = intent.getStringExtra("asmtID").toString()

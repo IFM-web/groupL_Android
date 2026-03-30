@@ -14,9 +14,12 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContentProviderCompat.requireContext
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -30,6 +33,7 @@ import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.common.GlobalLocation
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.common.UtilModel
+import com.ifm360.grouplapp.databinding.ActivityGetTourBinding
 import com.ifm360.grouplapp.databinding.MainActivityBinding
 import com.ifm360.grouplapp.ifm.MyTaskFragment
 import com.ifm360.grouplapp.menu.MenuFragment
@@ -45,7 +49,7 @@ import com.ifm360.grouplapp.task.OldTaskFragment
 import com.regula.facesdk.FaceSDK
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var binding: MainActivityBinding
+
     private lateinit var dialog: Dialog
     private lateinit var hashMap: HashMap<String, String>
     private lateinit var homeFragment: HomeFragment
@@ -74,9 +78,25 @@ class MainActivity : AppCompatActivity() {
     private val REQUEST_CODE_END_PUB_TRIP = 1
     private lateinit var mFusedLocationClient: FusedLocationProviderClient
     private var currentLocation: Location? = null
+    lateinit var binding: MainActivityBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        binding = MainActivityBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topIconsCL) { view, insets ->
+            val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+
+            view.setPadding(
+                view.paddingLeft,
+                topInset,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
 
         FaceSDK.Instance().initialize(this) { status, e ->
             if (!status) {
@@ -103,7 +123,7 @@ class MainActivity : AppCompatActivity() {
 
         println("CompanyCode $companyCode")
 
-        binding = DataBindingUtil.setContentView(this, R.layout.main_activity)
+      ///  binding = DataBindingUtil.setContentView(this, R.layout.main_activity)
         inout = intent.getStringExtra("INOUTStatus")
         hashMap = HashMap()
 

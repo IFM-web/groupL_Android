@@ -7,6 +7,9 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import com.google.gson.JsonElement
 import com.ifm360.grouplapp.common.TransparentProgressDialog
@@ -21,6 +24,7 @@ import com.ifm360.grouplapp.modelclasses.usermodel_sharedpreference.UserListMode
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.common.CustomToast
+import com.ifm360.grouplapp.databinding.ActivityIfmBinding
 import com.ifm360.grouplapp.services.CoM
 import org.json.JSONObject
 import retrofit2.Call
@@ -35,14 +39,24 @@ class SignInScreen : AppCompatActivity() {
     lateinit var transparentProgressDialog: TransparentProgressDialog
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_sign_up_screen)
+        enableEdgeToEdge()
+        binding = ActivitySignUpScreenBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
         transparentProgressDialog = TransparentProgressDialog(this, R.drawable.loader, "")
         transparentProgressDialog.dismiss()
         retrofitInstance = RetrofitInstance.apiInstance
         retrofitInstance2 = RetrofitInstanceB.apiInstance
         CommonClass.get_device_token(this@SignInScreen,true)
 
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_sign_up_screen)
+
         binding.progressBar.visibility = View.GONE
         binding.btnContinue.isEnabled = false
 

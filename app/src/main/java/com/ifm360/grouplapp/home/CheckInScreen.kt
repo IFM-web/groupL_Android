@@ -24,6 +24,7 @@ import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -32,6 +33,8 @@ import androidx.camera.core.ImageCaptureException
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.work.WorkManager
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -125,7 +128,7 @@ class CheckInScreen : AppCompatActivity() {
     private var cameraDevice: CameraDevice? = null
     private var cameraCaptureSession: CameraCaptureSession? = null
     lateinit var transparentProgressDialog: TransparentProgressDialog
-    private lateinit var notificationManager: NotificationManagerCompat
+
     var similarity: AtomicReference<Double> = AtomicReference()
     private var isFaceMatched = false
     private var userRegisteredBitmap: Bitmap? = null
@@ -135,13 +138,27 @@ class CheckInScreen : AppCompatActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         context = this
         binding = DataBindingUtil.setContentView(this, R.layout.activity_check_in_screen)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topIconsCL) { view, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+
+            view.setPadding(
+                view.paddingLeft,
+                statusBar.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
 
         transparentProgressDialog = TransparentProgressDialog(this, R.drawable.loader, "")
         transparentProgressDialog.dismiss()
 
-        notificationManager = NotificationManagerCompat.from(this)
+
 
         binding.btnRetake.isEnabled = false
         binding.bigProfile.isClickable = false
@@ -900,39 +917,9 @@ class CheckInScreen : AppCompatActivity() {
         return Settings.Secure.getString(this@CheckInScreen.contentResolver, Settings.Secure.ANDROID_ID)
     }
 
-    private fun checkNotificationEnabled() {
-        val areNotificationsEnabled = notificationManager.areNotificationsEnabled()
 
-        if (areNotificationsEnabled) {
-            // Notifications are allowed for your app
-            //Toast.makeText(this,"Notification Enabled",Toast.LENGTH_SHORT).show()
-            println("Notification Enabled")
-        } else {
-            // Notifications are not allowed for your app
-
-            val builder = AlertDialog.Builder(this)
-            builder.setCancelable(false)
-
-            builder.setTitle("Notification")
-            builder.setMessage("Please Enable Notification For GroupL")
-
-            builder.setPositiveButton("Ok") { dialog, which ->
-                try {
-                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                    startActivity(intent)
-                } catch (exception: java.lang.Exception) {
-                    exception.message
-                }
-            }
-            builder.show()
-
-        }
-
-    }
 
     override fun onResume() {
-        checkNotificationEnabled()
         super.onResume()
     }
 

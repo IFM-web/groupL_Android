@@ -85,6 +85,7 @@ class ScannerScreen : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_scanner_screen)
+
         retrofitInstance = RetrofitInstance.apiInstance
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this)
         locationRequest =

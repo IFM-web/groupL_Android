@@ -14,9 +14,9 @@ android {
     defaultConfig {
         applicationId = "com.ifm360.grouplapp"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 16
-        versionName = "16"
+        targetSdk = 35
+        versionCode = 17
+        versionName = "17"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -80,8 +80,8 @@ dependencies {
     implementation("androidx.navigation:navigation-ui-ktx:2.6.0")
     implementation("androidx.room:room-common:2.6.1")
     implementation ("org.jetbrains.kotlin:kotlin-stdlib:1.9.0")
-    implementation("androidx.camera:camera-lifecycle:1.3.1")
-    implementation("androidx.camera:camera-view:1.3.1")
+    implementation("androidx.camera:camera-lifecycle:1.6.0")
+    implementation("androidx.camera:camera-view:1.3.4")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.activity:activity:1.11.0")
 
@@ -122,8 +122,8 @@ dependencies {
     //implementation ("androidx.camera:camera-lifecycle:1.1.0")
 
     implementation ("com.github.appsfeature:otp-view:1.0")
-    implementation ("androidx.camera:camera-core:1.1.0")
-    implementation ("androidx.camera:camera-camera2:1.1.0")
+    implementation ("androidx.camera:camera-core:1.6.0")
+    implementation ("androidx.camera:camera-camera2:1.6.0")
 
 
 //Firebase
