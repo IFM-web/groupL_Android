@@ -13,6 +13,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Base64
+import android.util.Log
 import androidx.core.content.FileProvider
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.messaging.FirebaseMessaging
@@ -109,6 +110,112 @@ object CommonClass {
             )
         }
     }
+
+
+    fun getBase64FromUri(context: Context, uri: Uri): String {
+        var bitmap: Bitmap? = null
+
+        return try {
+
+            Log.d("IMAGE_ERROR", "URI = $uri")
+
+            // Step 1: Read image bytes
+            val imageBytes = context.contentResolver
+                .openInputStream(uri)?.use {
+                    it.readBytes()
+                }
+
+            if (imageBytes == null || imageBytes.isEmpty()) {
+                Log.e("IMAGE_ERROR", "Image file is EMPTY or cannot be opened")
+                return ""
+            }
+
+            Log.d("IMAGE_ERROR", "Image bytes = ${imageBytes.size}")
+
+            // Step 2: Read dimensions
+            val options = BitmapFactory.Options().apply {
+                inJustDecodeBounds = true
+            }
+
+            BitmapFactory.decodeByteArray(
+                imageBytes, 0, imageBytes.size, options
+            )
+
+            Log.d(
+                "IMAGE_ERROR",
+                "Width = ${options.outWidth}, Height = ${options.outHeight}"
+            )
+
+            if (options.outWidth <= 0 || options.outHeight <= 0) {
+                Log.e("IMAGE_ERROR", "Invalid image dimensions")
+                return ""
+            }
+
+            // Step 3: Resize
+            val maxSize = 1920
+            var sampleSize = 1
+
+            while (
+                options.outWidth / sampleSize > maxSize ||
+                options.outHeight / sampleSize > maxSize
+            ) {
+                sampleSize *= 2
+            }
+
+            val decodeOptions = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+
+            bitmap = BitmapFactory.decodeByteArray(
+                imageBytes,
+                0,
+                imageBytes.size,
+                decodeOptions
+            )
+
+            if (bitmap == null) {
+                Log.e("IMAGE_ERROR", "Bitmap decoding FAILED")
+                return ""
+            }
+
+            Log.d(
+                "IMAGE_ERROR",
+                "Bitmap decoded: ${bitmap.width} x ${bitmap.height}"
+            )
+
+            // Step 4: Compress
+            val outputStream = ByteArrayOutputStream()
+
+            val compressed = bitmap.compress(
+                Bitmap.CompressFormat.JPEG,
+                70,
+                outputStream
+            )
+
+            if (!compressed) {
+                Log.e("IMAGE_ERROR", "Bitmap compression FAILED")
+                return ""
+            }
+
+            // Step 5: Base64
+            val base64 = Base64.encodeToString(
+                outputStream.toByteArray(),
+                Base64.NO_WRAP
+            )
+
+            Log.d("IMAGE_ERROR", "Base64 generated = ${base64.length}")
+
+            base64
+
+        } catch (e: Exception) {
+            Log.e("IMAGE_ERROR", "Image conversion failed", e)
+            ""
+        } finally {
+            bitmap?.recycle()
+        }
+    }
+
 
     fun enterEmptyIfNull(status: String?): String {
         return if (status.isNullOrEmpty() || status == "null") "" else status.trim()

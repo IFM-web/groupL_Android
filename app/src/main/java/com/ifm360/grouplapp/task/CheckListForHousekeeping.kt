@@ -13,11 +13,15 @@ import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ifm360.groupL.activities.checklists.checklist__model.CheckListModel
@@ -30,6 +34,7 @@ import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.TransparentProgressDialog
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.databinding.ActivityCheckListForHousekeepingBinding
+import com.ifm360.grouplapp.databinding.ActivityTaskProfileScreenBinding
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.modelclasses.header_list_response_model.HeaderResponseModel
 import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
@@ -77,10 +82,16 @@ class CheckListForHousekeeping : AppCompatActivity(), CheckListAdapter.Clicked {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //  setContentView(R.layout.activity_check_list_for_housekeeping)
-        binding = DataBindingUtil.setContentView(
-            this@CheckListForHousekeeping,
-            R.layout.activity_check_list_for_housekeeping
-        )
+        enableEdgeToEdge()
+        //setContentView(R.layout.activity_task_profile_screen)
+
+        binding = ActivityCheckListForHousekeepingBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
         transparentProgressDialog = TransparentProgressDialog(this, R.drawable.loader, "")
         transparentProgressDialog.dismiss()
         headerList = ArrayList()
@@ -113,9 +124,20 @@ class CheckListForHousekeeping : AppCompatActivity(), CheckListAdapter.Clicked {
         retrofitInstance = RetrofitInstance.apiInstance
         binding.houseKeepingRecyclerView.layoutManager = LinearLayoutManager(this)
 
-        if (SaveUsersInSharedPreference.getHindiEnglish(this@CheckListForHousekeeping) == "hindi") {
-        } else {
-        }
+
+
+        onBackPressedDispatcher.addCallback(
+            this@CheckListForHousekeeping,
+            object : OnBackPressedCallback(true) {
+
+                override fun handleOnBackPressed() {
+                    val intent = Intent(this@CheckListForHousekeeping, TaskProfileScreen::class.java)
+                    intent.putExtra("mPIN", pin)
+                    intent.putExtra("empName", empName)
+                    intent.putExtra("empId", empId)
+                    startActivity(intent)
+                }
+            })
     }
 
     override fun onAddPhotoClick(checkListModel: CheckListModelItem, position: Int) {
@@ -128,11 +150,12 @@ class CheckListForHousekeeping : AppCompatActivity(), CheckListAdapter.Clicked {
     }
 
     override fun onViewPhotoClick(checkListModel: CheckListModelItem, position: Int) {
-        var intent = Intent(this@CheckListForHousekeeping, ViewHouseKeepingPhoto::class.java)
+        val intent = Intent(this@CheckListForHousekeeping, ViewHouseKeepingPhoto::class.java)
         intent.putExtra("tourCode", tourCode)
         intent.putExtra("siteSelect", siteSelect)
         intent.putExtra("headerSelect", headerSelect)
         intent.putExtra("photoPosition", checkListModel.ChecklistAutoID)
+        intent.putExtra("viewType","")
         Log.d("TAGGGGGGGGGGGGG", "onViewPhotoClick: ${checkListModel.ChecklistAutoID}")
         startActivity(intent)
     }
@@ -298,14 +321,7 @@ class CheckListForHousekeeping : AppCompatActivity(), CheckListAdapter.Clicked {
         return null // Return null if no match is found
     }
 
-    override fun onBackPressed() {
-        val intent = Intent(this@CheckListForHousekeeping, TaskProfileScreen::class.java)
-        intent.putExtra("mPIN", pin)
-        intent.putExtra("empName", empName)
-        intent.putExtra("empId", empId)
-        startActivity(intent)
-        super.onBackPressed()
-    }
+
 
     private fun bitmapToBase64(bitmap: Bitmap): String {
         val byteArrayOutputStream = ByteArrayOutputStream()

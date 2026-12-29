@@ -212,7 +212,7 @@ class ResginationActivity : AppCompatActivity() {
         designation = UserObject.designation
         clientName = UserObject.clientName
 
-        val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH)
         val today = Calendar.getInstance()
         resignationDate = dateFormat.format(today.time)
 
@@ -289,7 +289,6 @@ class ResginationActivity : AppCompatActivity() {
                         val jsonArray = response.body()?.asJsonArray
                         if (jsonArray != null && jsonArray.size() > 0) {
                             val message = jsonArray[0].asJsonObject["Message"]?.asString
-                            ///  CustomToast.showToast(this@ResginationActivity, message ?: "Submitted successfully")
                             applyShowDialog(message.toString())
                         } else {
                             CustomToast.showToast(this@ResginationActivity, "Something went wrong, try again")
@@ -482,30 +481,33 @@ class ResginationActivity : AppCompatActivity() {
             // -------------------------------------------------------------------
 // Closing Section
             val closing = Paragraph()
-            closing.add(Chunk("Regards,\n", normalFont))
-            closing.add(Chunk("" + "\n", boldFont))  // Manager name
+            closing.add(Chunk("Regards,\n\n", normalFont))
+          ////  closing.add(Chunk("" + "\n", boldFont))  // Manager name
             document.add(closing)
 
 // -------------------------------------------------------------------
 // Signature BELOW manager name
             try {
-                val sigBitmap = BitmapFactory.decodeResource(resources, R.drawable.signature_image)
+                val sigBitmap = BitmapFactory.decodeResource(resources, R.drawable.new_sign)
                 val sigStream = ByteArrayOutputStream()
                 sigBitmap.compress(Bitmap.CompressFormat.PNG, 100, sigStream)
                 val sigBytes = sigStream.toByteArray()
                 val sigImage = com.itextpdf.text.Image.getInstance(sigBytes)
 
-                sigImage.scaleAbsolute(80f, 30f) // adjust size
+                sigImage.scaleAbsolute(80f, 25f) // adjust size
                 sigImage.alignment = Image.ALIGN_LEFT
 
                 document.add(sigImage)  // signature added here
             } catch (_: Exception) {}
 
+            document.add(Chunk("Arun Deep Pant\n", boldFont))
+            document.add(Chunk("VP-HR\n\n", boldFont))
+
 // -------------------------------------------------------------------
 // Company Name BELOW signature
-            val companyPara = Paragraph()
-            companyPara.add(Chunk("\n${trimHelpfulPeople(companyName)}\n", boldFont))
-            document.add(companyPara)
+         ///   val companyPara = Paragraph()
+            document.add(Chunk("${trimHelpfulPeople(companyName)}", boldFont))
+         ////   document.add(companyPara)
 
 
 

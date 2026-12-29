@@ -104,7 +104,8 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                     "sams",
                     binding.employeeMobileEdt.text.toString().trim(),
                     binding.employeepinEdt.text.toString(),
-                    CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@LoginByPinMobileScreen)!!
+                    CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@LoginByPinMobileScreen)!!,
+                    CommonClass.getDeviceId(this@LoginByPinMobileScreen)
                 ).enqueue(object : Callback<LoginByPINResponse?> {
                     override fun onResponse(
                         call: Call<LoginByPINResponse?>,
@@ -125,6 +126,7 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                                         response.body()!![0].EmpNumber,
                                         response.body()?.get(0)?.LocationAutoID.toString(),
                                         response.body()?.get(0)?.Designation.toString(),
+                                        response.body()?.get(0)?.DesignationCode.toString(),
                                         response.body()?.get(0)?.CompanyDesc.toString(),
                                         response.body()?.get(0)?.ClientName.toString(),
 
@@ -202,7 +204,7 @@ class LoginByPinMobileScreen : AppCompatActivity() {
                                 }
                             } else {
                                 CustomToast.showToast(
-                                    this@LoginByPinMobileScreen,"Invalid login details !!"
+                                    this@LoginByPinMobileScreen,response.body()?.get(0)?.MessageString.toString()
                                 )
                                 binding.employeeMobileEdt.isClickable = true
                                 binding.employeepinEdt.isClickable = true

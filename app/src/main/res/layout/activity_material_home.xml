@@ -225,17 +225,16 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/todo_Task"
+                        android:id="@+id/materialCons"
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_margin="10dp"
-                        android:visibility="gone"
                         android:layout_weight="1"
                         android:background="@drawable/todo_taskno_back"
                         android:fontFamily="@font/roboto"
                         android:gravity="center"
                         android:padding="10dp"
-                        android:text="Schedule Work"
+                        android:text="Material Consumption"
                         android:textColor="@color/white"
                         android:textSize="16sp"
                         android:textStyle="bold" />

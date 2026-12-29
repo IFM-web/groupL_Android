@@ -244,7 +244,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
     }
 
     private fun formatDate(date: Date): String {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
         return sdf.format(date)
     }
 
@@ -363,7 +363,7 @@ class LeaveDateScreen() : AppCompatActivity(), DateSelectedListener, MultipleDat
     private fun formatDate(calendarDay: CalendarDay): String {
         val calendar = Calendar.getInstance()
         calendar.set(calendarDay.year, calendarDay.month-1, calendarDay.day)
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
         return dateFormat.format(calendar.time)
     }
     data class LeaveEntry(

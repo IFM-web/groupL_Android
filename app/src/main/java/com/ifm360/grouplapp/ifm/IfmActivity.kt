@@ -48,6 +48,7 @@ class IfmActivity : AppCompatActivity() {
     private var selectedCompanyCode = ""
     private var selectedLocationId = ""
     private var designation = ""
+    private var designationCode =""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -70,6 +71,7 @@ class IfmActivity : AppCompatActivity() {
                 pin = users.pin
                 binding.designation.text = users.designation
                 designation = users.designation
+                designationCode = users.designationCode
             }
         }
 
@@ -98,7 +100,7 @@ class IfmActivity : AppCompatActivity() {
 
         binding.previousTask.setOnClickListener {
 
-            if (designation == "Auditor" || designation == "Field Officer" || designation == "Operation Manager") {
+            if (designationCode == "Auditor" || designationCode == "FO" || designationCode == "OperationManage" || designationCode == "ESRT" || designationCode == "MRST") {
                 fetchVisitTypes { visitTypes ->
                     // Inflate the dialog layout
                     binding.progressBar.visibility = View.GONE
@@ -143,7 +145,7 @@ class IfmActivity : AppCompatActivity() {
                 }
             } else {
                 if (designation == "Regional Manager" || designation == "Branch Manager" || designation == "Head of Operations"
-                    || designation  == "Chief Solution Officer" ||designation  == "Managing Director" ){
+                    || designation  == "Chief Solution Officer" ||designation  == "Managing Director"){
                     val intent = Intent(this@IfmActivity, CommonTask::class.java)
                     intent.putExtra("clientCode", selctedClientCode)
                     intent.putExtra("asmtID",selectedAssmtId)
@@ -152,7 +154,7 @@ class IfmActivity : AppCompatActivity() {
                     startActivity(intent)
                 } else {
 
-                    CustomToast.showToast(this@IfmActivity,"No Visit  is created for this customer..")
+                    CustomToast.showToast(this@IfmActivity,"You are not Authorised for this feature..")
                 }
 
             }
@@ -249,7 +251,7 @@ class IfmActivity : AppCompatActivity() {
                                     } else {
                                         val type =
                                             object : TypeToken<List<VisitTypeResponse>>() {}.type
-                                        val visitTypes: List<VisitTypeResponse> =
+                                            val visitTypes: List<VisitTypeResponse> =
                                             Gson().fromJson(jsonElement, type)
 
                                             callback(visitTypes)

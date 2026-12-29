@@ -109,7 +109,8 @@ binding.progressBar.visibility = View.GONE
                             retrofitInstance.loginByPIN(
                                 "sams",
                                 mobileNumber.toString(),
-                                binding.edtEnterPinCode.text.toString().trim(),CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@GnereratePinCodeScreen)!!
+                                binding.edtEnterPinCode.text.toString().trim(),CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@GnereratePinCodeScreen)!!,
+                                CommonClass.getDeviceId(this@GnereratePinCodeScreen)
                             ).enqueue(object : Callback<LoginByPINResponse?> {
                                 override fun onResponse(
                                     call: Call<LoginByPINResponse?>,
@@ -123,6 +124,7 @@ binding.progressBar.visibility = View.GONE
                                                 response.body()?.get(0)?.EmpNumber.toString(),
                                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                                 response.body()?.get(0)?.Designation.toString(),
+                                                response.body()?.get(0)?.DesignationCode.toString(),
                                                 response.body()?.get(0)?.CompanyDesc.toString(),
                                                 response.body()?.get(0)?.ClientName.toString(),
                                             )

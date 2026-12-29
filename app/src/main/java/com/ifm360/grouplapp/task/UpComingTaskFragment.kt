@@ -17,39 +17,69 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class UpComingTaskFragment(private var siteSelect:String,private var upcomingLists: ArrayList<TaskApiResponseItem>) : Fragment(),
-    TasksAdapter.Clicked {
+
+class UpComingTaskFragment : Fragment(), TasksAdapter.Clicked {
+
     private lateinit var binding: FragmentUpComingTaskBinding
     private lateinit var tasksAdapter: TasksAdapter
+
+    private var siteSelect: String = ""
+    private var upcomingLists: ArrayList<TaskApiResponseItem> = arrayListOf()
+    private var isExecutionTask: Boolean = false
+
+    // 2. Add the factory pattern companion object
+    companion object {
+        private const val ARG_SITE_SELECT = "arg_site_select"
+        private const val ARG_UPCOMING_LIST = "arg_upcoming_list"
+        private const val ARG_IS_EXECUTION_TASK = "arg_is_execution_task"
+
+        fun newInstance(siteSelect: String, upcomingLists: ArrayList<TaskApiResponseItem>,isExecutionTask: Boolean): UpComingTaskFragment {
+            val fragment = UpComingTaskFragment()
+            val args = Bundle().apply {
+                putString(ARG_SITE_SELECT, siteSelect)
+                // Use putSerializable if your class implements java.io.Serializable instead
+                putParcelableArrayList(ARG_UPCOMING_LIST, upcomingLists)
+                putBoolean(ARG_IS_EXECUTION_TASK, isExecutionTask)
+            }
+            fragment.arguments = args
+            return fragment
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // 3. Unpack your arguments safely before the views are inflated
+        arguments?.let {
+            siteSelect = it.getString(ARG_SITE_SELECT, "")
+            upcomingLists = it.getParcelableArrayList<TaskApiResponseItem>(ARG_UPCOMING_LIST) ?: arrayListOf()
+            isExecutionTask = it.getBoolean(ARG_IS_EXECUTION_TASK,false)
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        // Inflate the layout for this fragment
-        binding =
-            DataBindingUtil.inflate(inflater, R.layout.fragment_up_coming_task, container, false)
+        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_up_coming_task, container, false)
         tasksAdapter = TasksAdapter(this, R.layout.upcoming_fragment_item)
-
 
         binding.upComingTaskRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.upComingTaskRecyclerView.adapter = tasksAdapter
+
         val mList = ArrayList<TaskModel>()
         val currentDate = getFormattedDate()
 
         if (upcomingLists.isNotEmpty()) {
             for (i in 0 until upcomingLists.size) {
-                var count = 1
+                // Fixed a minor bug: you defined var count = 1 inside the loop,
+                // meaning it reset back to 1 every iteration. Move it outside or use 'i + 1'
+                val count = i + 1
                 mList.add(TaskModel(count, upcomingLists[i].TourDesc.toString(), currentDate, "New"))
-                count++
             }
             tasksAdapter.updateList(mList)
-        }else{
-            CustomToast.showToast(requireContext(),"No Checklist Found")
+        } else {
+            CustomToast.showToast(requireContext(), "No Checklist Found")
             tasksAdapter.updateList(emptyList())
-          //  startActivity(Intent(requireContext(), MainActivity::class.java))
-
-
         }
         return binding.root
     }
@@ -61,14 +91,13 @@ class UpComingTaskFragment(private var siteSelect:String,private var upcomingLis
     }
 
     override fun onclick(model: TaskModel, position: Int) {
-        var intent = Intent(requireContext(), CheckListForHousekeeping::class.java)
-
-
-        intent.putExtra("siteSelect", siteSelect)
-        intent.putExtra("position", (position+1).toString())
-        intent.putExtra("tourCode",model.id)
-      //  startActivity(intent)
+        val intent = Intent(requireContext(), CheckListForHousekeeping::class.java).apply {
+            putExtra("siteSelect", siteSelect)
+            putExtra("position", (position + 1).toString())
+            putExtra("tourCode", model.id)
+            putExtra("isExecutionTask",isExecutionTask)
+        }
+        startActivity(intent)
     }
-
-
 }
+

@@ -19,10 +19,43 @@ import java.util.Calendar
 import java.util.Locale
 
 
-class TodoTaskFragment(private var siteSelect:String,private var todoLists:ArrayList<TaskApiResponseItem>) : Fragment(),
+class TodoTaskFragment() : Fragment(),
     TasksAdapter.Clicked {
     private lateinit var binding: FragmentTodoTaskBinding
     private lateinit var tasksAdapter: TasksAdapter
+    private var siteSelect: String = ""
+
+
+    private var todoLists: ArrayList<TaskApiResponseItem> = arrayListOf()
+    private var isExecutionTask: Boolean = false
+
+    companion object {
+        private const val ARG_SITE_SELECT = "arg_site_select"
+        private const val ARG_TODO_LIST = "arg_todo_list"
+        private const val ARG_IS_EXECUTION_TASK = "arg_is_execution_task"
+
+        fun newInstance(siteSelect: String, todoLists: ArrayList<TaskApiResponseItem>,isExecutionTask: Boolean): TodoTaskFragment {
+            val fragment = TodoTaskFragment()
+            val args = Bundle().apply {
+                putString(ARG_SITE_SELECT, siteSelect)
+                // Use putSerializable if your class implements java.io.Serializable instead
+                putParcelableArrayList( ARG_TODO_LIST, todoLists)
+                putBoolean(ARG_IS_EXECUTION_TASK, isExecutionTask)
+            }
+            fragment.arguments = args
+            return fragment
+        }
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // 3. Unpack your arguments safely before the views are inflated
+        arguments?.let {
+            siteSelect = it.getString(TodoTaskFragment.Companion.ARG_SITE_SELECT, "")
+            todoLists = it.getParcelableArrayList<TaskApiResponseItem>(TodoTaskFragment.Companion. ARG_TODO_LIST) ?: arrayListOf()
+            isExecutionTask = it.getBoolean(TodoTaskFragment.Companion.ARG_IS_EXECUTION_TASK,false)
+        }
+        println("isExx $isExecutionTask")
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,25 +67,24 @@ class TodoTaskFragment(private var siteSelect:String,private var todoLists:Array
 
         binding.todoRecyclerview.layoutManager = LinearLayoutManager(requireContext())
         binding.todoRecyclerview.adapter = tasksAdapter
-        var mList  = ArrayList<TaskModel>()
-        var currentDate=  getFormattedDate()
+        val mList = ArrayList<TaskModel>()
+        val currentDate = getFormattedDate()
 
         if (todoLists.isNotEmpty()) {
-
-
             for (i in 0 until todoLists.size) {
-                var count = 1
-                mList.add(TaskModel(todoLists[i].TourAutoID!!.toInt(), todoLists[i].TourDesc.toString(), currentDate, "TODO"))
-                count++
+                // Safe fallback extraction: convert to int safely, default to loop index if null
+                val tourId = todoLists[i].TourAutoID?.toIntOrNull() ?: (i + 1)
+                val tourDesc = todoLists[i].TourDesc?.toString() ?: "No Description"
+
+                mList.add(TaskModel(tourId, tourDesc, currentDate, "TODO"))
             }
             tasksAdapter.updateList(mList)
-        }else{
-            CustomToast.showToast(requireContext(),"No Checklist Found")
+        } else {
+            CustomToast.showToast(requireContext(), "No Checklist Found")
             tasksAdapter.updateList(emptyList())
-           // startActivity(Intent(requireContext(), MainActivity::class.java))
-
         }
-   return binding.root
+
+        return binding.root
     }
     private fun getFormattedDate(): String {
         val currentDate = Calendar.getInstance().time
@@ -61,12 +93,25 @@ class TodoTaskFragment(private var siteSelect:String,private var todoLists:Array
     }
 
     override fun onclick(model: TaskModel, position: Int) {
-        var intent = Intent(requireContext(), CheckListForHousekeeping::class.java)
-        intent.putExtra("siteSelect", siteSelect)
-        intent.putExtra("position", (position+1).toString())
-        intent.putExtra("tourCode",model.id.toString())
-        Log.d("TAGGGGGGGGGGG", "onCreate: 22222.......${model.id}")
-        startActivity(intent)
+        if(isExecutionTask){
+            val intent = Intent(requireContext(), ChecklistExecutionActivity::class.java)
+            intent.putExtra("siteSelect", siteSelect)
+            intent.putExtra("position", (position+1).toString())
+            intent.putExtra("tourCode",model.id.toString())
+            intent.putExtra("isExecutionTask",isExecutionTask)
+            Log.d("TAGGGGGGGGGGG", "onCreate: 22222.......${model.id}")
+            startActivity(intent)
+
+        } else {
+            val intent = Intent(requireContext(), CheckListForHousekeeping::class.java)
+            intent.putExtra("siteSelect", siteSelect)
+            intent.putExtra("position", (position+1).toString())
+            intent.putExtra("tourCode",model.id.toString())
+            Log.d("TAGGGGGGGGGGG", "onCreate: 22222.......${model.id}")
+            startActivity(intent)
+
+        }
+
     }
 
 

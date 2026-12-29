@@ -122,7 +122,7 @@ class ResginationDetailsAdapter (
             val currentDate = visitor.ProposedLastWorkingDayByEmp
             if (!currentDate.isNullOrEmpty()) {
                 try {
-                    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
                     val parsedDate = sdf.parse(currentDate)
                     parsedDate?.let {
                         calendar.time = it
@@ -179,7 +179,7 @@ class ResginationDetailsAdapter (
     }
 
     private fun getMonthAbbreviation(month: Int): String {
-        return SimpleDateFormat("MMM", Locale.getDefault()).format(Calendar.getInstance().apply {
+        return SimpleDateFormat("MMM", Locale.ENGLISH).format(Calendar.getInstance().apply {
             set(Calendar.MONTH, month)
         }.time)
     }

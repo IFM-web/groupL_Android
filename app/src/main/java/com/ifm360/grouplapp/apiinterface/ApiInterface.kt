@@ -9,6 +9,10 @@ import com.ifm360.grouplapp.ifm.tickets.TicketCategoryResponse
 import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
 import com.ifm360.grouplapp.ifm.visits.CheckListFm
 import com.ifm360.grouplapp.menu.attendregular.AttendRegulStatusListResponse
+import com.ifm360.grouplapp.menu.material.response.MaterialConsumeResponse
+import com.ifm360.grouplapp.menu.material.response.MaterialConsumptionModel
+import com.ifm360.grouplapp.menu.material.response.MaterialEnableDateResponse
+import com.ifm360.grouplapp.menu.material.response.MaterialListResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialNameResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialPriceResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialUnitResponse
@@ -27,9 +31,7 @@ import com.ifm360.grouplapp.modelclasses.postmodel.PostModel
 import com.ifm360.grouplapp.modelclasses.shiftwithtime_model.ShiftWithTimeResponse
 import com.ifm360.grouplapp.modelclasses.verifymobile.OtpSend
 import com.ifm360.grouplapp.modelclasses.verifymobile.VerifyOtpResponse
-import com.ifm360.grouplapp.runner.dashBoard.RunningTripResponse
-import com.ifm360.grouplapp.runner.dashBoard.TripDetailsResponse
-import com.ifm360.grouplapp.runner.vehicleTypeTrip.VehicleTypeResponse
+
 import com.ifm360.grouplapp.task.DataTypeMaster
 import com.ifm360.grouplapp.task.ImageAddingModel
 import okhttp3.ResponseBody
@@ -74,13 +76,14 @@ interface ApiInterface {
     ): Call<VerifyOtpResponse>
 
     @FormUrlEncoded
-    @POST("LoginByEmpIDFCM")
+    @POST("LoginByEmpIDFCMIMEI")
     fun loginByemployeeId(
         @Field("connectionKey") connectionKey: String,
         @Field("EmpID") EmpID: String,
         @Field("PIN") PIN: String,
         @Field("OSType") OSType: String,
         @Field("FCMId") FCMId: String,
+        @Field("IMEI")IMEI:String
     ): Call<LoginByPINResponse>
 
     @FormUrlEncoded
@@ -102,13 +105,14 @@ interface ApiInterface {
 
 
     @FormUrlEncoded
-    @POST("LoginByPinFCM")
+    @POST("LoginByPinFCMIMEI")
     fun loginByPIN(
         @Field("connectionKey") connectionKey: String,
         @Field("mobileNumber") mobileNumber: String,
         @Field("PIN") PIN: String,
         @Field("OSType") OSType: String,
         @Field("FCMId") FCMId: String,
+        @Field("IMEI") IMEI: String
     ): Call<LoginByPINResponse>
 
     @FormUrlEncoded
@@ -134,6 +138,13 @@ interface ApiInterface {
         @Field("EmpID") EmpID: String,
         @Field("LocationAutoId") LocationAutoID: String,
     ): Call<GeoMappedResponse>
+
+    @FormUrlEncoded
+    @POST("GetMaterialEnableDate")
+    fun getMaterialEnableDateAndTime(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+    ): Call<List<MaterialEnableDateResponse>>
 
     @FormUrlEncoded
     @POST("GetEmpProfile")
@@ -250,6 +261,33 @@ interface ApiInterface {
         @Field("EmpID") EmpID: String,
     ): Call<ImageAddingModel>
 
+
+    @FormUrlEncoded
+    @POST("InsertClientChecklistImageBefore")
+    fun insertCheckListImageBefore(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("ChecklistImageBase64") ChecklistImageBase64: String,
+        @Field("AsmtID") AsmtID: String?,
+        @Field("EmpID") EmpID: String,
+    ): Call<ImageAddingModel>
+
+    @FormUrlEncoded
+    @POST("InsertClientChecklistImageAfter")
+    fun insertCheckListImageAfter(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("ChecklistImageAfterBase64") ChecklistImageAfterBase64: String,
+        @Field("AsmtID") AsmtID: String?,
+        @Field("EmpID") EmpID: String,
+    ): Call<ImageAddingModel>
+
     @FormUrlEncoded
     @POST("UpdateChecklistStatus")
     fun updateChecklistStatustoCompletedHouseKeeping(
@@ -265,8 +303,46 @@ interface ApiInterface {
     ): Call<ImageAddingModel>
 
     @FormUrlEncoded
+    @POST("UpdateChecklistStatusUpdated")
+    fun updateChecklistStatustoCompletedHouseKeepingEx(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("EmpCode") EmpCode: String,
+        @Field("Remarks") Remarks: String,
+        @Field("AsmtID") AsmtID: String?,
+        @Field("LocationAutoID") LocationAutoID: String?,
+    ): Call<ImageAddingModel>
+
+    @FormUrlEncoded
     @POST("GetClientChecklistImage")
     fun getChecklistImageUpdatedHouseKeeping(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("EmpID") EmpID: String,
+
+        ): Call<ViewPhotoResponse>
+
+    @FormUrlEncoded
+    @POST(" GetClientChecklistImageBefore")
+    fun getChecklistImageUpdatedBefore(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("TourAutoId") TourAutoId: String,
+        @Field("ChecklistHeaderAutoID") ChecklistHeaderAutoID: String,
+        @Field("ChecklistAutoID") ChecklistAutoID: String,
+        @Field("EmpID") EmpID: String,
+
+        ): Call<ViewPhotoResponse>
+
+    @FormUrlEncoded
+    @POST("GetClientChecklistImageAfter")
+    fun getChecklistImageUpdatedAfter(
         @Field("connectionKey") connectionKey: String,
         @Field("ClientCode") ClientCode: String,
         @Field("TourAutoId") TourAutoId: String,
@@ -781,16 +857,7 @@ interface ApiInterface {
         @Header("token") token: String,
         @Body params: Map<String, String>): Call<JsonElement>
 
-    @Headers("Content-Type:application/json")
-    @POST("getRunnerTrips")
-    fun runnungTrip(
-        @Header("token") token: String): Call<RunningTripResponse>
 
-    @Headers("Content-Type:application/json")
-    @POST("getRunnerTripDetails")
-    fun getTripDetails(
-        @Header("token") token: String,
-        @Body params: Map<String, Int>): Call<TripDetailsResponse>
 
     @Headers("Content-Type:application/json")
     @POST("addRunnerTripExpense")
@@ -798,11 +865,7 @@ interface ApiInterface {
         @Header("token") token: String,
         @Body params: Map<String, String>): Call<JsonElement>
 
-    @Headers("Content-Type:application/json")
-    @POST("getVehicleTypes")
-    fun getVehicleTypes(
-        @Header("token") token: String,
-        @Body params: Map<String, String>): Call<VehicleTypeResponse>
+
 
     @Headers("Content-Type:application/json")
     @POST("stopRunnerTrip")
@@ -908,6 +971,24 @@ interface ApiInterface {
     ): Call<List<MaterialNameResponse>>
 
     @FormUrlEncoded
+    @POST("GetMaterialNameAndUnitAndPrice")
+    fun getMaterialList(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+    ): Call<List<MaterialListResponse>>
+
+    @FormUrlEncoded
+    @POST("GetSubmittedMaterialDetails")
+    fun getMaterialConsumedList(
+        @Field("connectionKey") connectionKey: String,
+        @Field("ClientCode") ClientCode: String,
+        @Field("AsmtID") AsmtID: String,
+        @Field("Year") Year: String,
+        @Field("Month") Month: String,
+
+        ): Call<List<MaterialConsumeResponse>>
+
+    @FormUrlEncoded
     @POST("GetMaterialPrice")
     fun getMaterialPrice(
         @Field("connectionKey") connectionKey: String,
@@ -931,6 +1012,13 @@ interface ApiInterface {
     @FormUrlEncoded
     @POST("InsertMaterialRequisition")
     fun insertMaterialRequisition(
+        @Field("connectionKey") connectionKey: String,
+        @Field("Json") Json: String,
+    ): Call<JsonElement>
+
+    @FormUrlEncoded
+    @POST("InsertMaterialConsumption")
+    fun insertMaterialConsumption(
         @Field("connectionKey") connectionKey: String,
         @Field("Json") Json: String,
     ): Call<JsonElement>

@@ -17,6 +17,7 @@ class OldTaskFragment : Fragment() {
     private lateinit var binding: FragmentOldTaskBinding
     private var pin: String? = null
     private var empId: String? = null
+    private var isExecutionTask: Boolean = false
 
     companion object {
         private const val ARG_PIN = "pin"
@@ -47,6 +48,9 @@ class OldTaskFragment : Fragment() {
     ): View? {
         // Inflate the layout for this fragment
         binding = FragmentOldTaskBinding.inflate(layoutInflater)
+        isExecutionTask = arguments?.getBoolean("EXECUTION_TASK", false) ?:false
+        println("ISExectuionTask $isExecutionTask")
+
 
         binding.englishRadioBtn.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
@@ -73,6 +77,7 @@ class OldTaskFragment : Fragment() {
         if (binding.englishRadioBtn.isChecked) {
             var intent = Intent(requireContext(), TaskProfileScreen::class.java)
             intent.putExtra("empId", UserObject.userId)
+            intent.putExtra("isExecutionTask",isExecutionTask)
             startActivity(intent)
         }
     }

@@ -359,8 +359,26 @@
                     android:layout_height="60dp"
                     android:layout_marginTop="25dp"
                     android:layout_gravity="start"
-                    android:src="@drawable/signature_image"
+                    android:src="@drawable/new_sign"
                     android:scaleType="fitCenter" />
+
+                <TextView
+                    android:id="@+id/tvheadOne"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Arun Deep Pant"
+                    android:textColor="@android:color/black"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvheadTwo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="VP-HR"
+                    android:textColor="@android:color/black"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tvhead"
@@ -371,6 +389,8 @@
                     android:text=""
                     android:textColor="@android:color/black"
                     android:textSize="16sp" />
+
+
 
 
             </LinearLayout>

@@ -19,6 +19,7 @@ import com.ifm360.grouplapp.databinding.ActivityLeaveScreen2Binding
 import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.menu.attendregular.AttendRegularisation
+import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
@@ -71,7 +72,15 @@ class LeaveScreen : AppCompatActivity() {
             startActivity(intent)
 
         }
-        leaveBalance()
+        if (SaveUsersInSharedPreference.getCompanyCode(this@LeaveScreen) == "GroupL-InternalN" || SaveUsersInSharedPreference.getCompanyCode(
+                this@LeaveScreen) == "MMPL"){
+            binding.leaveBalanceCard.visibility = View.VISIBLE
+            leaveBalance()
+
+        } else {
+            binding.leaveBalanceCard.visibility = View.GONE
+        }
+
 
     }
 

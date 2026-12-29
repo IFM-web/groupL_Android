@@ -43,8 +43,6 @@ import com.ifm360.grouplapp.menu.eregister.ERegisterFragment
 import com.ifm360.grouplapp.menu.leaves.LeaveFragment
 import com.ifm360.grouplapp.menu.musters.MusterFragment
 import com.ifm360.grouplapp.menu.musters.MustersDate
-import com.ifm360.grouplapp.menu.runner.dashBoard.RunnerDashboard
-import com.ifm360.grouplapp.shared_preference.SaveUsersInSharedPreference
 import com.ifm360.grouplapp.task.OldTaskFragment
 import com.regula.facesdk.FaceSDK
 
@@ -56,7 +54,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var myTaskFragment: MyTaskFragment
     private lateinit var oldTaskFragment: OldTaskFragment
     private lateinit var menuFragment: MenuFragment
-    private lateinit var runnerFragment:RunnerDashboard
+
     private lateinit var onDutyFragment: OnDutyFragment
     private lateinit var attenRegulFragment:AttenRegulFragment
     private lateinit var musterFragment: MusterFragment
@@ -131,7 +129,6 @@ class MainActivity : AppCompatActivity() {
         menuFragment = createMenuFragment()
         myTaskFragment = createTaskFragment()
         oldTaskFragment = createOldTaskFragment()
-        runnerFragment = createRunnerDashBoardFragment()
         onDutyFragment = createOnDutyFragment()
         attenRegulFragment = createAttenRegulFragment()
         musterFragment = createMusterFragment()
@@ -200,14 +197,7 @@ class MainActivity : AppCompatActivity() {
 
 
     }
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_CODE_END_PUB_TRIP && resultCode == Activity.RESULT_OK) {
-            // Refresh the RunnerDashboard fragment
-            val fragment = supportFragmentManager.findFragmentById(R.id.frameLayout_Main) as? RunnerDashboard
-            fragment?.refreshData()  // Implement this method in your fragment to refresh its data
-        }
-    }
+
 
     private fun createHomeFragment(): HomeFragment {
         return when {
@@ -251,15 +241,7 @@ class MainActivity : AppCompatActivity() {
 
 
 
-    private fun createRunnerDashBoardFragment(): RunnerDashboard {
-        return when {
-            otp != null -> RunnerDashboard.newInstance(otp.toString(), empNumber.toString())
-            otpFromLogin != null -> RunnerDashboard.newInstance(otpFromLogin.toString(), empNumber.toString())
-            otpFromsignUp != null -> RunnerDashboard.newInstance(otpFromsignUp.toString(), empNumber.toString())
-            pinFromSignin != null -> RunnerDashboard.newInstance(pinFromSignin.toString(), empNumber.toString())
-            else -> RunnerDashboard.newInstance(UserObject.userPin, UserObject.userId)
-        }
-    }
+
     private fun createOnDutyFragment(): OnDutyFragment {
         return when {
             otp != null -> OnDutyFragment.newInstance(otp.toString(), empNumber.toString())
@@ -317,7 +299,7 @@ class MainActivity : AppCompatActivity() {
                 dialogBuilder.show()
             }
 
-            is MyTaskFragment, is ERegisterFragment, is MenuFragment ,is RunnerDashboard , is AttenRegulFragment,is MusterFragment , is OnDutyFragment-> {
+            is MyTaskFragment, is ERegisterFragment, is MenuFragment , is AttenRegulFragment,is MusterFragment , is OnDutyFragment-> {
                 addFragment(homeFragment)
                 binding.bottomNavigation.selectedItemId = R.id.navigation_home
             }

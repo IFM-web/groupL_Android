@@ -68,7 +68,8 @@ class PreviousTaskFragment(private var siteSelect:String,private var previousLis
     }
 
     override fun onclick(model: TaskModel, position: Int) {
-        var intent = Intent(requireContext(), CheckListForHousekeeping::class.java)
+        println("previoisss")
+        val intent = Intent(requireContext(), CheckListForHousekeeping::class.java)
        // intent.putExtra("tourCode", previousLists[position].TourCode)
         intent.putExtra("siteSelect", siteSelect)
         intent.putExtra("position", (position+1).toString())

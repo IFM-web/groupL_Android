@@ -106,7 +106,7 @@ class SignInScreen : AppCompatActivity() {
     private fun loginByEmployeeId(empId: String, pin: String) {
         SaveUsersInSharedPreference.clearProfileImagePath(this)
         transparentProgressDialog.show()
-        retrofitInstance.loginByemployeeId("sams", empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignInScreen)!!)
+        retrofitInstance.loginByemployeeId("sams", empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignInScreen)!!,CommonClass.getDeviceId(this@SignInScreen))
             .enqueue(object : Callback<LoginByPINResponse?> {
                 override fun onResponse(
                     call: Call<LoginByPINResponse?>,
@@ -121,6 +121,8 @@ class SignInScreen : AppCompatActivity() {
                                 empId,
                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                 response.body()?.get(0)?.Designation.toString(),
+                                response.body()?.get(0)?.DesignationCode.toString(),
+
                                 response.body()?.get(0)?.CompanyDesc.toString(),
                                 response.body()?.get(0)?.ClientName.toString(),
 
@@ -188,7 +190,7 @@ class SignInScreen : AppCompatActivity() {
                             /*CommonClass.tryMessageStringOrCommonErrorMsg(this@SignInScreen,
                                 response.body()?.get(0)?.MessageString, defaultMsg = null)
                             binding.progressBar.visibility = View.GONE*/
-                            CustomToast.showToast(this@SignInScreen, "Invalid login details !!")
+                            CustomToast.showToast(this@SignInScreen, response.body()?.get(0)?.MessageString.toString())
                         }
                     } else {
                         /*CommonClass.tryMessageStringOrCommonErrorMsg(this@SignInScreen,

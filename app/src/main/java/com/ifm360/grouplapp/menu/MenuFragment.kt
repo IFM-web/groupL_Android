@@ -83,6 +83,7 @@ class MenuFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         // Inflate the layout for this fragment
+
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_menu, container, false)
 
         val usersList = SaveUsersInSharedPreference.getList(requireContext())
@@ -195,6 +196,20 @@ class MenuFragment : Fragment() {
         binding.shortageDb.setOnClickListener {
             val intent = Intent(requireContext(), ShortageDashboardActivity::class.java)
             startActivity(intent)
+
+        }
+        binding.exCkl.setOnClickListener {
+            val fragment = OldTaskFragment()
+            // 1. Create a bundle and add your extra keys
+            val bundle = Bundle().apply {
+                putBoolean("EXECUTION_TASK", true)        // Example String extra
+            }
+            // 2. Attach the bundle to your fragment
+            fragment.arguments = bundle
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.frameLayout_Main, fragment) // container where fragment should be placed
+                .addToBackStack(null) // so you can go back with back button
+                .commit()
 
         }
 

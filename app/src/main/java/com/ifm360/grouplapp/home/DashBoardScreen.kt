@@ -252,7 +252,8 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
         SaveUsersInSharedPreference.clearProfileImagePath(this@DashBoardScreen)
         transparentProgressDialog.show()
         retrofitInstance.loginByemployeeId("sams",empId,pin,
-            CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@DashBoardScreen)!!).enqueue(object : Callback<LoginByPINResponse?> {
+            CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@DashBoardScreen)!!,
+            CommonClass.getDeviceId(this@DashBoardScreen)).enqueue(object : Callback<LoginByPINResponse?> {
             override fun onResponse(
                 call: Call<LoginByPINResponse?>,
                 response: Response<LoginByPINResponse?>
@@ -268,6 +269,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                                 response.body()!![0].EmpNumber,
                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                 response.body()?.get(0)?.Designation.toString(),
+                                response.body()?.get(0)?.DesignationCode.toString(),
                                 response.body()?.get(0)?.CompanyDesc.toString(),
                                 response.body()?.get(0)?.ClientName.toString()
 
@@ -327,7 +329,7 @@ class DashBoardScreen : AppCompatActivity(), AddAccountAdapter.OnClickedInterfac
                         otpTextView.setOTP("")
                         response.body()?.get(0)?.MessageString?.let {
                             CustomToast.showToast(this@DashBoardScreen,
-                                "Please enter correct PIN"
+                                response.body()?.get(0)?.MessageString.toString()
                             )
                            // SaveUsersInSharedPreference.removeUserByPin(this@DashBoardScreen,empId)
 

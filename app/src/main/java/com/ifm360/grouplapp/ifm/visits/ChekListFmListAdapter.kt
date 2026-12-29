@@ -18,7 +18,10 @@ class ChekListFmListAdapter(
    /// private val onSwitchToggle: (CheckListFm, Boolean, String) -> Unit,
     private val onAddPhotoClick: (CheckListFm) -> Unit,
     private val onViewPhotoClick: (CheckListFm) -> Unit
+
 ) : RecyclerView.Adapter<ChekListFmListAdapter.CheckListViewHolder>() {
+
+    private var interactionsEnabled = true
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CheckListViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.cecklistfm_view, parent, false)
@@ -66,13 +69,13 @@ class ChekListFmListAdapter(
             }*/
 
             addPhoto.setOnClickListener {
-                currentItem?.let {
-                    onAddPhotoClick(it)
+                if (interactionsEnabled) {
+                    currentItem?.let{ onAddPhotoClick(it) }
                 }
             }
             viewPhoto.setOnClickListener {
-                currentItem?.let{
-                    onViewPhotoClick(it)
+                if (interactionsEnabled) {
+                    currentItem?.let{ onViewPhotoClick(it) }
                 }
             }
 
@@ -86,27 +89,23 @@ class ChekListFmListAdapter(
         }
 
         fun bind(item: CheckListFm, position: Int) {
+
             currentItem = item
+
             questionName.text = "${position + 1}. ${item.ChecklistName}"
-           // switchButton.isChecked = item.isChecked
+
+            // Existing remarks value
             remarks.setText(item.remarks)
-            /*if (item.isChecked) {
-                statusText.text = "Completed"
-                addPhoto.isClickable = false
-                switchButton.isEnabled = true
-                switchButton.isClickable = false
-                remarks.isClickable = false
-                remarks.isEnabled = false
-            } else {
-                statusText.text = "Pending"
-                addPhoto.isClickable = true
-                remarks.isClickable = true
-                remarks.isEnabled = true
-                switchButton.isClickable = true
-            }*/
 
-
+            // Upload ke waqt row controls disable
+            addPhoto.isEnabled = interactionsEnabled
+            viewPhoto.isEnabled = interactionsEnabled
+            remarks.isEnabled = interactionsEnabled
         }
+    }
+    fun setInteractionsEnabled(enabled: Boolean) {
+        interactionsEnabled = enabled
+        notifyDataSetChanged()
     }
     fun getUpdatedCheckList(): List<CheckListFm> {
         return checkList

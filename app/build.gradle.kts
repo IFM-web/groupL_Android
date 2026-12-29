@@ -5,6 +5,7 @@ plugins {
     id ("org.jetbrains.kotlin.plugin.compose") // 👈 add this
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
+    id("kotlin-parcelize")
 }
 
 android {
@@ -14,9 +15,9 @@ android {
     defaultConfig {
         applicationId = "com.ifm360.grouplapp"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 17
-        versionName = "17"
+        targetSdk = 36
+        versionCode = 22
+        versionName = "22"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -233,49 +233,64 @@ class HomeFragment : Fragment() {
                 "TAAAAAAAAAA",
                 "onCreateView:outside $siteSelect $shiftSelect $postList ...................."
             )
-            if (SaveUsersInSharedPreference.getUserRegisteredImage(context).trim() == "") {
-                getImageArray();
-            } else {
-                if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty()) {
-                    if (postList.size == 1) {
-                        val post = postList[0]
-                        if (post != null && post.PostAutoId != null) {
-                            binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
-                            binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
-                            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
-                            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+         ////   if (SaveUsersInSharedPreference.getUserRegisteredImage(context).trim() == "") {
+      ////          getImageArray();
+       ////     } else {
+
+            getImageArray { success ->
+
+                if (success) {
+
+                    if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty()) {
+                        if (postList.size == 1) {
+                            val post = postList[0]
+                            if (post != null && post.PostAutoId != null) {
+                                binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+                                binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+                                binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                                binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                                ShiftDetailsObject.inOut = "IN"
+                                ShiftDetailsObject.shiftSelect = shiftSelect.toString()
+                                ShiftDetailsObject.siteSElect = siteSelect.toString()
+                                ShiftDetailsObject.postSelect = ""
+                                ShiftDetailsObject.post = post.PostAutoId
+                                checkPostWithSite(post.PostAutoId)
+                            } else {
+                                CustomToast.showToast(requireContext(), "Invalid Data")
+                            }
+                        } else if (postList.size > 1) {
                             ShiftDetailsObject.inOut = "IN"
                             ShiftDetailsObject.shiftSelect = shiftSelect.toString()
                             ShiftDetailsObject.siteSElect = siteSelect.toString()
                             ShiftDetailsObject.postSelect = ""
-                            ShiftDetailsObject.post = post.PostAutoId
-                            checkPostWithSite(post.PostAutoId)
+                            binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+                            binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+                            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                            val intent = Intent(requireContext(), ScannerScreen::class.java)
+                            intent.putExtra("INOUTStatus", "IN")
+                            intent.putExtra("mPIN", otp)
+                            intent.putExtra("empName", userName)
+                            intent.putExtra("shiftSelect", shiftSelect)
+                            intent.putExtra("siteSelect", siteSelect)
+                            startActivity(intent)
                         } else {
-                            CustomToast.showToast(requireContext(), "Invalid Data")
+                            CustomToast.showToast(requireContext(), "Please select Shift and Site")
                         }
-                    } else if (postList.size > 1) {
-                        ShiftDetailsObject.inOut = "IN"
-                        ShiftDetailsObject.shiftSelect = shiftSelect.toString()
-                        ShiftDetailsObject.siteSElect = siteSelect.toString()
-                        ShiftDetailsObject.postSelect = ""
-                        binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
-                        binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
-                        binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
-                        binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
-                        val intent = Intent(requireContext(), ScannerScreen::class.java)
-                        intent.putExtra("INOUTStatus", "IN")
-                        intent.putExtra("mPIN", otp)
-                        intent.putExtra("empName", userName)
-                        intent.putExtra("shiftSelect", shiftSelect)
-                        intent.putExtra("siteSelect", siteSelect)
-                        startActivity(intent)
                     } else {
                         CustomToast.showToast(requireContext(), "Please select Shift and Site")
                     }
+
                 } else {
-                    CustomToast.showToast(requireContext(), "Please select Shift and Site")
+
+                    CustomToast.showToast(
+                        requireContext(),
+                        "Image not available"
+                    )
                 }
             }
+
+        ////    }
         }
 
         binding.registerBtn.setOnClickListener {
@@ -287,50 +302,105 @@ class HomeFragment : Fragment() {
         }
 
         binding.checkoutBtn.setOnClickListener {
-            if (SaveUsersInSharedPreference.getUserRegisteredImage(context).trim() == "") {
-                println("ImageCheckOut ${SaveUsersInSharedPreference.getUserRegisteredImage(context).trim()}")
-                getImageArray();
-            } else {
-                if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty() && postList.size == 1) {
-                    println("ImageCheckOut ${SaveUsersInSharedPreference.getUserRegisteredImage(context).trim()}")
-                    val post = postList[0]
-                    binding.checkoutBtn.isEnabled = false
-                    binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
-                    binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
-                    binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
-                    binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
-                    ShiftDetailsObject.inOut = "OUT"
-                    ShiftDetailsObject.shiftSelect = shiftSelect.toString()
-                    ShiftDetailsObject.siteSElect = siteSelect.toString()
-                    ShiftDetailsObject.post = postList[0].PostAutoId
-                    checkPostWithSite(post.PostAutoId)
-                    /*  val intent = Intent(requireContext(), CheckInScreen::class.java)
-                      intent.putExtra("INOUTStatus", "OUT")
-                      intent.putExtra("mPIN", otp)
-                      intent.putExtra("empName", userName)
-                      intent.putExtra("shiftSelect", shiftSelect)
-                      intent.putExtra("siteSelect", siteSelect)
-                      startActivity(intent)*/
-                } else if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty() && postList.size > 1) {
-                    binding.checkoutBtn.isEnabled = false
-                    binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
-                    binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
-                    binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
-                    binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
-                    ShiftDetailsObject.inOut = "OUT"
-                    ShiftDetailsObject.shiftSelect = shiftSelect.toString()
-                    ShiftDetailsObject.siteSElect = siteSelect.toString()
-                    ShiftDetailsObject.post = postList[0].PostAutoId
-                    val intent = Intent(requireContext(), ScannerScreen::class.java)
-                    intent.putExtra("INOUTStatus", "OUT")
-                    intent.putExtra("mPIN", otp)
-                    intent.putExtra("empName", userName)
-                    intent.putExtra("shiftSelect", shiftSelect)
-                    intent.putExtra("siteSelect", siteSelect)
-                    startActivity(intent)
+            /////if (SaveUsersInSharedPreference.getUserRegisteredImage(context).trim() == "") {
+           ////     println("ImageCheckOut ${SaveUsersInSharedPreference.getUserRegisteredImage(context).trim()}")
+        ////    getImageArray()
+        ///    } else {
+            getImageArray { success ->
+
+                if (success) {
+
+                    if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty()) {
+                        if (postList.size == 1) {
+                            val post = postList[0]
+                            if (post != null && post.PostAutoId != null) {
+                                binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+                                binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+                                binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                                binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                                ShiftDetailsObject.inOut = "IN"
+                                ShiftDetailsObject.shiftSelect = shiftSelect.toString()
+                                ShiftDetailsObject.siteSElect = siteSelect.toString()
+                                ShiftDetailsObject.postSelect = ""
+                                ShiftDetailsObject.post = post.PostAutoId
+                                checkPostWithSite(post.PostAutoId)
+                            } else {
+                                CustomToast.showToast(requireContext(), "Invalid Data")
+                            }
+                        } else if (postList.size > 1) {
+                            ShiftDetailsObject.inOut = "IN"
+                            ShiftDetailsObject.shiftSelect = shiftSelect.toString()
+                            ShiftDetailsObject.siteSElect = siteSelect.toString()
+                            ShiftDetailsObject.postSelect = ""
+                            binding.checkoutBtn.setTextColor(resources.getColor(R.color.check_btn))
+                            binding.checkoutBtn.setBackgroundResource(R.drawable.button_backwhite)
+                            binding.checkInBtn.setTextColor(resources.getColor(R.color.white))
+                            binding.checkInBtn.setBackgroundResource(R.drawable.button_back)
+                            val intent = Intent(requireContext(), ScannerScreen::class.java)
+                            intent.putExtra("INOUTStatus", "IN")
+                            intent.putExtra("mPIN", otp)
+                            intent.putExtra("empName", userName)
+                            intent.putExtra("shiftSelect", shiftSelect)
+                            intent.putExtra("siteSelect", siteSelect)
+                            startActivity(intent)
+                        } else {
+                            CustomToast.showToast(requireContext(), "Please select Shift and Site")
+                        }
+                    } else {
+                        CustomToast.showToast(requireContext(), "Please select Shift and Site")
+                    }
+
+                    if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty() && postList.size == 1) {
+                        println("ImageCheckOut ${SaveUsersInSharedPreference.getUserRegisteredImage(context).trim()}")
+                        val post = postList[0]
+                        binding.checkoutBtn.isEnabled = false
+                        binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
+                        binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
+                        binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+                        binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+                        ShiftDetailsObject.inOut = "OUT"
+                        ShiftDetailsObject.shiftSelect = shiftSelect.toString()
+                        ShiftDetailsObject.siteSElect = siteSelect.toString()
+                        ShiftDetailsObject.post = postList[0].PostAutoId
+                        checkPostWithSite(post.PostAutoId)
+                        /*  val intent = Intent(requireContext(), CheckInScreen::class.java)
+                          intent.putExtra("INOUTStatus", "OUT")
+                          intent.putExtra("mPIN", otp)
+                          intent.putExtra("empName", userName)
+                          intent.putExtra("shiftSelect", shiftSelect)
+                          intent.putExtra("siteSelect", siteSelect)
+                          startActivity(intent)*/
+                    } else if (siteSelect!!.isNotEmpty() && shiftSelect!!.isNotEmpty() && postList.size > 1) {
+                        binding.checkoutBtn.isEnabled = false
+                        binding.checkInBtn.setTextColor(resources.getColor(R.color.check_btn))
+                        binding.checkInBtn.setBackgroundResource(R.drawable.button_backwhite)
+                        binding.checkoutBtn.setTextColor(resources.getColor(R.color.white))
+                        binding.checkoutBtn.setBackgroundResource(R.drawable.button_back)
+                        ShiftDetailsObject.inOut = "OUT"
+                        ShiftDetailsObject.shiftSelect = shiftSelect.toString()
+                        ShiftDetailsObject.siteSElect = siteSelect.toString()
+                        ShiftDetailsObject.post = postList[0].PostAutoId
+                        val intent = Intent(requireContext(), ScannerScreen::class.java)
+                        intent.putExtra("INOUTStatus", "OUT")
+                        intent.putExtra("mPIN", otp)
+                        intent.putExtra("empName", userName)
+                        intent.putExtra("shiftSelect", shiftSelect)
+                        intent.putExtra("siteSelect", siteSelect)
+                        startActivity(intent)
+                    }
+
+                } else {
+
+                    CustomToast.showToast(
+                        requireContext(),
+                        "Image not available"
+                    )
                 }
             }
+
+
         }
+     ////   }
         checkNotificationEnabled()
 
 
@@ -419,29 +489,56 @@ class HomeFragment : Fragment() {
                 }
             })
     }*/
-    private fun getImageArray() {
+    private fun getImageArray(onComplete: (Boolean) -> Unit) {
+
         retrofitInstance.getEmployeeFaceArray(
             "sams",
             UserObject.userId,
             UserObject.locationAutoId
         ).enqueue(object : Callback<ResponseBody> {
-            override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
+
+            override fun onResponse(
+                call: Call<ResponseBody>,
+                response: Response<ResponseBody>
+            ) {
+
                 if (response.isSuccessful && response.body() != null) {
+
                     val base64 = response.body()!!.string()
-                    SaveUsersInSharedPreference.setUserRegisteredImage(context, base64)
-                  //  CommonClass.sop(context, "Got Base64 length=${base64.length}")
-                   CommonClass.sop(context, "val of getImageArray Response->${base64}")
-                 //   SaveUsersInSharedPreference.setUserRegisteredImage(context, (if (response.body() != null) response.body().toString() else ""))
+
+                    SaveUsersInSharedPreference.setUserRegisteredImage(
+                        context,
+                        base64
+                    )
+
+                    CommonClass.sop(
+                        context,
+                        "val of getImageArray Response->$base64"
+                    )
+
+                    onComplete(true)
+
                 } else {
-                    CustomToast.showToast(context, "Failed to get Image, Register First")
+
+                    CustomToast.showToast(
+                        context,
+                        "Failed to get Image, Register First"
+                    )
+
+                    onComplete(false)
                 }
             }
 
             override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
-                CustomToast.showToast(context, "Failed to get Image, Register First")
+
+                CustomToast.showToast(
+                    context,
+                    "Failed to get Image, Register First"
+                )
+
+                onComplete(false)
             }
         })
-
     }
 
 

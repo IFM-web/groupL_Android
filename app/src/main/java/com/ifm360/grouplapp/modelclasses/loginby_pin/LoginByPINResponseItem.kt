@@ -8,6 +8,7 @@ data class LoginByPINResponseItem(
    @PrimaryKey(autoGenerate = true)
    var id:Int=0 ,
    val Designation: String="",
+   val DesignationCode: String="",
    val EmpName: String="",
    val EmpNumber: String="",
    val LocationAutoID: String="",

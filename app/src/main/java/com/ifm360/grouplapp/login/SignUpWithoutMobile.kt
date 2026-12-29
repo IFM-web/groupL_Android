@@ -221,7 +221,7 @@ class SignUpWithoutMobile : AppCompatActivity() {
 
     private fun loginByEmployeeId(connectionKey: String, empId: String, pin: String) {
         SaveUsersInSharedPreference.clearProfileImagePath(this@SignUpWithoutMobile)
-        retrofitInstance.loginByemployeeId(connectionKey, empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignUpWithoutMobile)!!)
+        retrofitInstance.loginByemployeeId(connectionKey, empId, pin,CommonClass.getDeviceOS(),SaveUsersInSharedPreference.getFCMToken(this@SignUpWithoutMobile)!!,CommonClass.getDeviceId(this@SignUpWithoutMobile))
             .enqueue(object : Callback<LoginByPINResponse?> {
                 override fun onResponse(
                     call: Call<LoginByPINResponse?>,
@@ -236,6 +236,7 @@ class SignUpWithoutMobile : AppCompatActivity() {
                                 empId,
                                 response.body()?.get(0)?.LocationAutoID.toString(),
                                 response.body()?.get(0)?.Designation.toString(),
+                                response.body()?.get(0)?.DesignationCode.toString(),
                                 response.body()?.get(0)?.CompanyDesc.toString(),
                                 response.body()?.get(0)?.ClientName.toString(),
 

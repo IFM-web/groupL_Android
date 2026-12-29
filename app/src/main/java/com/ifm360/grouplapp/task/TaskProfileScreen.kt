@@ -8,7 +8,11 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import com.ifm360.groupL.activities.tasks.taskapi_response.TaskApiResponse
@@ -19,6 +23,7 @@ import com.ifm360.grouplapp.apiinterface.RetrofitInstance
 import com.ifm360.grouplapp.common.CommonClass
 import com.ifm360.grouplapp.common.CustomToast
 import com.ifm360.grouplapp.common.UserObject
+import com.ifm360.grouplapp.databinding.ActivityLeaveStatusBinding
 import com.ifm360.grouplapp.databinding.ActivityTaskProfileScreenBinding
 import com.ifm360.grouplapp.home.MainActivity
 import com.ifm360.grouplapp.modelclasses.geomappedsite_model.GeoMappedResponse
@@ -43,11 +48,23 @@ class TaskProfileScreen : AppCompatActivity() {
     private lateinit var previousTaskLists: ArrayList<TaskApiResponseItem>
     private lateinit var todoTaskList: ArrayList<TaskApiResponseItem>
     private lateinit var upComingTaskList: ArrayList<TaskApiResponseItem>
+
+    private var isExecutionTask: Boolean = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         //setContentView(R.layout.activity_task_profile_screen)
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_task_profile_screen)
+
+        binding = ActivityTaskProfileScreenBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
         empId = intent.getStringExtra("empId")
+        isExecutionTask = intent.getBooleanExtra("isExecutionTask",false)
 
         //Initialization
         retrofitInstance = RetrofitInstance.apiInstance
@@ -68,6 +85,23 @@ class TaskProfileScreen : AppCompatActivity() {
 
             }
         }
+
+        onBackPressedDispatcher.addCallback(
+            this@TaskProfileScreen,
+            object : OnBackPressedCallback(true) {
+
+                override fun handleOnBackPressed() {
+                    val intent = Intent(this@TaskProfileScreen, MainActivity::class.java)
+                    intent.putExtra("mPIN", pin)
+                    intent.putExtra("empName", empName)
+                    intent.putExtra("empId", empId)
+                    startActivity(intent)
+
+
+
+
+                }
+            })
 
 
     }
@@ -109,39 +143,48 @@ class TaskProfileScreen : AppCompatActivity() {
         }
         binding.todoTask.setOnClickListener {
             binding.progressBar.visibility = View.VISIBLE
+            makeButtonHighlighted(binding.todoTask)
+            makeButtonNonHighlighted(binding.previousTask)
+            makeButtonNonHighlighted(binding.upComingTask)
 
-            if (todoTaskList.isNotEmpty()) {
+
+            val listToSend = if (todoTaskList.isNotEmpty()) todoTaskList else ArrayList()
+
+            // Call the safe static constructor!
+            val fragment = TodoTaskFragment.newInstance(siteSelect.toString(), listToSend,isExecutionTask)
+            addFragment(fragment)
+
+            binding.progressBar.visibility = View.GONE
+
+           /* if (todoTaskList.isNotEmpty()) {
                 makeButtonHighlighted(binding.todoTask)
                 makeButtonNonHighlighted(binding.previousTask)
                 makeButtonNonHighlighted(binding.upComingTask)
-                addFragment(TodoTaskFragment(siteSelect.toString(), todoTaskList))
+                addFragment(TodoTaskFragment())
                 binding.progressBar.visibility = View.GONE
 
             } else {
-                addFragment(TodoTaskFragment(siteSelect.toString(), ArrayList()))
+                addFragment(TodoTaskFragment())
                 binding.progressBar.visibility = View.GONE
             }
-            binding.progressBar.visibility = View.GONE
+            binding.progressBar.visibility = View.GONE*/
         }
         binding.upComingTask.setOnClickListener {
             binding.progressBar.visibility = View.VISIBLE
 
-            if (upComingTaskList.isNotEmpty()) {
-                makeButtonHighlighted(binding.upComingTask)
-                makeButtonNonHighlighted(binding.todoTask)
-                makeButtonNonHighlighted(binding.previousTask)
-                addFragment(UpComingTaskFragment(siteSelect.toString(), upComingTaskList))
-                binding.progressBar.visibility = View.GONE
+            makeButtonHighlighted(binding.upComingTask)
+            makeButtonNonHighlighted(binding.todoTask)
+            makeButtonNonHighlighted(binding.previousTask)
 
-            } else {
-                addFragment(UpComingTaskFragment(siteSelect.toString(), ArrayList()))
-                binding.progressBar.visibility = View.GONE
+            val listToSend = if (upComingTaskList.isNotEmpty()) upComingTaskList else ArrayList()
 
-            }
+            // Call the safe static constructor!
+            val fragment = UpComingTaskFragment.newInstance(siteSelect.toString(), listToSend,isExecutionTask)
+            addFragment(fragment)
+
             binding.progressBar.visibility = View.GONE
-
-
         }
+
 
     }
 
@@ -163,14 +206,7 @@ class TaskProfileScreen : AppCompatActivity() {
     }
 
 
-    override fun onBackPressed() {
-        val intent = Intent(this@TaskProfileScreen, MainActivity::class.java)
-        intent.putExtra("mPIN", pin)
-        intent.putExtra("empName", empName)
-        intent.putExtra("empId", empId)
-        startActivity(intent)
-        super.onBackPressed()
-    }
+
 
     fun getCurrentTimeFormatted(): String {
         val currentTime = Calendar.getInstance().time
@@ -274,13 +310,15 @@ class TaskProfileScreen : AppCompatActivity() {
                         }
                         if (todoTaskList.isEmpty()) {
                             CustomToast.showToast(this@TaskProfileScreen, "No Checklist Found For This Site")
-                            addFragment(TodoTaskFragment(siteSelect.toString(), ArrayList()))
+                            addFragment(TodoTaskFragment())
                             binding.todoTask.isClickable = false
                             binding.progressBar.visibility = View.GONE
 
                         } else {
-                            addFragment(TodoTaskFragment(siteSelect.toString(),
-                                todoTaskList))
+
+                            val fragment = TodoTaskFragment.newInstance(siteSelect.toString(), todoTaskList, isExecutionTask)
+                            addFragment(fragment)
+
                         }
                         binding.progressBar.visibility = View.GONE
                     } else {

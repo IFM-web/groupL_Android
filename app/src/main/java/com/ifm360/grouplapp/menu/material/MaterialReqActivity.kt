@@ -1,21 +1,31 @@
 package com.ifm360.grouplapp.menu.material
 
 import android.app.Dialog
+import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
+import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.graphics.Color
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.JsonElement
 import com.ifm360.grouplapp.R
 import com.ifm360.grouplapp.apiinterface.ApiInterface
@@ -25,6 +35,7 @@ import com.ifm360.grouplapp.common.UserObject
 import com.ifm360.grouplapp.databinding.ActivityMaterialReqBinding
 import com.ifm360.grouplapp.databinding.ActivityTicketBinding
 import com.ifm360.grouplapp.ifm.tickets.TicketTypeResponse
+import com.ifm360.grouplapp.menu.material.response.MaterialListResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialNameResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialPriceResponse
 import com.ifm360.grouplapp.menu.material.response.MaterialUnitResponse
@@ -42,7 +53,7 @@ class MaterialReqActivity : AppCompatActivity() {
     private lateinit var cartAdapter: CartAdapter
 
     private var materialName = ""
-    private var quantity = ""
+
     private var unitName = ""
     private var price = ""
     private var totalCartValue = 0.0
@@ -78,7 +89,7 @@ class MaterialReqActivity : AppCompatActivity() {
         getBudgetValue()
 
         // Quantity spinner
-        val qtyAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, quantityList)
+  /*      val qtyAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, quantityList)
         qtyAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.quantity.adapter = qtyAdapter
 
@@ -90,7 +101,9 @@ class MaterialReqActivity : AppCompatActivity() {
             }
 
             override fun onNothingSelected(parent: AdapterView<*>) {}
-        }
+        }*/
+
+
 
         binding.backIv.setOnClickListener {
             val intent = Intent(this@MaterialReqActivity, MaterialHome::class.java)
@@ -99,8 +112,10 @@ class MaterialReqActivity : AppCompatActivity() {
 
         }
 
-        fetchMaterialName()
-        fetchMaterialUnit()
+     ////   fetchMaterialName()
+     ////   fetchMaterialUnit()
+
+        fetchMaterialList()
 
         // RecyclerView
         val cartList = mutableListOf<CartItem>()
@@ -119,7 +134,7 @@ class MaterialReqActivity : AppCompatActivity() {
 
         // Add to Cart button
         binding.addToCart.setOnClickListener {
-            if (materialName.isEmpty() || unitName.isEmpty() || quantity.isEmpty() || price.isEmpty()) {
+            if (materialName.isEmpty() || unitName.isEmpty() || binding.quantity.text.toString().isEmpty() || price.isEmpty()) {
                 Toast.makeText(this, "Please select material, unit, quantity", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -128,13 +143,13 @@ class MaterialReqActivity : AppCompatActivity() {
                 userId = UserObject.userId,
                 materialName = materialName,
                 materialUnit = unitName,
-                materialQuantity = quantity,
+                materialQuantity = binding.quantity.text.toString(),
                 branch = selectedAssmtId,
                 zone = selectedCompanyCode,
                 clientCode = selctedClientCode,
                 locationAutoID = UserObject.locationAutoId,
                 materialPrice = price,
-                totalCartValue = (price.toDouble() * quantity.toDouble()).toString()
+                totalCartValue = (price.toDouble() * binding.quantity.text.toString().toDouble()).toString()
             )
             cartList.add(newItem)
             cartAdapter.notifyItemInserted(cartList.size - 1)
@@ -182,6 +197,286 @@ class MaterialReqActivity : AppCompatActivity() {
 
     }
 
+    private fun fetchMaterialList() {
+
+        retrofitInstance.getMaterialList("sams", selctedClientCode)
+            .enqueue(object : Callback<List<MaterialListResponse>> {
+
+                override fun onResponse(
+                    call: Call<List<MaterialListResponse>>,
+                    response: Response<List<MaterialListResponse>>
+                ) {
+
+                    if (response.isSuccessful && response.body() != null) {
+
+                        val materialList = response.body()!!
+
+                        // Do NOT set AutoCompleteTextView adapter here
+
+                        // Initially just show selected material
+                        binding.materialName.isFocusable = false
+                        binding.materialName.isClickable = true
+
+                        // Open popup only when user taps material field
+                        binding.materialName.setOnClickListener {
+
+                            if (materialList.isNotEmpty()) {
+                                showMaterialPopup(materialList)
+                            } else {
+                                Toast.makeText(
+                                    this@MaterialReqActivity,
+                                    "No materials available",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+
+                    } else {
+
+                        Toast.makeText(
+                            this@MaterialReqActivity,
+                            "Failed to load materials",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+
+                override fun onFailure(
+                    call: Call<List<MaterialListResponse>>,
+                    t: Throwable
+                ) {
+
+                    Toast.makeText(
+                        this@MaterialReqActivity,
+                        "Failed to load materials",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            })
+    }
+    private fun showMaterialPopup(
+        materialList: List<MaterialListResponse>
+    ) {
+
+        val dialog = Dialog(this)
+
+        val dialogView = layoutInflater.inflate(
+            R.layout.material_name_search,
+            null
+        )
+
+        dialog.setContentView(dialogView)
+
+
+
+        dialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+
+        val searchMaterial =
+            dialogView.findViewById<EditText>(
+                R.id.searchMaterial
+            )
+
+        val materialRecycler =
+            dialogView.findViewById<RecyclerView>(
+                R.id.materialRecycler
+            )
+
+        materialRecycler.layoutManager =
+            LinearLayoutManager(this)
+
+        val adapter = MaterialNameAdapter(
+            materialList
+        ) { selectedMaterial ->
+
+            // Selected material
+            binding.materialName.setText(
+                selectedMaterial.MaterialName
+            )
+
+            materialName =
+                selectedMaterial.MaterialName
+
+            price =
+                selectedMaterial.Price
+
+            unitName =
+                selectedMaterial.MaterialUnit
+
+            // Price
+            binding.unitPrice.text =
+                selectedMaterial.Price
+
+            // Clear quantity
+            binding.quantity.setText("")
+
+            // Unit
+            val unitAdapter = ArrayAdapter(
+                this@MaterialReqActivity,
+                android.R.layout.simple_spinner_item,
+                listOf(selectedMaterial.MaterialUnit)
+            )
+
+            unitAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+            )
+
+            binding.unitName.adapter = unitAdapter
+
+            // Close dialog
+            dialog.dismiss()
+        }
+
+        materialRecycler.adapter = adapter
+
+
+        // Search
+        searchMaterial.addTextChangedListener(
+            object : TextWatcher {
+
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+
+                    val searchText =
+                        s?.toString()
+                            ?.trim()
+                            ?.lowercase()
+                            ?: ""
+
+                    val filteredList =
+                        materialList.filter {
+                            it.MaterialName
+                                .lowercase()
+                                .contains(searchText)
+                        }
+
+                    adapter.updateList(filteredList)
+                }
+
+                override fun afterTextChanged(
+                    s: Editable?
+                ) {
+                }
+            }
+        )
+
+
+        // Show dialog
+        dialog.show()
+
+        // Set dialog width AFTER show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.90).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+
+
+        // Keyboard opens only here
+        searchMaterial.requestFocus()
+
+        searchMaterial.post {
+
+            val imm =
+                getSystemService(
+                    Context.INPUT_METHOD_SERVICE
+                ) as InputMethodManager
+
+            imm.showSoftInput(
+                searchMaterial,
+                InputMethodManager.SHOW_IMPLICIT
+            )
+        }
+    }
+
+/*
+
+    private fun fetchMaterialList() {
+        retrofitInstance.getMaterialList("sams", selctedClientCode)
+            .enqueue(object : Callback<List<MaterialListResponse>> {
+
+                override fun onResponse(
+                    call: Call<List<MaterialListResponse>>,
+                    response: Response<List<MaterialListResponse>>
+                ) {
+                    if (response.isSuccessful && response.body() != null) {
+
+                        val materialList = response.body()!!
+
+                        val names = materialList.map { it.MaterialName }
+
+                        val adapter = ArrayAdapter(
+                            this@MaterialReqActivity,
+                            android.R.layout.simple_spinner_item,
+                            names
+                        )
+
+                        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                        binding.materialName.adapter = adapter
+
+                        binding.materialName.onItemSelectedListener =
+                            object : AdapterView.OnItemSelectedListener {
+
+                                override fun onItemSelected(
+                                    parent: AdapterView<*>,
+                                    view: View?,
+                                    position: Int,
+                                    id: Long
+                                ) {
+
+                                    val material = materialList[position]
+
+                                    materialName = material.MaterialName
+                                    price = material.Price
+                                    unitName = material.MaterialUnit
+
+                                    binding.unitPrice.text = material.Price
+                                    binding.quantity.setText("")
+
+                                    // Optional: If unit is also a Spinner
+                                    val unitAdapter = ArrayAdapter(
+                                        this@MaterialReqActivity,
+                                        android.R.layout.simple_spinner_item,
+                                        listOf(material.MaterialUnit)
+                                    )
+                                    unitAdapter.setDropDownViewResource(
+                                        android.R.layout.simple_spinner_dropdown_item
+                                    )
+                                    binding.unitName.adapter = unitAdapter
+
+                                    // Or if unitName is a TextView
+                                    // binding.unitName.text = material.MaterialUnit
+                                }
+
+                                override fun onNothingSelected(parent: AdapterView<*>) {}
+                            }
+                    }
+                }
+
+                override fun onFailure(call: Call<List<MaterialListResponse>>, t: Throwable) {
+                    Toast.makeText(
+                        this@MaterialReqActivity,
+                        "Failed to load materials",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            })
+    }
+*/
+
     private fun fetchMaterialName() {
         retrofitInstance.getMaterialName("sams")
             .enqueue(object : Callback<List<MaterialNameResponse>> {
@@ -199,16 +494,16 @@ class MaterialReqActivity : AppCompatActivity() {
                             names
                         )
                         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                        binding.materialName.adapter = adapter
+                        ///binding.materialName.adapter = adapter
 
-                        binding.materialName.onItemSelectedListener =
+                    ///    binding.materialName.onItemSelectedListener =
                             object : AdapterView.OnItemSelectedListener {
                                 override fun onItemSelected(
                                     parent: AdapterView<*>, view: View?, position: Int, id: Long
                                 ) {
                                     val selectedMaterial = materialList[position]
                                     materialName = selectedMaterial.MaterialName
-                                    fetchMaterialPrice(selectedMaterial.SNo)
+                                   /// fetchMaterialPrice(selectedMaterial.SNo)
                                 }
 
                                 override fun onNothingSelected(parent: AdapterView<*>) {

@@ -84,7 +84,7 @@ class AttendRegularisation : AppCompatActivity() {
 
         // Initialize the start date TextView with today's date
         val currentDate = Calendar.getInstance().time
-        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH)
         val formattedDate = sdf.format(currentDate)
         binding.startDateTv.text = formattedDate
 
@@ -164,7 +164,7 @@ class AttendRegularisation : AppCompatActivity() {
     }
 
     private fun getMonthAbbreviation(month: Int): String {
-        return SimpleDateFormat("MMM", Locale.getDefault()).format(Calendar.getInstance().apply {
+        return SimpleDateFormat("MMM", Locale.ENGLISH).format(Calendar.getInstance().apply {
             set(Calendar.MONTH, month)
         }.time)
     }
@@ -242,8 +242,8 @@ class AttendRegularisation : AppCompatActivity() {
         binding.progressBarAr.visibility = View.VISIBLE
 
         // Define the input and output date formats
-        val inputDateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) // Change this to the format of selectedDate
-        val outputDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val inputDateFormat = SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH) // Change this to the format of selectedDate
+        val outputDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
 
         // Initialize formatted date variable
         var formattedDate: String? = null

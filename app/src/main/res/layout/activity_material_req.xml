@@ -85,11 +85,39 @@
                 android:layout_marginTop="5dp"
                 android:background="@color/white">
 
-                <Spinner
+               <!-- <Spinner
                     android:id="@+id/materialName"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:gravity="center_vertical" />
+                    android:gravity="center_vertical" />-->
+
+                <!--<AutoCompleteTextView
+                    android:id="@+id/materialName"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:hint="Search Material Name"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textSize="14sp"
+                    android:singleLine="true"
+                    android:inputType="text"
+                    android:background="@android:color/transparent"
+                    android:completionThreshold="1" />-->
+
+
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/materialName"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@color/white"
+                        android:padding="10dp"
+                        android:textColor="@color/black"
+                        android:hint="Select Material"
+
+                        android:focusable="false"
+                        android:clickable="true"/>
+
 
             </LinearLayout>
 
@@ -151,7 +179,7 @@
                 android:layout_marginTop="5dp"
                 android:padding="5dp"
                 android:textSize="15sp"
-                android:text="Select Quantity"
+                android:text="Enter Quantity"
                 android:textColor="@color/black"/>
 
             <LinearLayout
@@ -160,11 +188,24 @@
                 android:layout_marginTop="5dp"
                 android:background="@color/white">
 
-                <Spinner
+                <EditText
+                    android:id="@+id/quantity"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:background="@color/white"
+                    android:hint="Enter Quantiy"
+                    android:inputType="number"
+                    android:maxLength="4"
+                    android:padding="10dp"
+                    android:textColor="@color/black" />
+
+
+
+                <!--<Spinner
                     android:id="@+id/quantity"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
-                    android:gravity="center_vertical" />
+                    android:gravity="center_vertical" />-->
 
             </LinearLayout>
 

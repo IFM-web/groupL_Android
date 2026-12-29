@@ -6,6 +6,7 @@ data class UserListModel(
     var empId: String,
     var LocationAutoId: String,
     var designation:String,
+    var designationCode:String,
     var companyName:String,
     var clientCode:String
 

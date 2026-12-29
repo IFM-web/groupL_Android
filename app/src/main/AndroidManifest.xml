@@ -1,406 +1,397 @@
-<?xml version="1.0" encoding="utf-8"?>
+
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools" >
+xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-sdk
-        android:minSdkVersion="24"
-        android:targetSdkVersion="36"
-        tools:ignore="GradleOverrides" />
+<uses-sdk
+    android:minSdkVersion="24"
+    android:targetSdkVersion="36"
+    tools:ignore="GradleOverrides" />
 
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="true" />
+<uses-feature
+    android:name="android.hardware.camera"
+    android:required="true" />
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"
-        tools:ignore="ScopedStorage" />
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <uses-permission
-        android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
-        tools:ignore="ProtectedPermissions" />
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+<uses-permission android:name="android.permission.READ_PHONE_STATE" />
+<uses-permission android:name="android.permission.VIBRATE" />
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+<uses-permission
+    android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+    android:maxSdkVersion="32"
+    tools:ignore="ScopedStorage" />
+<uses-permission
+    android:name="android.permission.READ_EXTERNAL_STORAGE"
+    android:maxSdkVersion="32" />
+<uses-permission
+    android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
+    tools:ignore="ProtectedPermissions" />
 
-    <uses-feature android:name="android.hardware.camera.front" />
+<uses-feature android:name="android.hardware.camera.front" />
 
-    <uses-permission
-        android:name="com.google.android.gms.permission.AD_ID"
-        tools:node="remove" />
+<uses-permission
+    android:name="com.google.android.gms.permission.AD_ID"
+    tools:node="remove" />
 
-    <application
-        android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_logo"
-        android:label="@string/app_name"
-        android:largeHeap="true"
-        android:roundIcon="@mipmap/ic_logo_round"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.IFMApp"
-        tools:targetApi="31" >
-        <activity
-            android:name=".menu.tour.GetTour"
-            android:exported="false" />
-        <activity
-            android:name=".menu.tour.InsertTour"
-            android:windowSoftInputMode="adjustResize"
-            android:exported="false" />
-        <activity
-            android:name=".onDuty.ApplyForOnDuty"
-            android:exported="false" />
-        <activity
-            android:name=".onDuty.OnDutyStatus"
-            android:exported="false" />
-        <activity
-            android:name=".menu.resgination.ResignationLetterActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.report.ShortageReportActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.report.ShortageDashboardActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.resgination.ReginationUpdateActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.resgination.ApplyResignationActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.resgination.ResgRequestActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.resgination.ResginationActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.IfmActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.material.MaterialHome"
-            android:exported="false" />
-        <activity
-            android:name=".menu.material.MaterialReqActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.valueAddedServices.LuxLevel"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.valueAddedServices.ElectricalHealth"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.valueAddedServices.EarthingTesting"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.valueAddedServices.Thermography"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.ValueAddedServicesList"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.MaintenanceActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.StoreRoomDNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.ServerElectRoomNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.PreferredLoungeNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.PantryAreaNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.MaleFemWashNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.BranchLobbyNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.BranchOfficeNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.BMCabinNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.rapairNMaint.AtmLobbyNM"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.StoreRoomDGarea"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.ServerElectricalRoom"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.PantryArea"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.BMCabin"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.MaleFemaleWashrooms"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.PreferredLounge"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.BranchLobbyHall"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.AtmLobby"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.MainRepairListActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.maintenance.softService.BranchAndOffice"
-            android:exported="false" />
-        <activity
-            android:name=".menu.uniform.UniformActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.profile.ProfileDetails"
-            android:exported="false" />
-        <activity
-            android:name=".menu.salary.AppoinmentLetter"
-            android:exported="false" />
-        <activity
-            android:name=".menu.musters.MustersDate"
-            android:exported="false" />
-        <activity
-            android:name=".menu.salary.SalaryScreen"
-            android:exported="false" />
-        <activity
-            android:name=".runner.dashBoard.TripDetailsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".runner.dashBoard.TripTypeActivity"
-            android:exported="false" />
-        <activity
-            android:name=".runner.pubTypeTrip.PublicTripActivity"
-            android:exported="false" />
-        <activity
-            android:name=".runner.pubTypeTrip.AddExpenseActivity"
-            android:exported="false" />
-        <activity
-            android:name=".runner.pubTypeTrip.EndPubTripActivity"
-            android:exported="false" />
-        <activity
-            android:name=".runner.vehicleTypeTrip.EndSelfTripActivity"
-            android:exported="false" />
-        <activity
-            android:name=".runner.vehicleTypeTrip.SelfVehicleActivity"
-            android:exported="false" />
-        <activity
-            android:name=".task.CheckListForHousekeeping"
-            android:exported="false" />
-        <activity
-            android:name=".task.ViewHouseKeepingPhoto"
-            android:exported="false" />
-        <activity
-            android:name=".task.CheckListForSecurity"
-            android:exported="false" />
-        <activity
-            android:name=".task.TaskProfileScreen"
-            android:exported="false" />
-        <activity
-            android:name=".menu.eregister.ERegisterActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.attendregular.AttendRegulStatus"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.tickets.CloseTicketImage"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.tickets.ClosedTicket"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.tickets.TicketDetail"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.tickets.AssignTickets"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.tickets.TicketImageActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.tickets.TicketGenrationActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.tickets.TicketActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.scheduleWork.SubmitSwDetails"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.scheduleWork.SwCkPhotView"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.scheduleWork.CheckListSwTask"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.visits.SubmitClientDetails"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.visits.ViewPhotoCkFm"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.visits.QuestionListActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.CommonTask"
-            android:exported="false" />
-        <activity
-            android:name=".login.PermissionActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.attendregular.AttendRegularisation"
-            android:exported="false" />
-        <activity
-            android:name=".menu.leaves.LeaveStatusActivity"
-            android:exported="false" />
-        <activity
-            android:name=".menu.leaves.LeaveRecordAcitivity"
-            android:exported="false" />
-        <activity
-            android:name=".ifm.scheduleWork.ScheduleTaskScreen"
-            android:exported="false" />
-        <activity
-            android:name=".login.SignUpWaysScreen"
-            android:exported="false" />
-        <activity
-            android:name=".login.SignUpWithoutMobile"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".login.LoginCheckedScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".login.RegistrationScreen"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".login.LoginByPinMobileScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".menu.leaves.LeaveDateScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".menu.leaves.LeaveScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".menu.leaves.LeaveReasonScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".login.MobileRegisterScreen"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".home.ScannerScreen"
-            android:exported="false" />
-        <activity
-            android:name=".home.CheckInScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".home.DashBoardScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".login.GnereratePinCodeScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".login.SignInScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".home.MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".login.LauncherScreen"
-            android:exported="true"
-            android:theme="@style/Theme.IFMApp" >
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+<application
+    android:allowBackup="true"
+    android:dataExtractionRules="@xml/data_extraction_rules"
+    android:fullBackupContent="@xml/backup_rules"
+    android:icon="@mipmap/ic_logo"
+    android:label="@string/app_name"
+    android:largeHeap="true"
+    android:roundIcon="@mipmap/ic_logo_round"
+    android:supportsRtl="true"
+    android:theme="@style/Theme.IFMApp"
+    tools:targetApi="31">
+    <activity
+        android:name=".menu.tour.GetTour"
+        android:exported="false" />
+    <activity
+        android:name=".menu.tour.InsertTour"
+        android:windowSoftInputMode="adjustResize"
+        android:exported="false" />
+    <activity
+        android:name=".onDuty.ApplyForOnDuty"
+        android:exported="false" />
+    <activity
+        android:name=".onDuty.OnDutyStatus"
+        android:exported="false" />
+    <activity
+        android:name=".menu.resgination.ResignationLetterActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.report.ShortageReportActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.report.ShortageDashboardActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.resgination.ReginationUpdateActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.resgination.ApplyResignationActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.resgination.ResgRequestActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.resgination.ResginationActivity"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.IfmActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.material.MaterialHome"
+        android:exported="false" />
+    <activity
+        android:name=".menu.material.MaterialReqActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.material.MaterialConsumptionActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.valueAddedServices.LuxLevel"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.valueAddedServices.ElectricalHealth"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.valueAddedServices.EarthingTesting"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.valueAddedServices.Thermography"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.ValueAddedServicesList"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.MaintenanceActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.StoreRoomDNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.ServerElectRoomNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.PreferredLoungeNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.PantryAreaNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.MaleFemWashNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.BranchLobbyNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.BranchOfficeNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.BMCabinNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.rapairNMaint.AtmLobbyNM"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.StoreRoomDGarea"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.ServerElectricalRoom"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.PantryArea"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.BMCabin"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.MaleFemaleWashrooms"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.PreferredLounge"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.BranchLobbyHall"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.AtmLobby"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.MainRepairListActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.maintenance.softService.BranchAndOffice"
+        android:exported="false" />
+    <activity
+        android:name=".menu.uniform.UniformActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.profile.ProfileDetails"
+        android:exported="false" />
+    <activity
+        android:name=".menu.salary.AppoinmentLetter"
+        android:exported="false" />
+    <activity
+        android:name=".menu.musters.MustersDate"
+        android:exported="false" />
+    <activity
+        android:name=".menu.salary.SalaryScreen"
+        android:exported="false" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+    <activity
+        android:name=".task.CheckListForHousekeeping"
+        android:exported="false" />
 
-        <receiver
-            android:name=".services.BroadCasting"
-            android:enabled="true"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="restartservice" />
-            </intent-filter>
-        </receiver>
+    <activity
+        android:name=".task.ChecklistExecutionActivity"
+        android:exported="false" />
+    <activity
+        android:name=".task.ViewHouseKeepingPhoto"
+        android:exported="false" />
+    <activity
+        android:name=".task.CheckListForSecurity"
+        android:exported="false" />
+    <activity
+        android:name=".task.TaskProfileScreen"
+        android:exported="false" />
+    <activity
+        android:name=".menu.eregister.ERegisterActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.attendregular.AttendRegulStatus"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.tickets.CloseTicketImage"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.tickets.ClosedTicket"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.tickets.TicketDetail"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.tickets.AssignTickets"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.tickets.TicketImageActivity"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.tickets.TicketGenrationActivity"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.tickets.TicketActivity"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.scheduleWork.SubmitSwDetails"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.scheduleWork.SwCkPhotView"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.scheduleWork.CheckListSwTask"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.visits.SubmitClientDetails"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.visits.ViewPhotoCkFm"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.visits.QuestionListActivity"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.CommonTask"
+        android:exported="false" />
+    <activity
+        android:name=".login.PermissionActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.attendregular.AttendRegularisation"
+        android:exported="false" />
+    <activity
+        android:name=".menu.leaves.LeaveStatusActivity"
+        android:exported="false" />
+    <activity
+        android:name=".menu.leaves.LeaveRecordAcitivity"
+        android:exported="false" />
+    <activity
+        android:name=".ifm.scheduleWork.ScheduleTaskScreen"
+        android:exported="false" />
+    <activity
+        android:name=".login.SignUpWaysScreen"
+        android:exported="false" />
+    <activity
+        android:name=".login.SignUpWithoutMobile"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".login.LoginCheckedScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".login.RegistrationScreen"
+        android:exported="true"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".login.LoginByPinMobileScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".menu.leaves.LeaveDateScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".menu.leaves.LeaveScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".menu.leaves.LeaveReasonScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".login.MobileRegisterScreen"
+        android:exported="true"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".home.ScannerScreen"
+        android:exported="false" />
+    <activity
+        android:name=".home.CheckInScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".home.DashBoardScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".login.GnereratePinCodeScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".login.SignInScreen"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".home.MainActivity"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".login.LauncherScreen"
+        android:exported="true"
+        android:theme="@style/Theme.IFMApp">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
 
-        <service
-            android:name=".services.BackGroundService"
-            android:enabled="true"
-            android:foregroundServiceType="dataSync|location"
-            android:stopWithTask="false" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity>
+
+    <receiver
+        android:name=".services.BroadCasting"
+        android:enabled="true"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="restartservice" />
+        </intent-filter>
+    </receiver>
+
+    <service
+        android:name=".services.BackGroundService"
+        android:enabled="true"
+        android:foregroundServiceType="dataSync|location"
+        android:stopWithTask="false" />
+
+    <meta-data
+        android:name="preloaded_fonts"
+        android:resource="@array/preloaded_fonts" />
+
+    <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="${applicationId}.provider"
+        android:exported="false"
+        android:grantUriPermissions="true">
 
         <meta-data
-            android:name="preloaded_fonts"
-            android:resource="@array/preloaded_fonts" />
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/file_paths" />
 
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="com.ifm360.grouplapp.provider"
-            android:exported="false"
-            android:grantUriPermissions="true" >
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
+    </provider>
 
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="com.ifm360.grouplapp.provider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_path_excludes" />
-        </provider>
-        <service
-            android:name=".common.MyFirebaseService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
+    <!--<provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="com.ifm360.grouplapp.provider"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <meta-data
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/file_paths" />
+    </provider>-->
 
 
+    <service
+        android:name=".common.MyFirebaseService"
+        android:exported="false">
+        <intent-filter>
+            <action android:name="com.google.firebase.MESSAGING_EVENT" />
+        </intent-filter>
+    </service>
 
-    </application>
+
+</application>
 
 </manifest>
 

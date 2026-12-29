@@ -41,7 +41,7 @@ class ShortageDashboardActivity : AppCompatActivity() {
         retrofitInstance = RetrofitInstance.apiInstance
         // Initialize the start date TextView with today's date
         val currentDate = Calendar.getInstance().time
-        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH)
         val formattedDate = sdf.format(currentDate)
         binding.startDateTv.text = formattedDate
         binding.startDateLl.setOnClickListener {
@@ -142,7 +142,7 @@ class ShortageDashboardActivity : AppCompatActivity() {
 
 
     private fun getMonthAbbreviation(month: Int): String {
-        return SimpleDateFormat("MMM", Locale.getDefault()).format(Calendar.getInstance().apply {
+        return SimpleDateFormat("MMM", Locale.ENGLISH).format(Calendar.getInstance().apply {
             set(Calendar.MONTH, month)
         }.time)
     }
